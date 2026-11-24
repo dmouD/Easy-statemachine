@@ -1,0 +1,5 @@
+# Service to query current state machine status and optional blackboard summary
+bool include_blackboard
+---
+StateMachineStatus status
+KeyValue[] blackboard_summary

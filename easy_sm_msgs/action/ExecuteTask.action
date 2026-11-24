@@ -1,0 +1,12 @@
+# Action to execute a target task state with optional timeout and progress feedback
+string target_state
+KeyValue[] params
+float32 timeout_sec
+---
+bool success
+string final_state
+int32 error_code
+string message
+---
+StateInfo current_state
+float32 progress

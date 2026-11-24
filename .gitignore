@@ -1,0 +1,27 @@
+# Colcon / CMake build artifacts
+/build/
+/install/
+/log/
+compile_commands.json
+
+# Local agent / internal workspace files
+/.agents/
+/docs/接口文档.md
+
+# E2E temporary build and run outputs
+/tests_e2e/.build/
+/tests_e2e/.results/
+
+# Python / pytest caches
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Compiled binaries & editor files
+*.o
+*.a
+*.so
+*.swp
+*~
+.vscode/
+.idea/

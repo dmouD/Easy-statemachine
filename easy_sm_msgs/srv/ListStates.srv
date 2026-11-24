@@ -1,0 +1,5 @@
+# Service to list registered states and export the state graph (mermaid or dot)
+string graph_format
+---
+string[] states
+string graph_text

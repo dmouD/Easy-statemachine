@@ -1,0 +1,14 @@
+# Service to switch the state machine to a target task state
+uint8 PREEMPT_REJECT_IF_BUSY=0
+uint8 PREEMPT_GRACEFUL=1
+uint8 PREEMPT_FORCE_IMMEDIATE=2
+
+string target_state
+uint8 preempt_policy
+KeyValue[] params
+string reason
+---
+bool accepted
+string previous_state
+int32 error_code
+string message
