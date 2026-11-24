@@ -1,41 +1,43 @@
 # Easy-statemachine
 
-面向机器人多任务切换与复杂行为编排的 C++ 分层状态机库（Hierarchical State Machine, HSM），提供 **零 ROS 依赖的纯 C++14 核心引擎** 与 **可组合的 ROS 2 Jazzy 适配层**，适用于自动驾驶、移动导航、机械臂调度与多任务自主系统的生产环境部署。
+> **English** | [简体中文](README_zh.md)
+
+A production-grade C++ Hierarchical State Machine (HSM) library for robotic multi-task switching and complex behavior orchestration. It provides a **zero-ROS pure C++14 core engine** decoupled from a **compositional ROS 2 Jazzy adapter layer**, designed for autonomous driving, mobile navigation, manipulation scheduling, and multi-task autonomous systems.
 
 ---
 
-## 核心特性
+## Key Features
 
-- **分层状态机（HSM）与精确 LCA 转移语义**
-  - 基于扁平状态哈希表与活跃帧栈 `ActiveFrame` 实现任意深度嵌套复合状态
-  - 严格区分 `External`、`Internal`、`Local` 三种转移语义，支持 `None`、`Shallow`、`Deep` 历史恢复（含活跃态实时子路径恢复）
-  - 支持全局通配转移规则（`from == "*"`）无条件优先匹配与活跃栈自底向上事件冒泡
-- **Run-to-Completion 串行调度与双驱动模型**
-  - 支持固定周期混合驱动（`tick()`）与纯事件驱动（`processEvents()` + `WakeupCallback`）
-  - 内置 4 级优先级有界队列（`Low` / `Normal` / `High` / `Critical`），同优先级严格 FIFO；满队时 `Critical` 急停事件可挤出低优先级普通事件，确保急停指令永不丢弃
-  - 集成 `LifecycleStepGuard` 重入保护，状态回调内安全触发 `postEvent`、`stop` 与 `reset`
-- **两阶段协作式抢占与执行世代隔离**
-  - 支持 `RejectIfBusy`、`Graceful`、`ForceImmediate` 三种任务切换策略，配合 `CancelToken` 线程安全取消信号与 `PreemptAck::AsyncCleanup` 非阻塞异步收尾及 `preempt_timeout` 兜底
-  - 全局单调递增 `ExecutionEpoch` 在 `postEventIfCurrent` 入队与出队前执行双重核验，彻底隔离过期异步回调串扰
-  - 提供 `switchTaskAsync` 返回 `std::future<ErrorCode>` 同步/异步回执，保证在停止、重置、挤出或强切下永不抛出 `broken_promise`
-- **C++14 纯净核心与作用域黑板**
-  - `easy_sm_core` 严格遵循 `cxx_std_14`，零 ROS 依赖，支持独立 CMake 集成
-  - `Blackboard` 提供 C++14 类型安全存储、父子作用域遮蔽链、变更订阅与自定义调试序列化器
-  - 完整钩子与可视化体系：`IStateMachineObserver`、`ITransitionInterceptor`、`TaskRegistry`、`IConfigLoader` 与 `MermaidExporter` / `DotExporter`
-- **非侵入式 ROS 2 Jazzy 组合式集成**
-  - `easy_sm_ros` 通过 `RosNodeInterfaces` 统一兼容普通 `rclcpp::Node` 与 `rclcpp_lifecycle::LifecycleNode`
-  - 提供 `RosClock`（支持 `use_sim_time` 与单调高水位防倒退）、`RosLogger`、`RosActionState<ActionT>`、`RosServiceState<SrvT>`、`RosStateMachineBridge` 与开箱即用的 `sm_node`
+- **Hierarchical State Machine (HSM) with Exact LCA Semantics**
+  - Supports arbitrarily nested composite states via a flat state node map and an active frame stack (`ActiveFrame`)
+  - Strictly distinguishes `External`, `Internal`, and `Local` transition semantics, with `None`, `Shallow`, and `Deep` history restoration (including live active-subpath capture)
+  - Supports global wildcard override rules (`from == "*"`) and bottom-up event bubbling along the active state stack
+- **Run-to-Completion (RTC) Serial Execution & Hybrid Drive**
+  - Supports both periodic hybrid driving (`tick()`) and pure event-driven execution (`processEvents()` + `WakeupCallback`)
+  - Bounded 4-level priority event queue (`Low` / `Normal` / `High` / `Critical`) with strict FIFO ordering within each priority; `Critical` emergency-stop events evict lower-priority entries when full and are never dropped
+  - Built-in `LifecycleStepGuard` reentrancy protection so state callbacks can safely trigger `postEvent`, `stop`, and `reset`
+- **Two-Phase Cooperative Preemption & Execution Epoch Isolation**
+  - Three task-switching policies (`RejectIfBusy`, `Graceful`, `ForceImmediate`) paired with thread-safe `CancelToken` signaling, non-blocking `PreemptAck::AsyncCleanup` teardown, and `preempt_timeout` fallback
+  - Globally monotonic `ExecutionEpoch` verified twice in `postEventIfCurrent` (at enqueue and immediately before dequeue execution), eliminating stale asynchronous callback interference
+  - `switchTaskAsync` returns `std::future<ErrorCode>` with guaranteed fulfillment (never throws `broken_promise` on stop, reset, eviction, or forced override)
+- **Pure C++14 Core & Scoped Blackboard**
+  - `easy_sm_core` strictly targets `cxx_std_14` with zero ROS dependencies and standalone CMake support
+  - `Blackboard` provides C++14 type-safe storage, hierarchical parent-child shadowing scopes, key change subscriptions, and custom debug serializers
+  - Rich extensibility hooks and topology export: `IStateMachineObserver`, `ITransitionInterceptor`, `TaskRegistry`, `IConfigLoader`, and `MermaidExporter` / `DotExporter`
+- **Non-Intrusive Compositional ROS 2 Jazzy Integration**
+  - `easy_sm_ros` unifies `rclcpp::Node` and `rclcpp_lifecycle::LifecycleNode` through `RosNodeInterfaces` without forcing inheritance
+  - Provides `RosClock` (`use_sim_time` support with monotonic high-water-mark protection), `RosLogger`, `RosActionState<ActionT>`, `RosServiceState<SrvT>`, `RosStateMachineBridge`, and ready-to-run `sm_node`
 
 ---
 
-## 分层架构
+## Layered Architecture
 
 ```mermaid
 flowchart TB
-    EX["easy_sm_examples<br/>(C++17 / ROS 2 Jazzy + nav2_msgs 巡检与抢占示例)"]
-    ROS["easy_sm_ros<br/>(C++14 风格 API / ROS 2 Jazzy C++17 组合式适配层)"]
-    MSGS["easy_sm_msgs<br/>(纯 ROS 2 IDL 接口包: 4 msg / 4 srv / 1 action)"]
-    CORE["easy_sm_core<br/>(纯 C++14 状态机核心引擎 / 零 ROS 依赖)"]
+    EX["easy_sm_examples<br/>(C++17 / ROS 2 Jazzy + nav2_msgs Patrol & Preemption Demo)"]
+    ROS["easy_sm_ros<br/>(C++14-style API / ROS 2 Jazzy C++17 Compositional Adapter)"]
+    MSGS["easy_sm_msgs<br/>(Pure ROS 2 IDL Package: 4 msg / 4 srv / 1 action)"]
+    CORE["easy_sm_core<br/>(Pure C++14 State Machine Core / Zero ROS Dependencies)"]
 
     EX --> ROS
     EX --> MSGS
@@ -44,72 +46,75 @@ flowchart TB
     ROS --> CORE
 ```
 
-- **`easy_sm_core`**：零 ROS 依赖的纯 C++14 静态/共享库（CMake target: `easy_sm_core::easy_sm_core`），负责 HSM 引擎、优先级队列、两阶段抢占、黑板、建造者与图导出。
-- **`easy_sm_msgs`**：纯 ROS 2 IDL 接口定义包（零 C++ 实现代码），定义状态观测、事件投递、任务切换与动作执行标准接口。
-- **`easy_sm_ros`**：组合式 ROS 2 适配层（CMake target: `easy_sm_ros::easy_sm_ros` 与独立可执行文件 `sm_node`），桥接时钟、日志、Action/Service 异步状态、`CallbackGroup` 隔离与 `LifecycleNode` 生命周期映射。
-- **`easy_sm_examples`**：生产级示范包，演示 `patrol` / `charging` / `estop` 三层深历史状态机以及基于 `RosActionState<nav2_msgs::action::NavigateToPose>` 的 Nav2 导航集成与本地自检。
+- **`easy_sm_core`**: Zero-ROS pure C++14 library (CMake target: `easy_sm_core::easy_sm_core`) implementing the HSM engine, priority queue, two-phase preemption, scoped blackboard, fluent builder, and graph exporters.
+- **`easy_sm_msgs`**: Pure ROS 2 IDL package (zero C++ implementation code) defining standard topics, services, and actions for status inspection, event injection, task switching, and asynchronous task execution.
+- **`easy_sm_ros`**: Compositional ROS 2 adapter (CMake target: `easy_sm_ros::easy_sm_ros` and standalone executable `sm_node`) bridging ROS clock/logging, cancellable Action/Service states, `CallbackGroup` isolation, and `LifecycleNode` hooks.
+- **`easy_sm_examples`**: Production-style reference package demonstrating a 3-level `patrol` / `charging` / `estop` deep-history HSM integrated with `RosActionState<nav2_msgs::action::NavigateToPose>` and a local Nav2 stub server.
 
 ---
 
-## 仓库目录结构
+## Repository Layout
 
 ```text
 Easy-statemachine/
-├── AGENT.md                        # 代码命名与中文注释规范
-├── PROJECT.md                      # 架构、包边界与接口契约总纲
-├── README.md                       # 项目总览与快速开始指南
-├── docs/                           # 设计与接口文档目录
-│   ├── architecture.md             # 系统架构、HSM/LCA、RTC 并发与抢占协议设计
-│   ├── core_api.md                 # easy_sm_core 纯 C++14 公共 API 规范
-│   ├── ros2_interface.md           # easy_sm_msgs IDL 与 easy_sm_ros 集成规范
-│   └── extension_guide.md          # 任务开发、扩展接口、示例运行与编码规范指南
-├── easy_sm_core/                   # 纯 C++14 状态机核心引擎包
+├── AGENT.md                        # Coding style & Chinese comment conventions
+├── PROJECT.md                      # Architecture, package boundaries & interface contracts
+├── README.md                       # Project overview & quick start (English)
+├── README_zh.md                    # Project overview & quick start (Simplified Chinese)
+├── docs/                           # Architecture & API documentation
+│   ├── architecture.md             # System architecture, HSM/LCA, RTC concurrency & preemption protocol
+│   ├── core_api.md                 # easy_sm_core pure C++14 public API specification
+│   ├── ros2_interface.md           # easy_sm_msgs IDL & easy_sm_ros integration specification
+│   └── extension_guide.md          # Task authoring, extensions, example walkthrough & style guide
+├── easy_sm_core/                   # Pure C++14 state machine core package
 │   ├── CMakeLists.txt
 │   ├── package.xml
 │   ├── cmake/
-│   ├── include/easy_sm/core/       # 15 个公开 C++14 头文件
-│   ├── src/                        # 11 个核心实现源文件
-│   └── test/                       # GTest 单元测试套件
-├── easy_sm_msgs/                   # 纯 ROS 2 IDL 接口包
+│   ├── include/easy_sm/core/       # 15 public C++14 headers
+│   ├── src/                        # 11 core implementation sources
+│   └── test/                       # GTest unit test suites
+├── easy_sm_msgs/                   # Pure ROS 2 IDL package
 │   ├── CMakeLists.txt
 │   ├── package.xml
 │   ├── msg/                        # KeyValue, StateInfo, TransitionEvent, StateMachineStatus
 │   ├── srv/                        # PostEvent, SwitchTask, GetStatus, ListStates
 │   └── action/                     # ExecuteTask
-├── easy_sm_ros/                    # ROS 2 组合式适配层包
+├── easy_sm_ros/                    # Compositional ROS 2 adapter package
 │   ├── CMakeLists.txt
 │   ├── package.xml
-│   ├── include/easy_sm_ros/        # 8 个适配层公开头文件
-│   ├── src/                        # 桥接器、时钟、日志与 sm_node 实现
+│   ├── include/easy_sm_ros/        # 8 public adapter headers
+│   ├── src/                        # Bridge, clock, logger & sm_node sources
 │   └── test/                       # test_ros_adapters, test_ros_action_service, test_ros_bridge
-├── easy_sm_examples/               # Nav2 巡检/充电/急停示例包
+├── easy_sm_examples/               # Nav2 patrol/charging/estop example package
 │   ├── CMakeLists.txt
 │   ├── package.xml
 │   ├── include/easy_sm_examples/
 │   ├── launch/                     # patrol_demo.launch.py
 │   ├── src/                        # patrol_self_check, patrol_demo_node, nav2_stub_server_node
 │   └── test/
-└── tests_e2e/                      # 端到端审计与回归测试套件（含 COLCON_IGNORE）
+└── tests_e2e/                      # End-to-end audit & regression suite (with COLCON_IGNORE)
 ```
 
 ---
 
-## 文档索引
+## Documentation Index
 
-| 文档 | 内容说明 |
+> Detailed design documents in `docs/` are currently written in Chinese.
+
+| Document | Description |
 |---|---|
-| [系统架构设计](docs/architecture.md) | 4 包分层边界、HSM/LCA 转移与历史语义、RTC 并发锁模型、有界优先级队列与两阶段协作抢占协议 |
-| [Core API 参考](docs/core_api.md) | `easy_sm_core` 全部 15 个 `<easy_sm/core/*.hpp>` 头文件的 C++14 完整类型、方法签名与线程安全契约 |
-| [ROS 2 接口与集成设计](docs/ros2_interface.md) | `easy_sm_msgs` 全部 `.msg`/`.srv`/`.action` IDL 契约、`RosNodeInterfaces`、`RosActionState`/`RosServiceState`、`RosStateMachineBridge` 与 `sm_node` |
-| [扩展开发与实战指南](docs/extension_guide.md) | 任务范式选择、黑板作用域实践、异步回调防串扰、Nav2 示例剖析、扩展点接入与 `AGENT.md` 规范 |
+| [Architecture Design](docs/architecture.md) | 4-package layered boundaries, HSM/LCA transitions & history semantics, RTC locking model, bounded priority queue & two-phase preemption protocol |
+| [Core API Reference](docs/core_api.md) | Complete C++14 types, method signatures & thread-safety contracts across all 15 `<easy_sm/core/*.hpp>` headers |
+| [ROS 2 Interfaces & Integration](docs/ros2_interface.md) | All 9 `easy_sm_msgs` `.msg`/`.srv`/`.action` IDLs, `RosNodeInterfaces`, `RosActionState`/`RosServiceState`, `RosStateMachineBridge` & `sm_node` |
+| [Extension & Practical Guide](docs/extension_guide.md) | Task authoring patterns, scoped blackboard usage, async epoch isolation, Nav2 example walkthrough, extension points & `AGENT.md` rules |
 
 ---
 
-## 构建与测试
+## Build & Test
 
-### 1. 独立构建与测试 `easy_sm_core`（纯 C++14，无需 ROS 环境）
+### 1. Standalone Build & Test for `easy_sm_core` (Pure C++14, No ROS Required)
 
-`easy_sm_core` 仅依赖 CMake（>= 3.16）、支持 C++14 的编译器、系统线程库（`Threads::Threads`）以及测试时的 GTest：
+`easy_sm_core` depends only on CMake (>= 3.16), a C++14-capable compiler, `Threads::Threads`, and GTest when tests are enabled:
 
 ```bash
 cmake -S easy_sm_core -B build/easy_sm_core -DBUILD_TESTING=ON
@@ -117,16 +122,16 @@ cmake --build build/easy_sm_core -j
 ctest --test-dir build/easy_sm_core --output-on-failure
 ```
 
-在外部纯 C++14 CMake 项目中引用：
+Consume from an external pure C++14 CMake project:
 
 ```cmake
 find_package(easy_sm_core REQUIRED)
 target_link_libraries(my_target PRIVATE easy_sm_core::easy_sm_core)
 ```
 
-### 2. 全量 ROS 2 Jazzy 构建与测试
+### 2. Full ROS 2 Jazzy Build & Test
 
-在工作空间根目录 `/home/fishros/Easy-statemachine`（或您克隆的仓库根目录）下执行：
+From the repository root:
 
 ```bash
 source /opt/ros/jazzy/setup.bash
@@ -138,39 +143,39 @@ colcon test-result --all --verbose
 
 ---
 
-## 快速运行示例（`easy_sm_examples` & `sm_node`）
+## Quick Start Examples (`easy_sm_examples` & `sm_node`)
 
-完成上述 `colcon build` 并 `source install/setup.bash` 后，可以直接运行以下组件：
+After `colcon build` and `source install/setup.bash`, you can run:
 
-1. **非交互式全链路自检（内置本地 Nav2 桩服务，自动校验反馈、Deep History、Abort 恢复、服务端缺失与 `Critical` 急停）**：
+1. **Non-interactive end-to-end self-check** (built-in local Nav2 stub verifying feedback, `Deep` history restoration, abort recovery, missing-server handling, and `Critical` emergency stop):
 
 ```bash
 ros2 run easy_sm_examples patrol_self_check
 ```
 
-2. **通过 Launch 启动独立 Nav2 桩服务端与巡检演示节点**：
+2. **Launch the standalone Nav2 stub server and patrol demo node together**:
 
 ```bash
 ros2 launch easy_sm_examples patrol_demo.launch.py
 ```
 
-3. **分别在两个终端运行桩服务端与巡检节点**：
+3. **Run the stub server and patrol node in separate terminals**:
 
 ```bash
-# 终端 1：启动 Nav2 NavigateToPose 本地桩服务端
+# Terminal 1: Start local Nav2 NavigateToPose stub server
 ros2 run easy_sm_examples nav2_stub_server_node
 
-# 终端 2：启动巡检演示节点（禁用内置桩，对接外部服务端）
+# Terminal 2: Start patrol demo node targeting the external action server
 ros2 run easy_sm_examples patrol_demo_node --ros-args -p use_nav2_stub:=false
 ```
 
-4. **运行开箱即用的通用演示状态机节点 `sm_node`**：
+4. **Run the generic out-of-the-box demo state machine node `sm_node`**:
 
 ```bash
 ros2 run easy_sm_ros sm_node
 ```
 
-可通过 ROS 2 CLI 实时观测状态机并交互控制：
+Observe and interactively control the state machine via ROS 2 CLI:
 
 ```bash
 ros2 topic echo /patrol_demo_node/status
