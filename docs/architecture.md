@@ -58,7 +58,7 @@ flowchart LR
 当 `dispatchNormalEvent` 分发普通事件时，严格按以下确定性优先级匹配规则：
 
 1. **全局通配规则优先（`global_rules_`，`from == "*"`）**：无论事件本身的 `EventPriority` 如何，引擎总是先按规则 `priority` 降序检查 `global_rules_`（使用当前叶子帧构造 `StateContext`）。这样可确保如 `ev.estop` 等全局急停或安全联锁规则永远不会被子状态规则屏蔽或吞没。
-2. **活跃栈自底向上冒泡**：若全局规则未命中或守卫返回 `false`，引擎从叶子帧（`active_stack_.size() - 1`）向顶层帧（`0`）逐级冒泡，检查每个节点上按 `priority` 降序排列的 `outgoing_rules`。
+2. **活跃栈自底向上冒泡**。若全局规则未命中或守卫返回 `false`，用户投递的事件从叶子帧开始，引擎自动生成的超时、成功或失败事件从产生事件的帧开始。引擎逐级向顶层帧（`0`）冒泡，检查每个节点上按 `priority` 降序排列的 `outgoing_rules`。
 3. **守卫与拦截器裁决**：
    - 若 `rule.guard(ctx, event)` 返回 `false`（或抛出异常——将被捕获、记录 `onError(InternalError)` 并视为 `false`），继续尝试同层或上层的下一条候选规则。
    - 一旦某条规则通过守卫，立即执行全部 `ITransitionInterceptor::beforeTransition(rule, ctx, event)`。若任意拦截器返回 `allow == false`（或抛出异常），**立即终止整个冒泡与匹配流程**，触发 `onTransitionRejected`，不再向祖先回溯。
@@ -93,7 +93,7 @@ stateDiagram-v2
     charging --> operational : ev.charged
 ```
 
-- **退出前记录（`recordHistories(lca_idx)`）**：在退出任何帧之前，遍历 `[lca_idx .. active_stack_.size() - 2]` 中的每个复合状态节点，记录 `shallow_history = active_stack_[idx + 1].state_id` 以及 `deep_history = active_stack_[idx + 1 .. end]`。
+- **退出前记录**。转移或 `stop()` 退出复合状态前，`recordHistories(lca_idx)` 按策略记录路径。`None` 不记录，`Shallow` 仅记录直接子状态，`Deep` 保存直到叶子的完整后缀。`reset()` 清空所有历史。
 - **进入展开（`resolveEntryPath(target_id)`）**：
   1. 从 `target_id` 沿 `parent` 向上回溯至 `root` 并反转为前缀路径。
   2. 若末尾为复合状态，按以下顺序展开至叶子：
@@ -126,7 +126,7 @@ stateDiagram-v2
 
 ### 3.3 双驱动模式与有界 4 桶优先级队列
 
-- **混合周期驱动（`tick()`）**：计算距上次 `tick` 的增量 `dt` -> 消费最多 64 个队列条目 -> 若未在异步抢占阶段，先自底向上检查 `StateConfig::timeout` 驻留超时并入队 `kEventStateTimeout`，再自顶向下调用各活跃帧 `onUpdate(ctx, dt)`（`Succeeded` / `Failed` 自动入队内置完成/失败事件，`invoke_wakeup = false`；三类内置事件均捕获 `EnqueueOutcome`，仅在返回 `ErrorCode::Ok` 时锁存 `timeout_fired`/完成标志并触发 `onTimeout`，若队列满返回 `ErrorCode::QueueFull` 则触发 `onError` 并在后续 `tick()` 重试）-> 再次消费最多 64 个队列条目以立即流转本周期生成的内置事件。
+- **混合周期驱动（`tick()`）**。计算距上次调用的时间增量 `dt`，先消费最多 64 个队列条目。正常更新阶段先从叶子向上检查驻留超时，再自顶向下调用各活跃帧的 `onUpdate(ctx, dt)`。每个报告 `Succeeded` 或 `Failed` 的帧独立投递带世代号的事件。若父状态先发生转移并退出子状态，子状态的旧世代事件在出队时失效。三类内置事件均不触发唤醒回调。超时事件入队成功后才标记 `timeout_fired` 并通知 `onTimeout`。队列满时触发 `onError`，后续周期可重新投递。最后再消费最多 64 个队列条目。
 - **纯事件驱动（`processEvents(max_events)` + `WakeupCallback`）**：每次外部入队成功且释放 `queue_mutex_` 后立即触发 `wakeup_cb_()`，通知外部事件循环线程调用 `processEvents()`。
 - **4 桶有界优先级队列**：按 `Low(0)`、`Normal(1)`、`High(2)`、`Critical(3)` 分 4 个 `std::deque<QueuedItem>` 存储，总容量受 `max_event_queue_size`（>= 1）限制：
   - 高优先级严格先于低优先级出队，同优先级严格 FIFO。
@@ -177,7 +177,7 @@ sequenceDiagram
 3. 除非为强制模式（`ForceImmediate`、普通 `Critical` 事件或状态内置 `Succeeded`/`Failed`/`Timeout` 事件），对每帧调用 `onPreemptRequested(ctx, reason)`：
    - 全部返回 `PreemptAck::Immediate` 时，直接进入阶段二完成切换。
    - 若存在返回 `PreemptAck::AsyncCleanup` 的帧，引擎进入非阻塞 `PendingPreempt` 微阶段（`isPreempting() == true`），记录最大宽限超时 `max_timeout = max(config.preempt_timeout)`。在此期间，普通 `onUpdate` 暂停，`processEventsInternal` 以 `critical_only = pending_preempt_.active` 调用 `tryPopTop`，仅弹出 `EventPriority::Critical` 优先级事件，所有非 `Critical` 优先级事件（`Low` / `Normal` / `High`，包括以 `EventPriority::High` 入队的 `Graceful` `switchTask`）均暂留队列；`tick()` 持续调用 `onPreemptUpdate(ctx, dt)` 推进清理直至全部就绪或超时（超时触发 `onTimeout` 通知后强行退出）。
-4. **紧急覆盖保证**：在执行 `PreemptPolicy::ForceImmediate` 切换或匹配到非 `TransitionKind::Internal` 的 `EventPriority::Critical` 规则覆盖时，若处于 `PendingPreempt` 清理期间，原挂起的 `PendingPreempt` 立即作废（其 `switchTaskAsync` 回执结算为 `ErrorCode::PreemptRejected`）；同时引擎均会通过 `drainStaleSwitchesBefore(seq_cutoff)` 清理队列中更早（`seq < seq_cutoff`）的非 `Critical` `switchTask` 排队条目并将对应的 `PromiseReceipt` 结算为 `ErrorCode::PreemptRejected`，随后立刻强制完成紧急跳转。
+4. **紧急覆盖保证**。`PreemptPolicy::ForceImmediate` 或非内部的 `EventPriority::Critical` 转移会终止正在进行的异步清理。新转移只能保留尚未取消的公共祖先，因此取新旧 `lca_idx` 中的较小值。`drainStaleSwitchesBefore(seq_cutoff)` 清理更早入队的非 `Critical` 任务切换。原挂起请求与被清理请求的回执都结算为 `ErrorCode::PreemptRejected`。
 
 ### 阶段二：原子化切换与双重 `ExecutionEpoch` 防串扰
 

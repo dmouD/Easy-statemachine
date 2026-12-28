@@ -59,6 +59,9 @@ struct QueuedItem {
   // 出队执行前必须匹配的活跃执行世代号
   ExecutionEpoch required_epoch{0};
 
+  // 引擎生成的生命周期事件从产生帧向上冒泡，零表示普通事件从叶子开始
+  std::size_t lifecycle_depth{0};
+
   // 是否为 switchTask 直切命令
   bool is_switch_task{false};
 
@@ -88,6 +91,9 @@ struct EnqueueOutcome {
 
   // 被挤掉事件可能携带的任务切换回执
   std::shared_ptr<PromiseReceipt> evicted_receipt;
+
+  // 被挤掉的用户负载在释放队列锁后析构
+  std::shared_ptr<Blackboard> evicted_payload;
 
   // 入队成功后需要无锁触发的唤醒回调副本
   StateMachine::WakeupCallback wakeup_cb;
@@ -188,7 +194,7 @@ class EventQueueCore : public IStateContextSink {
   // 更新事件入队唤醒回调
   void setWakeupCallback(StateMachine::WakeupCallback cb) {
     std::lock_guard<std::mutex> lock(queue_mutex_);
-    wakeup_cb_ = std::move(cb);
+    wakeup_cb_.swap(cb);
   }
 
   // 注册新进入状态的执行世代号到活跃集合
@@ -226,31 +232,40 @@ class EventQueueCore : public IStateContextSink {
   std::vector<std::shared_ptr<PromiseReceipt>> drainReceiptsAndClear(
       bool stop_queue,
       bool clear_wakeup) {
+    // 整桶移出事件，避免负载及唤醒回调析构时重入队列锁
+    std::deque<QueuedItem> discarded[priority_bucket_count];
+    // 关闭时需要释放的旧唤醒回调
+    StateMachine::WakeupCallback old_wakeup;
+    {
+      std::lock_guard<std::mutex> lock(queue_mutex_);
+      if (stop_queue) {
+        running_ = false;
+      }
+      if (clear_wakeup) {
+        old_wakeup.swap(wakeup_cb_);
+      }
+      active_epochs_.clear();
+      for (std::size_t p = 0; p < priority_bucket_count; ++p) {
+        discarded[p].swap(buckets_[p]);
+      }
+      total_queued_ = 0;
+    }
+    // 由调用方在驱动锁外结算回执
     std::vector<std::shared_ptr<PromiseReceipt>> pending_receipts;
-    std::lock_guard<std::mutex> lock(queue_mutex_);
-    if (stop_queue) {
-      running_ = false;
-    }
-    if (clear_wakeup) {
-      wakeup_cb_ = nullptr;
-    }
-    active_epochs_.clear();
-    for (std::size_t p = 0; p < priority_bucket_count; ++p) {
-      while (!buckets_[p].empty()) {
-        if (buckets_[p].front().receipt) {
-          pending_receipts.push_back(std::move(buckets_[p].front().receipt));
+    for (auto& bucket : discarded) {
+      for (auto& item : bucket) {
+        if (item.receipt) {
+          pending_receipts.push_back(std::move(item.receipt));
         }
-        buckets_[p].pop_front();
       }
     }
-    total_queued_ = 0;
     return pending_receipts;
   }
 
   // 取消并移除队列中早于指定序号的非 Critical switchTask 命令，在锁外结算为 PreemptRejected
   void drainStaleSwitchesBefore(std::uint64_t seq_cutoff) {
-    // 收集被紧急事件或强切作废的旧任务切换回执
-    std::vector<std::shared_ptr<PromiseReceipt>> stale_receipts;
+    // 保留被作废的完整命令，解锁后再结算回执并释放任务参数
+    std::vector<QueuedItem> stale_items;
     {
       std::lock_guard<std::mutex> lock(queue_mutex_);
       for (std::size_t p = 0;
@@ -262,9 +277,7 @@ class EventQueueCore : public IStateContextSink {
           bucket.pop_front();
           if (front.is_switch_task && front.seq < seq_cutoff) {
             --total_queued_;
-            if (front.receipt) {
-              stale_receipts.push_back(std::move(front.receipt));
-            }
+            stale_items.push_back(std::move(front));
           } else {
             kept.push_back(std::move(front));
           }
@@ -272,9 +285,9 @@ class EventQueueCore : public IStateContextSink {
         bucket = std::move(kept);
       }
     }
-    for (std::size_t i = 0; i < stale_receipts.size(); ++i) {
-      if (stale_receipts[i]) {
-        stale_receipts[i]->settle(ErrorCode::PreemptRejected);
+    for (const auto& item : stale_items) {
+      if (item.receipt) {
+        item.receipt->settle(ErrorCode::PreemptRejected);
       }
     }
   }
@@ -318,6 +331,7 @@ class EventQueueCore : public IStateContextSink {
           outcome.evicted = true;
           outcome.evicted_event_id = buckets_[p].front().event.id;
           outcome.evicted_receipt = std::move(buckets_[p].front().receipt);
+          outcome.evicted_payload = std::move(buckets_[p].front().event.payload);
           buckets_[p].pop_front();
           --total_queued_;
           break;
@@ -510,7 +524,7 @@ class StateMachine::Impl {
     logger_ = options_.logger;
     root_blackboard_ = options_.blackboard;
     queue_core_ = std::make_shared<EventQueueCore>(
-        options_.max_event_queue_size, clock_, options_.wakeup_callback);
+        options_.max_event_queue_size, clock_, std::move(options_.wakeup_callback));
 
     // 构建扁平状态节点哈希表并保留注册顺序
     nodes_.reserve(spec.states.size());
@@ -578,13 +592,13 @@ class StateMachine::Impl {
     ErrorCode result = ErrorCode::Ok;
     {
       std::lock_guard<std::recursive_mutex> lock(driver_mutex_);
-      if (running_.load(std::memory_order_acquire)) {
-        return ErrorCode::AlreadyStarted;
-      }
       if (step_depth_ > 0) {
         logger_->warn(
             "Rejected reentrant start() while lifecycle step is active");
         return ErrorCode::InternalError;
+      }
+      if (running_.load(std::memory_order_acquire)) {
+        return ErrorCode::AlreadyStarted;
       }
 
       // 保护整个启动阶段免受同步唤醒回调或进入回调重入破坏
@@ -1134,6 +1148,8 @@ class StateMachine::Impl {
 
     // 停止退出阶段时间戳
     const TimePoint now = clock_->now();
+    // 停止后再次启动时，按各复合状态的历史策略恢复最近的活跃路径
+    recordHistories(0);
     exitStackDownTo(0, nullptr, now);
     has_last_tick_ = false;
     last_update_result_ = UpdateResult::Idle;
@@ -1228,6 +1244,7 @@ class StateMachine::Impl {
           timeout_item.event.timestamp = now;
           timeout_item.has_required_epoch = true;
           timeout_item.required_epoch = frame.epoch;
+          timeout_item.lifecycle_depth = i;
           // 捕获内部超时事件入队结果，队列满时不锁存标志以待下周期重试
           const EnqueueOutcome outcome =
               queue_core_->enqueueAndFinalize(std::move(timeout_item), false);
@@ -1252,9 +1269,8 @@ class StateMachine::Impl {
       return;
     }
 
-    // 自顶向下执行活跃状态周期更新回调
+    // 记录活跃路径上是否仍有任务在运行
     UpdateResult overall_result = UpdateResult::Idle;
-    bool posted_completion = false;
     // 当前活跃状态栈帧数快照
     const std::size_t stack_count = active_stack_.size();
     for (std::size_t i = 0; i < stack_count; ++i) {
@@ -1288,46 +1304,28 @@ class StateMachine::Impl {
 
       if (res == UpdateResult::Running) {
         overall_result = UpdateResult::Running;
-      } else if (res == UpdateResult::Succeeded && !posted_completion) {
-        overall_result = UpdateResult::Succeeded;
-        QueuedItem done_item;
-        done_item.event = Event::make(builtin::kEventStateSucceeded,
-                                      EventPriority::Normal,
-                                      "state:" + frame.state_id);
-        done_item.event.timestamp = now;
-        done_item.has_required_epoch = true;
-        done_item.required_epoch = frame.epoch;
-        // 捕获内部成功事件入队结果，仅入队成功时置位完成标志
-        const EnqueueOutcome outcome =
-            queue_core_->enqueueAndFinalize(std::move(done_item), false);
-        if (outcome.code == ErrorCode::Ok) {
-          posted_completion = true;
-        } else if (outcome.code == ErrorCode::QueueFull) {
-          notifyError(
-              ErrorCode::QueueFull,
-              "Event queue full while enqueuing state succeeded for '" +
-                  frame.state_id + "'");
-          if (isStoppingOrStopped()) {
-            break;
-          }
+      } else if (res == UpdateResult::Succeeded || res == UpdateResult::Failed) {
+        if (overall_result != UpdateResult::Running) {
+          overall_result = res;
         }
-      } else if (res == UpdateResult::Failed && !posted_completion) {
-        overall_result = UpdateResult::Failed;
-        QueuedItem fail_item;
-        fail_item.event = Event::make(builtin::kEventStateFailed,
-                                      EventPriority::Normal,
-                                      "state:" + frame.state_id);
-        fail_item.event.timestamp = now;
-        fail_item.has_required_epoch = true;
-        fail_item.required_epoch = frame.epoch;
-        // 捕获内部失败事件入队结果，仅入队成功时置位完成标志
+        // 父子状态独立报告结果，父状态若先触发退出，子事件在出队时按世代失效
+        const bool succeeded = res == UpdateResult::Succeeded;
+        // 当前帧对应的内置完成事件
+        QueuedItem completion;
+        completion.event = Event::make(
+            succeeded ? builtin::kEventStateSucceeded : builtin::kEventStateFailed,
+            EventPriority::Normal, "state:" + frame.state_id);
+        completion.event.timestamp = now;
+        completion.has_required_epoch = true;
+        completion.required_epoch = frame.epoch;
+        completion.lifecycle_depth = i + 1;
+        // 队列满时向观测器报告错误，后续周期仍可再次上报结果
         const EnqueueOutcome outcome =
-            queue_core_->enqueueAndFinalize(std::move(fail_item), false);
-        if (outcome.code == ErrorCode::Ok) {
-          posted_completion = true;
-        } else if (outcome.code == ErrorCode::QueueFull) {
+            queue_core_->enqueueAndFinalize(std::move(completion), false);
+        if (outcome.code == ErrorCode::QueueFull) {
           notifyError(ErrorCode::QueueFull,
-                      "Event queue full while enqueuing state failed for '" +
+                      std::string("Event queue full while enqueuing state ") +
+                          (succeeded ? "succeeded" : "failed") + " for '" +
                           frame.state_id + "'");
           if (isStoppingOrStopped()) {
             break;
@@ -1367,7 +1365,7 @@ class StateMachine::Impl {
       if (item.is_switch_task) {
         dispatchSwitchTask(std::move(item));
       } else {
-        dispatchNormalEvent(item.event, item.seq);
+        dispatchNormalEvent(item);
       }
     }
     return processed;
@@ -1510,22 +1508,18 @@ class StateMachine::Impl {
       return;
     }
 
-    // ForceImmediate 强切策略：若存在挂起的协作抢占或队列中早于强切的普通切换则立即作废
-    if (pending_preempt_.active) {
-      if (pending_preempt_.switch_promise) {
-        pending_preempt_.switch_promise->settle(ErrorCode::PreemptRejected);
-      }
-      pending_preempt_.clear();
-      is_preempting_.store(false, std::memory_order_release);
-      publishSnapshot();
-    }
-    queue_core_->drainStaleSwitchesBefore(item.seq);
-
+    // 强切的完整目标路径
     const std::vector<StateId> target_path =
         resolveEntryPath(item.target_state);
-    // 强切场景下的最小公共祖先退出边界索引
-    const std::size_t lca_idx = computeExternalLcaIndex(
-        active_stack_, target_path, item.target_state, false, 0);
+    // 强切时仅保留尚未取消的公共祖先
+    const std::size_t lca_idx = prepareForcedTransition(
+        computeExternalLcaIndex(active_stack_, target_path, item.target_state,
+                                false, 0),
+        item.seq);
+    if (isStoppingOrStopped()) {
+      deferStopReceipt(std::move(item.receipt));
+      return;
+    }
     // 目标叶子状态标识
     const StateId target_leaf =
         target_path.empty() ? item.target_state : target_path.back();
@@ -1539,11 +1533,28 @@ class StateMachine::Impl {
         TransitionRule(), lca_idx, true, std::move(item.receipt));
   }
 
+  // 强切覆盖旧抢占时，已发出取消信号的帧必须退出并按需重新进入
+  std::size_t prepareForcedTransition(std::size_t lca_idx, std::uint64_t seq) {
+    if (pending_preempt_.active) {
+      lca_idx = std::min(lca_idx, pending_preempt_.lca_idx);
+      if (pending_preempt_.switch_promise) {
+        pending_preempt_.switch_promise->settle(ErrorCode::PreemptRejected);
+      }
+      pending_preempt_.clear();
+      is_preempting_.store(false, std::memory_order_release);
+      publishSnapshot();
+    }
+    queue_core_->drainStaleSwitchesBefore(seq);
+    return lca_idx;
+  }
+
   // 调度普通事件（全局通配规则无条件优先 + 活跃链自底向上冒泡）
-  void dispatchNormalEvent(const Event& event, std::uint64_t item_seq) {
+  void dispatchNormalEvent(const QueuedItem& item) {
     if (isStoppingOrStopped() || active_stack_.empty()) {
       return;
     }
+    // 当前调度的事件及其共享快照
+    const Event& event = item.event;
     const std::shared_ptr<const Event> ev_ptr =
         std::make_shared<const Event>(event);
     const std::vector<StateId> path_with_root = buildPathWithRoot();
@@ -1640,9 +1651,12 @@ class StateMachine::Impl {
       }
     }
 
-    // 若全局通配规则未命中或守卫未放行，自叶子状态沿活跃链向上冒泡匹配局部挂载规则
+    // 生命周期事件已通过世代核验，产生它的帧仍在原深度，子状态不应代为处理
     if (!matched_passed) {
-      for (std::size_t i = active_stack_.size(); i > 0; --i) {
+      // 普通投递仍从当前叶子开始，包括用户通过世代校验投递的事件
+      const std::size_t depth =
+          item.lifecycle_depth == 0 ? active_stack_.size() : item.lifecycle_depth;
+      for (std::size_t i = depth; i > 0; --i) {
         if (isStoppingOrStopped()) {
           return;
         }
@@ -1698,21 +1712,7 @@ class StateMachine::Impl {
       return;
     }
 
-    // 若正在异步抢占期间被 Critical 事件规则覆盖，则作废原抢占、清理早于紧急事件的普通切换并立刻强切
-    const bool is_critical_override =
-        (event.priority == EventPriority::Critical);
-    if (pending_preempt_.active && is_critical_override) {
-      if (pending_preempt_.switch_promise) {
-        pending_preempt_.switch_promise->settle(ErrorCode::PreemptRejected);
-      }
-      pending_preempt_.clear();
-      is_preempting_.store(false, std::memory_order_release);
-      publishSnapshot();
-    }
-    if (is_critical_override) {
-      queue_core_->drainStaleSwitchesBefore(item_seq);
-    }
-
+    // 解析规则的完整目标路径
     const std::vector<StateId> target_path = resolveEntryPath(chosen_rule.to);
     // 计算本次转移的最小公共祖先退出边界下标
     std::size_t lca_idx = 0;
@@ -1724,6 +1724,12 @@ class StateMachine::Impl {
       lca_idx = computeExternalLcaIndex(active_stack_, target_path,
                                         chosen_rule.to, !from_global,
                                         source_idx);
+    }
+
+    // 紧急转移与强制任务切换采用相同的取消边界
+    const bool is_critical_override = event.priority == EventPriority::Critical;
+    if (is_critical_override) {
+      lca_idx = prepareForcedTransition(lca_idx, item.seq);
     }
 
     // 是否为状态自身产生的完成、失败或超时内置生命周期事件
@@ -2021,10 +2027,15 @@ class StateMachine::Impl {
       if (node_it == nodes_.end() || !node_it->second.is_composite) {
         continue;
       }
-      node_it->second.shallow_history = active_stack_[idx + 1].state_id;
-      node_it->second.deep_history.clear();
-      for (std::size_t j = idx + 1; j < active_stack_.size(); ++j) {
-        node_it->second.deep_history.push_back(active_stack_[j].state_id);
+      // 只保存当前策略需要的历史，避免普通嵌套状态在停止时复制完整子树路径
+      StateNode& node = node_it->second;
+      if (node.history_mode == HistoryMode::Shallow) {
+        node.shallow_history = active_stack_[idx + 1].state_id;
+      } else if (node.history_mode == HistoryMode::Deep) {
+        node.deep_history.clear();
+        for (std::size_t j = idx + 1; j < active_stack_.size(); ++j) {
+          node.deep_history.push_back(active_stack_[j].state_id);
+        }
       }
     }
   }

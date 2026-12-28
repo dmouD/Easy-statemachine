@@ -156,9 +156,11 @@ TEST(Tier4_CoreScenarios, E2E_T4_05_DynamicRegistryConfigLoaderAndTopologyAudit)
   registry.registerFactory("composite", std::make_shared<CompositeFactory>());
 
   // 写入合法任务配置 A
-  const std::string valid_cfg = "/tmp/easy_sm_e2e_t4_05_valid.conf";
+  const std::string valid_cfg = ::testing::TempDir() + "easy_sm_e2e_t4_05_valid.conf";
   {
+    // 写入合法配置并检查文件是否成功打开
     std::ofstream ofs(valid_cfg.c_str());
+    ASSERT_TRUE(ofs) << valid_cfg;
     ofs << "state standby move root 0.0\n"
         << "composite mission mission/nav Deep root\n"
         << "state mission/nav move mission 1.2\n"
@@ -189,16 +191,7 @@ TEST(Tier4_CoreScenarios, E2E_T4_05_DynamicRegistryConfigLoaderAndTopologyAudit)
   EXPECT_NE(dot_init.find("digraph"), std::string::npos);
   EXPECT_NE(dot_init.find("mission/nav"), std::string::npos);
 
-  if (std::system("command -v dot >/dev/null 2>&1") == 0) {
-    const std::string dot_file = "/tmp/easy_sm_e2e_t4_05.dot";
-    {
-      std::ofstream ofs(dot_file.c_str());
-      ofs << dot_init;
-    }
-    const std::string cmd = "dot -Tsvg " + dot_file + " -o /dev/null";
-    EXPECT_EQ(std::system(cmd.c_str()), 0);
-    std::remove(dot_file.c_str());
-  }
+  checkDotSyntax(dot_init);
 
   // 运行态转移后再导出并校验参数
   ASSERT_EQ(sm_a->postEvent("ev.deploy"), ErrorCode::Ok);
@@ -210,9 +203,11 @@ TEST(Tier4_CoreScenarios, E2E_T4_05_DynamicRegistryConfigLoaderAndTopologyAudit)
   EXPECT_NE(mermaid_active.find("mission/nav"), std::string::npos);
 
   // 写入非法配置 B（包含缺失目标状态）
-  const std::string invalid_cfg = "/tmp/easy_sm_e2e_t4_05_invalid.conf";
+  const std::string invalid_cfg = ::testing::TempDir() + "easy_sm_e2e_t4_05_invalid.conf";
   {
+    // 确认文件可写，区分文件错误和预期的拓扑校验错误
     std::ofstream ofs(invalid_cfg.c_str());
+    ASSERT_TRUE(ofs) << invalid_cfg;
     ofs << "state standby move root 0.0\n"
         << "initial standby\n"
         << "transition standby ev.go ghost_state\n";

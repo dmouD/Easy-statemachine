@@ -123,6 +123,14 @@ class TracingCompositeState : public CompositeState {
     }
   }
 
+  // 由用例控制父状态每轮上报的结果
+  UpdateResult onUpdate(StateContext&, Duration) override {
+    return update_result;
+  }
+
+  // 默认不触发父状态的自动流转
+  UpdateResult update_result{UpdateResult::Idle};
+
   // 最近一次进入该复合状态时分配的执行世代号
   ExecutionEpoch last_epoch{0};
 
@@ -533,6 +541,144 @@ TEST(HsmEngineTest, HistoryModesNoneShallowDeep) {
   sm->postEvent("ev.go_deep");
   sm->processEvents();
   EXPECT_EQ(sm->currentLeafState(), "m_deep/g1/step1");
+}
+
+// 停止应保存最近的活跃子状态，重置才清除历史
+TEST(HsmEngineTest, StopPreservesLatestHistoryUntilReset) {
+  // 分别检查无历史、浅历史和深历史的重新启动行为
+  for (const auto mode : {HistoryMode::None, HistoryMode::Shallow, HistoryMode::Deep}) {
+    // 包含两个可切换子状态的初始复合状态
+    StateMachineBuilder builder;
+    builder.addCompositeState("task", "first", mode)
+        .addLambdaState("first", nullptr, "task")
+        .addLambdaState("second", nullptr, "task")
+        .addTransition("first", "next", "second")
+        .setInitialState("task");
+    // 运行到非初始子状态后停止再启动
+    auto sm = builder.build();
+    ASSERT_NE(sm, nullptr);
+    ASSERT_EQ(sm->start(), ErrorCode::Ok);
+    ASSERT_EQ(sm->postEvent("next"), ErrorCode::Ok);
+    ASSERT_EQ(sm->processEvents(), 1u);
+    ASSERT_EQ(sm->currentLeafState(), "second");
+    ASSERT_EQ(sm->stop(), ErrorCode::Ok);
+    ASSERT_EQ(sm->start(), ErrorCode::Ok);
+    EXPECT_EQ(sm->currentLeafState(), mode == HistoryMode::None ? "first" : "second");
+    ASSERT_EQ(sm->reset(), ErrorCode::Ok);
+    ASSERT_EQ(sm->start(), ErrorCode::Ok);
+    EXPECT_EQ(sm->currentLeafState(), "first");
+  }
+}
+
+// 父状态先到达超时时限时，不能触发还未超时的子状态规则
+TEST(HsmEngineTest, ParentTimeoutSkipsChildRule) {
+  // 用模拟时钟独立控制父子状态的驻留时间
+  auto clock = std::make_shared<MockClock>();
+  // 让引擎使用可控时钟
+  StateMachineOptions opts;
+  opts.clock = clock;
+  // 父状态超时比子状态早，两个状态分别配置不同目标
+  StateMachineBuilder builder(opts);
+  builder.addCompositeState("task", "step", HistoryMode::None, builtin::kRootStateId,
+                            StateConfig(std::chrono::milliseconds(10)))
+      .addLambdaState("step", nullptr, "task", StateConfig(std::chrono::seconds(1)))
+      .addLambdaState("task_timeout", nullptr)
+      .addLambdaState("step_timeout", nullptr)
+      .onTimeout("task", "task_timeout")
+      .onTimeout("step", "step_timeout")
+      .setInitialState("task");
+  // 仅推进到父状态的超时边界
+  auto sm = builder.build();
+  ASSERT_NE(sm, nullptr);
+  ASSERT_EQ(sm->start(), ErrorCode::Ok);
+  clock->advance(std::chrono::milliseconds(10));
+  ASSERT_EQ(sm->tick(), ErrorCode::Ok);
+  EXPECT_EQ(sm->currentLeafState(), "task_timeout");
+}
+
+// 父子状态的完成事件独立入队，只有子状态自身的结果才能触发其规则
+TEST(HsmEngineTest, ParentAndChildCompletionsAreIndependent) {
+  // 两类内置完成事件都应从产生结果的帧向上冒泡
+  for (const auto result : {UpdateResult::Succeeded, UpdateResult::Failed}) {
+    // 模拟持续返回相同结果的复合状态
+    auto parent = std::make_shared<TracingCompositeState>(
+        "task", "step", HistoryMode::None, nullptr);
+    parent->update_result = result;
+    // 子状态在第二轮才报告结果
+    auto child_result = UpdateResult::Idle;
+    // 只让子状态响应自身成功或失败
+    StateMachineBuilder builder;
+    builder.addState(parent)
+        .addLambdaState("step", [&](LambdaState& state) {
+          // 按测试进度切换子状态的返回值
+          state.onUpdate([&](StateContext&, Duration) { return child_result; });
+        }, "task")
+        .addLambdaState("done", nullptr)
+        .addLambdaState("failed", nullptr)
+        .onDone("step", "done")
+        .onFail("step", "failed")
+        .setInitialState("task");
+    // 第一轮只有父状态完成，第二轮父子状态都完成
+    auto sm = builder.build();
+    ASSERT_NE(sm, nullptr);
+    ASSERT_EQ(sm->start(), ErrorCode::Ok);
+    ASSERT_EQ(sm->tick(), ErrorCode::Ok);
+    ASSERT_EQ(sm->currentLeafState(), "step");
+    child_result = result;
+    ASSERT_EQ(sm->tick(), ErrorCode::Ok);
+    EXPECT_EQ(sm->currentLeafState(),
+              result == UpdateResult::Succeeded ? "done" : "failed");
+  }
+}
+
+// 验证直接强切与紧急事件覆盖异步清理后，已取消的父状态必须重新进入
+TEST(HsmEngineTest, OverrideReentersCancelledAncestor) {
+  // 分别通过强制任务切换和紧急事件转入同级子状态
+  for (const bool use_event : {false, true}) {
+    // 记录父状态进入时的世代与取消令牌
+    auto parent = std::make_shared<TracingCompositeState>(
+        "task", "first", HistoryMode::None, nullptr);
+    // 首次切出整个复合状态时让子状态等待异步清理
+    StateMachineBuilder builder;
+    builder.addState(parent)
+        .addLambdaState("first", [](LambdaState& state) {
+          // 模拟尚未完成的清理
+          state.onPreemptRequested([](StateContext&, const std::string&) {
+            return PreemptAck::AsyncCleanup;
+          });
+        }, "task")
+        .addLambdaState("second", nullptr, "task")
+        .addLambdaState("outside", nullptr)
+        .addTransition("first", "override", "second")
+        .setInitialState("task");
+    // 先请求切出父状态，确保父子令牌都已取消
+    auto sm = builder.build();
+    ASSERT_NE(sm, nullptr);
+    ASSERT_EQ(sm->start(), ErrorCode::Ok);
+    // 记录旧世代，用于验证延迟事件已失效
+    const auto old_epoch = parent->last_epoch;
+    // 记录待清理任务的切换回执
+    auto pending = sm->switchTaskAsync("outside");
+    ASSERT_EQ(sm->processEvents(), 1u);
+    ASSERT_TRUE(sm->isPreempting());
+    ASSERT_TRUE(parent->last_cancel_token.isCancelled());
+
+    if (use_event) {
+      ASSERT_EQ(sm->postEvent("override", EventPriority::Critical), ErrorCode::Ok);
+      ASSERT_EQ(sm->processEvents(), 1u);
+    } else {
+      // 记录覆盖请求的切换回执
+      auto forced = sm->switchTaskAsync("second", PreemptPolicy::ForceImmediate);
+      ASSERT_EQ(sm->processEvents(), 1u);
+      EXPECT_EQ(forced.get(), ErrorCode::Ok);
+    }
+    EXPECT_EQ(pending.get(), ErrorCode::PreemptRejected);
+    EXPECT_EQ(sm->currentLeafState(), "second");
+    EXPECT_FALSE(sm->isPreempting());
+    EXPECT_NE(parent->last_epoch, old_epoch);
+    EXPECT_FALSE(parent->last_cancel_token.isCancelled());
+    EXPECT_FALSE(sm->postEventIfCurrent(old_epoch, "stale"));
+  }
 }
 
 // 验证 UpdateResult 自动流转与基于 MockClock 的毫秒级状态超时检测
@@ -1015,6 +1161,8 @@ TEST(HsmEngineTest, ReentrantStartWakeupProcessEventsPreservesStack) {
   opts.wakeup_callback = [&raw_sm, &wakeup_count]() {
     ++wakeup_count;
     if (raw_sm != nullptr) {
+      // 生命周期回调内重入启动必须区别于外部重复启动
+      EXPECT_EQ(raw_sm->start(), ErrorCode::InternalError);
       raw_sm->processEvents();
     }
   };

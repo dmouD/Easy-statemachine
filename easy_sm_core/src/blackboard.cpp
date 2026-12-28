@@ -44,7 +44,8 @@ void Blackboard::setErased(const std::string& key,
   std::vector<ChangeCallback> callbacks_to_invoke;
   {
     std::lock_guard<std::mutex> lock(mutex_);
-    entries_[key] = std::move(holder);
+    // 旧值交给形参持有，避免在锁内调用用户析构函数
+    entries_[key].swap(holder);
     for (std::unordered_map<SubscriptionId,
                             std::pair<std::string, ChangeCallback>>::const_iterator
              it = watchers_.begin();
@@ -91,14 +92,25 @@ bool Blackboard::has(const std::string& key) const {
 
 // 从当前局部作用域移除指定键
 bool Blackboard::erase(const std::string& key) {
+  // 早于锁声明，保证旧值在解锁后才析构
+  std::shared_ptr<const HolderBase> removed;
   std::lock_guard<std::mutex> lock(mutex_);
-  return entries_.erase(key) > 0;
+  // 待移除的局部条目
+  const auto it = entries_.find(key);
+  if (it == entries_.end()) {
+    return false;
+  }
+  removed.swap(it->second);
+  entries_.erase(it);
+  return true;
 }
 
 // 清空当前局部作用域中的所有键值对
 void Blackboard::clearLocal() {
+  // 将整个旧表移到锁外释放，允许用户析构时重新访问当前黑板
+  decltype(entries_) removed;
   std::lock_guard<std::mutex> lock(mutex_);
-  entries_.clear();
+  removed.swap(entries_);
 }
 
 // 获取所有可见键列表
@@ -136,15 +148,23 @@ Blackboard::SubscriptionId Blackboard::subscribe(const std::string& key,
 
 // 取消指定标识的变更订阅
 void Blackboard::unsubscribe(SubscriptionId id) {
+  // 回调捕获的资源也可能在释放时访问黑板
+  ChangeCallback removed;
   std::lock_guard<std::mutex> lock(mutex_);
-  watchers_.erase(id);
+  // 待移除的订阅条目
+  const auto it = watchers_.find(id);
+  if (it != watchers_.end()) {
+    removed.swap(it->second.second);
+    watchers_.erase(it);
+  }
 }
 
 // 注册类型擦除后的全局调试字符串化器
 void Blackboard::registerSerializerErased(std::type_index type_idx,
                                           ValueToStringFn fn) {
   std::lock_guard<std::mutex> lock(getSerializerMutex());
-  getSerializerMap()[type_idx] = std::move(fn);
+  // 由形参在解锁后释放旧序列化器及其捕获对象
+  getSerializerMap()[type_idx].swap(fn);
 }
 
 // 查找指定类型已注册的调试字符串化器

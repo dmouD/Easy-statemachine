@@ -70,6 +70,7 @@ Easy-statemachine/
 │   ├── CMakeLists.txt
 │   ├── package.xml
 │   ├── cmake/
+│   ├── examples/standalone/        # Standalone C++ application
 │   ├── include/easy_sm/core/       # 15 public C++14 headers
 │   ├── src/                        # 11 core implementation sources
 │   └── test/                       # GTest unit test suites
@@ -112,21 +113,43 @@ Easy-statemachine/
 
 ## Build & Test
 
-### 1. Standalone Build & Test for `easy_sm_core` (Pure C++14, No ROS Required)
+### 1. Use `easy_sm_core` in a C++ application
 
-`easy_sm_core` depends only on CMake (>= 3.16), a C++14-capable compiler, `Threads::Threads`, and GTest when tests are enabled:
+You need CMake 3.16 or newer, a C++14 compiler and system threads. The library works without ROS, colcon or GTest. Build the [standalone example](easy_sm_core/examples/standalone/main.cpp) from the repository root.
 
-```bash
-cmake -S easy_sm_core -B build/easy_sm_core -DBUILD_TESTING=ON
-cmake --build build/easy_sm_core -j
-ctest --test-dir build/easy_sm_core --output-on-failure
+```sh
+cmake -S easy_sm_core/examples/standalone -B build/demo -DCMAKE_BUILD_TYPE=Release
+cmake --build build/demo --config Release
 ```
 
-Consume from an external pure C++14 CMake project:
+Run `./build/demo/easy_sm_demo` or, with the Visual Studio generator, `.\build\demo\Release\easy_sm_demo.exe`. Expect `idle -> running`. The example calls `postEvent()` to enqueue the event and `processEvents()` to dispatch it. Call `tick()` periodically in your main loop for updates, timeouts or asynchronous cleanup.
+
+**Build from source** by placing the core in `third_party/easy_sm_core` and adding these lines to your application's `CMakeLists.txt`.
 
 ```cmake
-find_package(easy_sm_core REQUIRED)
-target_link_libraries(my_target PRIVATE easy_sm_core::easy_sm_core)
+add_subdirectory(third_party/easy_sm_core EXCLUDE_FROM_ALL)
+add_executable(my_app main.cpp)
+target_link_libraries(my_app PRIVATE easy_sm_core::easy_sm_core)
+```
+
+**Use an installed package** by replacing `add_subdirectory(...)` with `find_package(easy_sm_core CONFIG REQUIRED)`. Build and install from the repository root, then point `CMAKE_PREFIX_PATH` at the install prefix when configuring your application.
+
+```sh
+cmake -S easy_sm_core -B build/core -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
+cmake --build build/core --config Release
+cmake --install build/core --config Release --prefix "$PWD/install/easy_sm_core"
+```
+
+Include `<easy_sm/core/builder.hpp>` in `main.cpp`. Both methods propagate the include path, minimum C++ standard and thread dependency. See the [example CMake project](easy_sm_core/examples/standalone/CMakeLists.txt) and [integration guide](docs/core_api.md#普通-c-项目接入) for package configuration and manual linking.
+
+**Run the core unit tests** with GTest installed. The following commands work in Bash and PowerShell.
+
+```sh
+cmake -S easy_sm_core -B build/core-tests -DBUILD_TESTING=ON
+cmake --build build/core-tests --config Release
+cd build/core-tests
+ctest -C Release --output-on-failure
+cd ../..
 ```
 
 ### 2. Full ROS 2 Jazzy Build & Test

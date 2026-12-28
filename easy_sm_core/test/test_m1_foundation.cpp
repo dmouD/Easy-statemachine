@@ -3,6 +3,7 @@
 #include <atomic>
 #include <chrono>
 #include <cstddef>
+#include <memory>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -378,6 +379,12 @@ TEST(M1FoundationTest, EventAndStateContext) {
   ASSERT_EQ(sink->epoch_events.size(), static_cast<std::size_t>(1));
   EXPECT_EQ(sink->epoch_events[0].id, "ev.valid_epoch");
 
+  // 即使自定义接收端认可零世代，上下文也应在投递前拒绝
+  sink->active_epoch = 0;
+  EXPECT_FALSE(ctx.postEventIfCurrent(0, ev));
+  EXPECT_FALSE(ctx.postEventIfCurrent(0, "ev.zero_epoch"));
+  EXPECT_EQ(sink->epoch_events.size(), 1u);
+
   // 销毁接收端后，拷贝出的上下文应安全返回 NotStarted / false
   StateContext copied_ctx = ctx;
   sink.reset();
@@ -532,6 +539,16 @@ TEST(M1FoundationTest, VisualizersMermaidAndDot) {
   EXPECT_NE(dot_text.find("__global__"), std::string::npos);
   EXPECT_NE(dot_text.find("style=dashed"), std::string::npos);
   EXPECT_NE(dot_text.find("#28a745"), std::string::npos);
+
+  // 用户节点占用入口和通配节点的默认名称时，边仍应连接不同节点
+  GraphSnapshot collisions;
+  collisions.states = {{"__start__"}, {"__start___"}, {"__global__"}};
+  collisions.initial_state = "__start__";
+  collisions.transitions = {{"*", "ev.stop", "__global__"}};
+  // 检查自动节点名称连续冲突时仍能分配唯一标识
+  const auto graph = dot.exportGraph(collisions);
+  EXPECT_NE(graph.find("\"__start____\" -> \"__start__\""), std::string::npos);
+  EXPECT_NE(graph.find("\"__global___\" -> \"__global__\""), std::string::npos);
 }
 
 // 回归测试：验证黑板对指针、字符数组、nullptr_t、传统枚举及引用模板实参的编译与运行安全性
@@ -613,6 +630,59 @@ TEST(M1FoundationTest, BlackboardDefaultFormattingAndTypeSafetyRegression) {
   int source_counter = 314;
   grandchild->setGlobal<int&>("global_ref_int", source_counter);
   EXPECT_EQ(root->get<int>("global_ref_int"), 314);
+
+  // 显式传入左值引用时，两个写入接口均应保留调用方的所有权
+  auto local_ptr = std::make_shared<int>(7);
+  // 通过子作用域写入根黑板的共享值
+  auto global_ptr = std::make_shared<int>(8);
+  grandchild->set<std::shared_ptr<int>&>("local_ptr", local_ptr);
+  grandchild->setGlobal<std::shared_ptr<int>&>("global_ptr", global_ptr);
+  EXPECT_NE(local_ptr, nullptr);
+  EXPECT_NE(global_ptr, nullptr);
+  EXPECT_EQ(grandchild->get<std::shared_ptr<int>>("local_ptr"), local_ptr);
+  EXPECT_EQ(root->get<std::shared_ptr<int>>("global_ptr"), global_ptr);
+}
+
+// 覆盖、删除或清空条目时，用户对象的析构逻辑可以重入查询同一容器
+TEST(M1FoundationTest, ReentrantDestructionAfterRemoval) {
+  // 记录旧值析构时键是否仍可见
+  std::vector<bool> visible;
+  // 被删除器重入访问的黑板
+  auto board = Blackboard::createRoot();
+  // 在最后一份所有权释放时查询黑板
+  auto make_value = [&]() {
+    return std::shared_ptr<void>(nullptr, [&](void*) {
+      visible.push_back(board->has("key"));
+    });
+  };
+  board->set("key", make_value());
+  board->set("key", make_value());
+  EXPECT_TRUE(board->erase("key"));
+  board->set("key", make_value());
+  board->clearLocal();
+  EXPECT_EQ(visible, (std::vector<bool>{true, false, false}));
+
+  // 注销订阅时释放回调捕获的最后一份所有权
+  const auto sub = board->subscribe("key", [value = make_value()](const std::string&) {
+    (void)value;
+  });
+  board->unsubscribe(sub);
+  EXPECT_EQ(visible.size(), 4u);
+
+  // 被工厂删除器重入查询的注册表
+  TaskRegistry registry;
+  // 在工厂释放时检查新注册内容是否可见
+  auto make_factory = [&]() {
+    return std::shared_ptr<IStateFactory>(new CustomStateFactory, [&](IStateFactory* ptr) {
+      delete ptr;
+      visible.push_back(registry.hasType("task"));
+    });
+  };
+  visible.clear();
+  registry.registerFactory("task", make_factory());
+  registry.registerFactory("task", make_factory());
+  EXPECT_TRUE(registry.unregisterFactory("task"));
+  EXPECT_EQ(visible, (std::vector<bool>{true, false}));
 }
 
 // 回归测试：验证 LambdaState::preemptable 全形式重载解析与 StateConfig C++14 复制列表初始化

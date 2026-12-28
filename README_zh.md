@@ -70,6 +70,7 @@ Easy-statemachine/
 │   ├── CMakeLists.txt
 │   ├── package.xml
 │   ├── cmake/
+│   ├── examples/standalone/        # 可单独编译的普通 C++ 程序
 │   ├── include/easy_sm/core/       # 15 个公开 C++14 头文件
 │   ├── src/                        # 11 个核心实现源文件
 │   └── test/                       # GTest 单元测试套件
@@ -110,21 +111,43 @@ Easy-statemachine/
 
 ## 构建与测试
 
-### 1. 独立构建与测试 `easy_sm_core`（纯 C++14，无需 ROS 环境）
+### 1. 在普通 C++ 项目中使用 `easy_sm_core`
 
-`easy_sm_core` 仅依赖 CMake（>= 3.16）、支持 C++14 的编译器、系统线程库（`Threads::Threads`）以及测试时的 GTest：
+只需 CMake 3.16 及以上版本、支持 C++14 的编译器和系统线程库。无需安装 ROS、colcon 或 GTest。先从仓库根目录构建[独立示例](easy_sm_core/examples/standalone/main.cpp)。
 
-```bash
-cmake -S easy_sm_core -B build/easy_sm_core -DBUILD_TESTING=ON
-cmake --build build/easy_sm_core -j
-ctest --test-dir build/easy_sm_core --output-on-failure
+```sh
+cmake -S easy_sm_core/examples/standalone -B build/demo -DCMAKE_BUILD_TYPE=Release
+cmake --build build/demo --config Release
 ```
 
-在外部纯 C++14 CMake 项目中引用：
+运行 `./build/demo/easy_sm_demo`，使用 Visual Studio 生成器时运行 `.\build\demo\Release\easy_sm_demo.exe`。预期输出为 `idle -> running`。`postEvent()` 负责入队，示例随后调用 `processEvents()` 执行转移。需要周期更新、超时判断或异步清理时，在主循环中定期调用 `tick()`。
+
+**直接引入源码**。假设已将核心库放到应用的 `third_party/easy_sm_core`，在应用的 `CMakeLists.txt` 中加入以下配置。
 
 ```cmake
-find_package(easy_sm_core REQUIRED)
-target_link_libraries(my_target PRIVATE easy_sm_core::easy_sm_core)
+add_subdirectory(third_party/easy_sm_core EXCLUDE_FROM_ALL)
+add_executable(my_app main.cpp)
+target_link_libraries(my_app PRIVATE easy_sm_core::easy_sm_core)
+```
+
+**使用已安装的库**。从本仓库根目录构建并安装核心库，在应用中把上面的 `add_subdirectory(...)` 换成 `find_package(easy_sm_core CONFIG REQUIRED)`。配置应用时把 `CMAKE_PREFIX_PATH` 指向安装前缀。
+
+```sh
+cmake -S easy_sm_core -B build/core -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
+cmake --build build/core --config Release
+cmake --install build/core --config Release --prefix "$PWD/install/easy_sm_core"
+```
+
+在 `main.cpp` 中包含 `<easy_sm/core/builder.hpp>`。两种接入方式都由 CMake 目标传递头文件路径、最低 C++ 标准和线程依赖。[Core API 接入指南](docs/core_api.md#普通-c-项目接入)提供完整的外部项目配置、手动链接命令和常见错误排查方法。
+
+**运行核心单元测试**时需安装 GTest。下列命令适用于 Bash 和 PowerShell。
+
+```sh
+cmake -S easy_sm_core -B build/core-tests -DBUILD_TESTING=ON
+cmake --build build/core-tests --config Release
+cd build/core-tests
+ctest -C Release --output-on-failure
+cd ../..
 ```
 
 ### 2. 全量 ROS 2 Jazzy 构建与测试

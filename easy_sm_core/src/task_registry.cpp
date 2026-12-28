@@ -12,7 +12,8 @@ void TaskRegistry::registerFactory(const std::string& type_name,
     return;
   }
   std::lock_guard<std::mutex> lock(mutex_);
-  factories_[type_name] = std::move(factory);
+  // 旧工厂交给形参持有，在解锁后析构
+  factories_[type_name].swap(factory);
 }
 
 // 根据注册的类型名称与参数黑板实例化状态对象
@@ -42,8 +43,17 @@ bool TaskRegistry::hasType(const std::string& type_name) const {
 
 // 注销指定类型名称的工厂
 bool TaskRegistry::unregisterFactory(const std::string& type_name) {
+  // 允许旧工厂在析构时重入注册表
+  std::shared_ptr<IStateFactory> removed;
   std::lock_guard<std::mutex> lock(mutex_);
-  return factories_.erase(type_name) > 0;
+  // 待注销的工厂条目
+  const auto it = factories_.find(type_name);
+  if (it == factories_.end()) {
+    return false;
+  }
+  removed.swap(it->second);
+  factories_.erase(it);
+  return true;
 }
 
 // 获取所有已注册类型名称列表

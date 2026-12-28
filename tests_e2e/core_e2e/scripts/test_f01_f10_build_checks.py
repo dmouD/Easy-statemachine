@@ -147,6 +147,27 @@ def test_T1_F01_04_downstream_cmake_consumer_zero_ros():
         run = run_cmd([str(tmp_path / "b" / "app")], cwd=tmp_path, env=env)
         assert run.returncode == 0
 
+        # 用源码接入共享库，父项目开启测试也不应强制查找 GTest
+        demo_dir = CORE_DIR / "examples" / "standalone"
+        # 用独立构建目录隔离已安装包的配置缓存
+        build_dir = tmp_path / "demo"
+        cfg = run_cmd(
+            [
+                "cmake", "-S", str(demo_dir), "-B", str(build_dir),
+                "-DBUILD_SHARED_LIBS=ON", "-DBUILD_TESTING=ON",
+                "-DCMAKE_DISABLE_FIND_PACKAGE_GTest=ON",
+            ],
+            env=ros_stripped_env(),
+        )
+        assert cfg.returncode == 0, cfg.stdout + cfg.stderr
+        bld = run_cmd(
+            ["cmake", "--build", str(build_dir), "--config", "Release", "--parallel", "4"],
+            env=ros_stripped_env(),
+        )
+        assert bld.returncode == 0, bld.stdout + bld.stderr
+        run = run_cmd(["ctest", "-C", "Release", "-V"], cwd=build_dir, env=ros_stripped_env())
+        assert run.returncode == 0 and "idle -> running" in run.stdout, run.stdout + run.stderr
+
 
 @pytest.mark.tier1
 @pytest.mark.core_idl

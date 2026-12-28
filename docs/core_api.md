@@ -6,6 +6,69 @@
 - **核心命名空间**：`easy_sm::core` 与 `easy_sm::core::builtin`
 - **架构与并发原理**：参见 [系统架构设计](architecture.md)
 
+## 普通 C++ 项目接入
+
+应用只需链接 `easy_sm_core::easy_sm_core`。这个目标会传递 `include` 目录、`cxx_std_14` 和 `Threads::Threads`，使用 MSVC 时还会传递 `/utf-8`。源码入口是 `easy_sm_core/CMakeLists.txt`，无需构建其他包。
+
+### 在应用中编译源码
+
+把 `easy_sm_core` 放在应用的 `third_party` 目录下。应用的 `CMakeLists.txt` 可以直接写成以下形式。
+
+```cmake
+cmake_minimum_required(VERSION 3.16)
+project(my_app LANGUAGES CXX)
+add_subdirectory(third_party/easy_sm_core EXCLUDE_FROM_ALL)
+add_executable(my_app main.cpp)
+target_link_libraries(my_app PRIVATE easy_sm_core::easy_sm_core)
+```
+
+如果仓库在应用目录之外，用 `add_subdirectory("/path/to/Easy-statemachine/easy_sm_core" easy_sm_core EXCLUDE_FROM_ALL)` 指定源码和二进制目录。子目录接入时不查找 GTest，也不改动父项目的 `BUILD_TESTING`。
+
+可直接复制[完整的 main.cpp](../easy_sm_core/examples/standalone/main.cpp)。它用 `#include <easy_sm/core/builder.hpp>` 引入装配器，以 `idle` 为初态，收到 `start` 后进入 `running`。`build()` 校验失败会返回空指针，需要定位配置错误时可先调用 `builder.validate(&error_msg)`。
+
+### 安装后在多个项目中复用
+
+从仓库根目录执行以下命令。`$PWD` 适用于 Bash 和 PowerShell。最后两行用仓库中的[独立示例工程](../easy_sm_core/examples/standalone/CMakeLists.txt)验证安装结果。
+
+```sh
+cmake -S easy_sm_core -B build/core -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DBUILD_SHARED_LIBS=OFF
+cmake --build build/core --config Release
+cmake --install build/core --config Release --prefix "$PWD/install/easy_sm_core"
+cmake -S easy_sm_core/examples/standalone -B build/consumer -DEASY_SM_USE_PACKAGE=ON -DCMAKE_BUILD_TYPE=Release "-DCMAKE_PREFIX_PATH=$PWD/install/easy_sm_core"
+cmake --build build/consumer --config Release
+```
+
+运行 `./build/consumer/easy_sm_demo`。使用 Visual Studio 生成器时，运行 `.\build\consumer\Release\easy_sm_demo.exe`。程序应输出 `idle -> running` 并以退出码 0 结束。
+
+在自己的应用中，将上面源码接入配置中的 `add_subdirectory(...)` 替换为 `find_package(easy_sm_core CONFIG REQUIRED)`，其余行保持不变。配置应用时传入 `-DCMAKE_PREFIX_PATH=<绝对安装前缀>`。`EASY_SM_USE_PACKAGE` 只是示例工程切换两种接入方式的选项。
+
+若只想在本机复用已经独立构建的库，可跳过安装，配置应用时传入 `-Deasy_sm_core_DIR=<build/core 的绝对路径>`。构建目录依赖原源码路径，分发时应使用安装产物。
+
+### 不使用 CMake 的静态链接
+
+以下命令假设库安装在 `lib` 下。如果系统使用 `lib64` 或其他目录，请按实际安装路径替换。选用与核心库相同的工具链、架构和运行库。GCC 可从仓库根目录执行以下命令，静态库放在源文件之后。
+
+```sh
+g++ -std=c++14 -Iinstall/easy_sm_core/include easy_sm_core/examples/standalone/main.cpp install/easy_sm_core/lib/libeasy_sm_core.a -pthread -o build/manual_demo
+```
+
+使用默认 Release 运行库的 MSVC 用户，可在对应架构的开发者命令行中执行以下命令。
+
+```bat
+cl /nologo /std:c++14 /EHsc /utf-8 /MD /Iinstall/easy_sm_core/include easy_sm_core/examples/standalone/main.cpp install/easy_sm_core/lib/easy_sm_core.lib /Fobuild/manual_demo.obj /Febuild/manual_demo.exe
+```
+
+### 常见问题
+
+| 现象 | 检查方法 |
+|---|---|
+| CMake 找不到 `easy_sm_coreConfig.cmake` | 检查是否执行了 `cmake --install`，`CMAKE_PREFIX_PATH` 应指向包含 `include`、`lib` 的安装前缀。也可将 `easy_sm_core_DIR` 直接指向含有配置文件的目录 |
+| 能包含头文件，链接时报 `undefined reference` 或 `LNK2019` | 核心库含有编译单元。确认应用目标链接了 `easy_sm_core::easy_sm_core`，并检查编译器、位数、Debug/Release 和 C++ 运行库是否一致 |
+| MSVC 报字符集选项冲突 | 检查应用目标是否同时指定了 `/utf-8` 与不同的 `/source-charset` 或 `/execution-charset`。公开头文件按 UTF-8 保存 |
+| Windows 启动时找不到 DLL | 使用 `-DBUILD_SHARED_LIBS=ON` 构建动态库时，将安装目录下 `bin` 中的 DLL 复制到可执行文件旁，或将该目录加入运行时 `PATH`。示例工程会自动复制核心 DLL |
+| 配置时提示缺少 GTest | 单独构建库时可显式传 `-DBUILD_TESTING=OFF`。未指定时根据本机能否找到 GTest 决定默认值，显式开启测试需要安装 GTest |
+| 事件入队成功，状态没有变化 | `postEvent()` 不启动工作线程。纯事件模式用 `processEvents()` 消费队列。需要 `onUpdate`、超时检测或推进异步抢占时定期调用 `tick()`。不要在唯一的驱动线程上一入队就阻塞等待 `switchTaskAsync()` 的结果 |
+
 ---
 
 ## 头文件索引
@@ -242,12 +305,13 @@ class Blackboard : public std::enable_shared_from_this<Blackboard> {
 ```
 
 - **作用域与遮蔽语义**：
-  - `set` / `setGlobal` 自动对 `T` 执行 `std::decay<T>::type`（例如字符串字面量存为 `const char*`，`const int&` 存为 `int`）。
+  - `set` / `setGlobal` 自动对 `T` 执行 `std::decay<T>::type`（例如字符串字面量存为 `const char*`，`const int&` 存为 `int`）。显式传入左值引用时保存副本，调用方的 `shared_ptr` 仍保留所有权。
   - `tryGet` / `getOr` / `get` / `has` / `hasType` 沿子 -> 父作用域链向上查找。一旦某键在子作用域存在（即使类型不同），即发生**遮蔽**，`hasType<OtherT>` 与 `tryGet<OtherT>` 返回 `false`（不会越过子作用域读取父作用域同名键）。
   - `get<T>` 在键不存在或类型不匹配时抛出 `std::runtime_error`；`tryGet` 与 `getOr` 永不因类型或缺失抛异常。
 - **订阅与线程安全**：
   - 每个 `Blackboard` 节点使用独立 `std::mutex`；`setGlobal` 沿父链定位根节点后调用根节点的 `set`（因此仅触发写入目标节点上注册的 `watchers_`）。
   - `ChangeCallback` 在释放节点锁后执行并捕获异常，回调内部可安全重入 `get`/`set`/`unsubscribe`。
+  - 覆盖、删除、清空局部值和注销订阅时，旧值或回调捕获的资源在黑板解锁后释放。
   - `dumpSummary()` 内置对 `int`、`int64_t`、`double`、`bool`、`std::string`、`const char*` 等常见类型格式化，自定义类型可通过 `registerSerializer<T>` 注册全局调试转换器。
 
 ---
@@ -767,9 +831,11 @@ class StateMachine {
 ### 关键方法契约
 
 - **`start()`**：未运行时返回 `ErrorCode::Ok`，已运行返回 `ErrorCode::AlreadyStarted`，在步进回调内重入调用返回 `ErrorCode::InternalError`。
-- **`stop()` / `reset()`**：未运行时 `stop()` 返回 `ErrorCode::NotStarted`（`reset()` 幂等清理历史与计时并返 `Ok`）；步进回调内重入调用延迟到最外层步进退出后执行，所有挂起的 `switchTaskAsync` 回执结算为 `ErrorCode::NotStarted`。
+- **`stop()` / `reset()`** 在步进回调内调用时延迟到最外层步进退出后执行，挂起的 `switchTaskAsync` 回执结算为 `ErrorCode::NotStarted`。`stop()` 会记录当前复合状态的历史，再次进入时按 `HistoryMode` 恢复。未运行时 `stop()` 返回 `ErrorCode::NotStarted`。`reset()` 清空历史与计时，重复调用返回 `Ok`。
+- **内置事件** 先匹配全局规则。引擎生成的超时、成功或失败事件从产生事件的状态开始向父状态冒泡，子状态不会误处理父状态的结果。用户投递的事件仍从当前叶子开始冒泡。
 - **`switchTask` / `switchTaskAsync`**：
   - 未运行返回 `NotStarted`；`allow_direct_task_switch == false` 返回 `TransitionRejected`；空目标、`root` 或未注册状态返回 `StateNotFound`；`RejectIfBusy` 且正在抢占时提前返回 `PreemptRejected`；队列满返回 `QueueFull`（`ForceImmediate` 按 `Critical` 优先级挤出低优先级事件）。
+  - `ForceImmediate` 或紧急事件覆盖异步抢占时，已取消的公共祖先也会退出并按目标路径重新进入，旧世代失效。被覆盖的切换回执返回 `PreemptRejected`。
   - **回执永不悬空**：`switchTaskAsync` 返回的 `std::future<ErrorCode>` 保证在切换成功（`Ok`）、被停止/重置/析构（`NotStarted`）、被队列挤出（`QueueFull`）或被更高优抢占/拦截拒绝（`PreemptRejected` / `TransitionRejected`）时完成结算，绝不抛出 `std::future_error(broken_promise)`。
 - **查询接口**：`currentState()`（与 `currentLeafState()` 等价）、`activeStatePath()`、`timeInState()`、`availableEvents()`、`registeredStates()` 与 `exportGraph()` 均可在外部任意线程并发读取且不阻塞于 `driver_mutex_`。未运行或停止后 `currentState()` 返回空字符串，`activeStatePath()` 与 `availableEvents()` 返回空列表，`timeInState()` 返回 `Duration::zero()`；`registeredStates()` 返回所有已注册非根状态（按注册顺序）。
 

@@ -482,9 +482,11 @@ TEST(Tier3_CorePairwise, E2E_T3_08_RegistryConfigLoaderAndExporters) {
   registry.registerStateType<ParamTaskState>("param_leaf");
 
   // 写入临时配置文件
-  const std::string cfg_path = "/tmp/easy_sm_e2e_t3_08.conf";
+  const std::string cfg_path = ::testing::TempDir() + "easy_sm_e2e_t3_08.conf";
   {
+    // 写入配置失败时直接报告文件路径
     std::ofstream ofs(cfg_path.c_str());
+    ASSERT_TRUE(ofs) << cfg_path;
     ofs << "state idle param_leaf root 0.0\n"
         << "composite ops ops/scan Shallow root\n"
         << "state ops/scan param_leaf ops 1.5\n"

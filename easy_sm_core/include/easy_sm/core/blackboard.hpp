@@ -279,8 +279,9 @@ template <typename T>
 void Blackboard::set(const std::string& key, T value) {
   // 规范化存储类型以避免引用或 const 修饰差异导致类型不匹配
   using StoredType = typename std::decay<T>::type;
+  // 显式左值引用按副本保存，按值传入的对象仍可移动
   std::shared_ptr<const HolderBase> holder =
-      std::make_shared<const Holder<StoredType>>(std::move(value));
+      std::make_shared<const Holder<StoredType>>(std::forward<decltype(value)>(value));
   setErased(key, std::move(holder));
 }
 
@@ -294,9 +295,8 @@ void Blackboard::setGlobal(const std::string& key, T value) {
   while (root->parent_ != nullptr) {
     root = root->parent_;
   }
-  // 规范化存储类型，避免显式传入引用类型时与 std::move 发生绑定冲突
-  using StoredType = typename std::decay<T>::type;
-  root->set<StoredType>(key, std::move(value));
+  // 保留调用方指定的引用类别，由 set 统一规范化存储类型
+  root->set<T>(key, std::forward<decltype(value)>(value));
 }
 
 // 无异常安全读取

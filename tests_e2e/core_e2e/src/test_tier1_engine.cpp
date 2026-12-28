@@ -734,19 +734,7 @@ TEST(Tier1_F09_BuilderHooksVisualizers, T1_F09_05_MermaidAndDotExporters) {
   EXPECT_NE(dot_txt.find("idle"), std::string::npos);
   EXPECT_NE(dot_txt.find("run"), std::string::npos);
 
-  if (std::system("command -v dot >/dev/null 2>&1") == 0) {
-    // 临时 DOT 文件路径
-    const std::string dot_path = "/tmp/easy_sm_e2e_t1_f09_05.dot";
-    {
-      // 文件输出流
-      std::ofstream ofs(dot_path.c_str());
-      ofs << dot_txt;
-    }
-    // 调用 dot 命令校验语法
-    const std::string cmd = "dot -Tsvg " + dot_path + " -o /dev/null";
-    EXPECT_EQ(std::system(cmd.c_str()), 0);
-    std::remove(dot_path.c_str());
-  }
+  checkDotSyntax(dot_txt);
 }
 
 }  // 结束匿名命名空间

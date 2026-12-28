@@ -124,6 +124,54 @@ class AsyncCleanupState : public StateBase {
   bool exited{false};
 };
 
+// 被丢弃的负载在析构时重入投递，不能持有队列锁
+TEST(PreemptionQueueTest, DiscardedPayloadCanPostEvent) {
+  // 记录各次释放负载时重入投递的返回值
+  std::vector<ErrorCode> results;
+  // 保留两个槽位，分别覆盖满队挤出和强切淘汰
+  StateMachineOptions opts;
+  opts.max_event_queue_size = 2;
+  // 构造可在两个状态间强切的测试状态机
+  StateMachineBuilder builder(opts);
+  builder.addLambdaState("a", nullptr).addLambdaState("b", nullptr).setInitialState("a");
+  // 先启动状态机，再构造绑定重入逻辑的事件负载
+  auto sm = builder.build();
+  ASSERT_NE(sm, nullptr);
+  ASSERT_EQ(sm->start(), ErrorCode::Ok);
+  // 负载释放时向同一队列投递普通事件
+  auto make_payload = [&]() {
+    // 仅由队列持有的参数黑板
+    auto payload = Blackboard::createRoot();
+    payload->set("cleanup", std::shared_ptr<void>(nullptr, [&](void*) {
+      results.push_back(sm->postEvent("released"));
+    }));
+    return payload;
+  };
+
+  // 紧急事件替换低优先级条目后队列仍满
+  ASSERT_EQ(sm->postEvent(Event("low", EventPriority::Low, "", make_payload())),
+            ErrorCode::Ok);
+  ASSERT_EQ(sm->postEvent("normal"), ErrorCode::Ok);
+  ASSERT_EQ(sm->postEvent("urgent", EventPriority::Critical), ErrorCode::Ok);
+  EXPECT_EQ(results, (std::vector<ErrorCode>{ErrorCode::QueueFull}));
+  ASSERT_EQ(sm->processEvents(), 2u);
+
+  // 强切淘汰旧任务后腾出槽位，释放负载时可以正常投递
+  auto stale = sm->switchTaskAsync("a", PreemptPolicy::Graceful, make_payload());
+  ASSERT_EQ(sm->switchTask("b", PreemptPolicy::ForceImmediate), ErrorCode::Ok);
+  EXPECT_EQ(sm->processEvents(), 2u);
+  EXPECT_EQ(stale.get(), ErrorCode::PreemptRejected);
+  ASSERT_EQ(results.size(), 2u);
+  EXPECT_EQ(results.back(), ErrorCode::Ok);
+
+  // 停止时先关闭队列，再释放仍未消费的事件
+  ASSERT_EQ(sm->postEvent(Event("last", EventPriority::Low, "", make_payload())),
+            ErrorCode::Ok);
+  ASSERT_EQ(sm->stop(), ErrorCode::Ok);
+  ASSERT_EQ(results.size(), 3u);
+  EXPECT_EQ(results.back(), ErrorCode::NotStarted);
+}
+
 // 验证有界优先级队列按 (priority, -seq) 排序且同优先级严格 FIFO
 TEST(PreemptionQueueTest, BoundedPriorityQueueOrderingAndFifo) {
   // 按执行顺序记录事件标签的日志数组

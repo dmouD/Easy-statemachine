@@ -7,7 +7,6 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
-include(CTest)
 
 find_package(Threads REQUIRED)
 
@@ -31,6 +30,7 @@ set_target_properties(easy_sm_core PROPERTIES
   CXX_STANDARD_REQUIRED ON
   CXX_EXTENSIONS OFF
   POSITION_INDEPENDENT_CODE ON
+  WINDOWS_EXPORT_ALL_SYMBOLS ON
 )
 
 target_compile_features(easy_sm_core PUBLIC cxx_std_14)
@@ -47,6 +47,9 @@ target_link_libraries(easy_sm_core
 )
 
 target_compile_options(easy_sm_core
+  PUBLIC
+    # 公开头文件含有中文诊断字符串，库和使用方都需按 UTF-8 解析
+    $<$<COMPILE_LANG_AND_ID:CXX,MSVC>:/utf-8>
   PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall -Wextra -Wpedantic>
 )
@@ -86,9 +89,36 @@ install(FILES
   DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/easy_sm_core
 )
 
-if(BUILD_TESTING)
-  find_package(GTest REQUIRED)
+# 作为子目录接入时不启用本库测试，也不读写父项目的测试选项
+if(NOT CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
+  return()
+endif()
 
+# 允许独立构建后通过 easy_sm_core_DIR 直接引用构建目录
+export(EXPORT easy_sm_coreTargets
+  FILE "${CMAKE_CURRENT_BINARY_DIR}/easy_sm_coreTargets.cmake"
+  NAMESPACE easy_sm_core::
+)
+
+# 未指定测试开关时，仅在本机已有 GTest 的情况下默认构建测试
+if(NOT DEFINED BUILD_TESTING)
+  find_package(GTest QUIET)
+  option(BUILD_TESTING "构建核心库的单元测试" "${GTest_FOUND}")
+endif()
+include(CTest)
+
+if(BUILD_TESTING)
+  if(NOT TARGET GTest::gtest_main AND NOT TARGET GTest::Main)
+    find_package(GTest REQUIRED)
+  endif()
+  # 兼容较早版本 FindGTest 模块提供的目标名称
+  if(TARGET GTest::gtest_main)
+    set(easy_sm_gtest_main GTest::gtest_main)
+  else()
+    set(easy_sm_gtest_main GTest::Main)
+  endif()
+
+  # 使用与核心库相同的语言标准注册测试程序
   function(easy_sm_core_add_gtest test_name source_file)
     set(target_name "test_${test_name}")
     add_executable(${target_name} ${source_file})
@@ -100,7 +130,7 @@ if(BUILD_TESTING)
     target_link_libraries(${target_name}
       PRIVATE
         easy_sm_core::easy_sm_core
-        GTest::gtest_main
+        ${easy_sm_gtest_main}
     )
     target_compile_options(${target_name}
       PRIVATE
@@ -110,6 +140,8 @@ if(BUILD_TESTING)
       NAME ${test_name}
       COMMAND ${target_name}
     )
+    # 重入逻辑若发生死锁，让测试及时报告超时
+    set_tests_properties(${test_name} PROPERTIES TIMEOUT 60)
   endfunction()
 
   easy_sm_core_add_gtest(easy_sm_core_m1_foundation test/test_m1_foundation.cpp)

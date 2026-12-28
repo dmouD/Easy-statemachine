@@ -48,6 +48,9 @@ ErrorCode StateContext::postEvent(const EventId& event_id, EventPriority prio) {
 
 // 仅当指定执行世代仍活跃时才投递事件
 bool StateContext::postEventIfCurrent(ExecutionEpoch epoch, const Event& event) {
+  if (epoch == 0) {
+    return false;
+  }
   const std::shared_ptr<IStateContextSink> sink = init_.sink.lock();
   if (!sink) {
     return false;

@@ -1,7 +1,11 @@
 #pragma once
 
+#include <gtest/gtest.h>
+
 #include <atomic>
 #include <chrono>
+#include <cstdio>
+#include <cstdlib>
 #include <fstream>
 #include <memory>
 #include <mutex>
@@ -18,6 +22,30 @@
 #include "easy_sm/core/types.hpp"
 
 namespace easy_sm_e2e {
+
+// 本机有 Graphviz 时通过标准输入校验 DOT，避免依赖固定临时目录
+inline void checkDotSyntax(const std::string& graph) {
+#ifdef _WIN32
+  if (std::system("where dot >NUL 2>&1") != 0) {
+    return;
+  }
+  // Windows 下使用二进制管道原样写入图文本
+  auto* pipe = _popen("dot -Tsvg >NUL", "wb");
+#else
+  if (std::system("command -v dot >/dev/null 2>&1") != 0) {
+    return;
+  }
+  // 在类 Unix 系统中将渲染结果写入空设备
+  auto* pipe = popen("dot -Tsvg >/dev/null", "w");
+#endif
+  ASSERT_NE(pipe, nullptr);
+  EXPECT_EQ(std::fwrite(graph.data(), 1, graph.size(), pipe), graph.size());
+#ifdef _WIN32
+  EXPECT_EQ(_pclose(pipe), 0);
+#else
+  EXPECT_EQ(pclose(pipe), 0);
+#endif
+}
 
 // 用于捕获日志输出的测试日志器类
 class CapturingLogger : public easy_sm::core::ILogger {

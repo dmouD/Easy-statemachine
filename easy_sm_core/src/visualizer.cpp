@@ -564,13 +564,18 @@ std::string DotExporter::exportGraph(const GraphSnapshot& snapshot) const {
     }
   }
 
-  // 已占用的 DOT 实体节点名称集合，防止隐形锚点与用户状态名冲突
-  std::unordered_set<std::string> used_node_names;
-  used_node_names.insert("__start__");
-  used_node_names.insert("__global__");
-  for (std::size_t i = 0; i < snapshot.states.size(); ++i) {
-    used_node_names.insert(snapshot.states[i].id);
-  }
+  // 用户状态名优先，所有辅助节点共用同一套去重规则
+  auto used_node_names = std::move(registered_ids);
+  // 在已占用的候选名称后追加下划线，直到获得唯一标识
+  auto reserve_node_name = [&used_node_names](std::string candidate) {
+    while (!used_node_names.insert(candidate).second) {
+      candidate.push_back('_');
+    }
+    return candidate;
+  };
+  // 顶层初始入口与全局通配节点各自的唯一标识
+  const auto root_start = reserve_node_name("__start__");
+  const auto global_node = reserve_node_name("__global__");
   // 复合状态到簇内隐形锚点名称的映射表
   std::unordered_map<StateId, std::string> anchor_map;
   // 复合状态到簇内初始圆点名称的映射表
@@ -583,21 +588,8 @@ std::string DotExporter::exportGraph(const GraphSnapshot& snapshot) const {
     }
     // 复合状态的合法别名引用
     const std::string& alias = alias_map[state_id];
-    // 候选隐形锚点节点名称
-    std::string anchor = "__anchor_" + alias;
-    while (used_node_names.find(anchor) != used_node_names.end()) {
-      anchor.push_back('_');
-    }
-    used_node_names.insert(anchor);
-    anchor_map[state_id] = anchor;
-
-    // 候选簇内初始圆点节点名称
-    std::string start_node = "__start_" + alias;
-    while (used_node_names.find(start_node) != used_node_names.end()) {
-      start_node.push_back('_');
-    }
-    used_node_names.insert(start_node);
-    start_node_map[state_id] = start_node;
+    anchor_map[state_id] = reserve_node_name("__anchor_" + alias);
+    start_node_map[state_id] = reserve_node_name("__start_" + alias);
   }
 
   // 输出顶层初始入口点（若初始状态为复合状态则附加 lhead 指向对应子图簇）
@@ -605,8 +597,8 @@ std::string DotExporter::exportGraph(const GraphSnapshot& snapshot) const {
     // 顶层初始入口实际连接的 DOT 节点名称
     const std::string target_node = resolveDotEndpoint(
         snapshot.initial_state, composite_ids, anchor_map);
-    oss << "  \"__start__\" [shape=point, width=0.2, label=\"\"];\n";
-    oss << "  \"__start__\" -> \"" << escapeLabel(target_node) << "\"";
+    oss << "  \"" << root_start << "\" [shape=point, width=0.2, label=\"\"];\n";
+    oss << "  \"" << root_start << "\" -> \"" << escapeLabel(target_node) << "\"";
     if (composite_ids.find(snapshot.initial_state) != composite_ids.end()) {
       oss << " [lhead=\"cluster_" << alias_map[snapshot.initial_state] << "\"]";
     }
@@ -632,7 +624,7 @@ std::string DotExporter::exportGraph(const GraphSnapshot& snapshot) const {
     }
   }
   if (has_global_rule) {
-    oss << "  \"__global__\" [label=\"GLOBAL (*)\", shape=diamond];\n";
+    oss << "  \"" << global_node << "\" [label=\"GLOBAL (*)\", shape=diamond];\n";
   }
 
   // 输出全部状态转移有向边
@@ -649,12 +641,12 @@ std::string DotExporter::exportGraph(const GraphSnapshot& snapshot) const {
     // 解析并转义后的 DOT 源节点名称
     const std::string from_name =
         from_is_global
-            ? std::string("__global__")
+            ? global_node
             : escapeLabel(resolveDotEndpoint(tr.from, composite_ids, anchor_map));
     // 解析并转义后的 DOT 目标节点名称
     const std::string to_name =
         to_is_global
-            ? std::string("__global__")
+            ? global_node
             : escapeLabel(resolveDotEndpoint(to_id, composite_ids, anchor_map));
 
     oss << "  \"" << from_name << "\" -> \"" << to_name << "\" [label=\""
