@@ -4,6 +4,26 @@
 
 A production-grade C++ Hierarchical State Machine (HSM) library for robotic multi-task switching and complex behavior orchestration. It provides a **zero-ROS pure C++14 core engine** decoupled from a **compositional ROS 2 Jazzy adapter layer**, designed for autonomous driving, mobile navigation, manipulation scheduling, and multi-task autonomous systems.
 
+## Python quick start
+
+Use CPython 3.10 or later. Run `python -m pip install .` from the repository root with a C++14 compiler, or install a published version with `python -m pip install easy-statemachine`. A matching wheel includes the native core and requires no ROS installation.
+
+```python
+from easy_sm import Machine
+
+sm = Machine("idle", {"idle": {"go": "moving"}})
+sm.on("moving", "stop", "idle")
+
+@sm.enter("moving")
+def move(ctx):
+    print(ctx.params["target"])
+
+sm.send("go", target="A")
+assert sm.state == "moving"
+```
+
+You can mix a transition table, `on()` calls and lifecycle decorators. Run `python easy_sm_python/examples/patrol.py` after installation or see the [Python package guide](easy_sm_python/README.md).
+
 ---
 
 ## Key Features
@@ -61,9 +81,12 @@ Easy-statemachine/
 ├── PROJECT.md                      # Architecture, package boundaries & interface contracts
 ├── README.md                       # Project overview & quick start (English)
 ├── README_zh.md                    # Project overview & quick start (Simplified Chinese)
+├── pyproject.toml                  # Python package and wheel build settings
+├── easy_sm_python/                 # Native bindings, Python API, examples and tests
 ├── docs/                           # Architecture & API documentation
 │   ├── architecture.md             # System architecture, HSM/LCA, RTC concurrency & preemption protocol
 │   ├── core_api.md                 # easy_sm_core pure C++14 public API specification
+│   ├── python_api.md               # Python installation, callbacks and releases
 │   ├── ros2_interface.md           # easy_sm_msgs IDL & easy_sm_ros integration specification
 │   └── extension_guide.md          # Task authoring, extensions, example walkthrough & style guide
 ├── easy_sm_core/                   # Pure C++14 state machine core package
@@ -106,6 +129,7 @@ Easy-statemachine/
 |---|---|
 | [Architecture Design](docs/architecture.md) | 4-package layered boundaries, HSM/LCA transitions & history semantics, RTC locking model, bounded priority queue & two-phase preemption protocol |
 | [Core API Reference](docs/core_api.md) | Complete C++14 types, method signatures & thread-safety contracts across all 15 `<easy_sm/core/*.hpp>` headers |
+| [Python API](docs/python_api.md) | pip installation, transition syntax, callback context, nested states and history |
 | [ROS 2 Interfaces & Integration](docs/ros2_interface.md) | All 9 `easy_sm_msgs` `.msg`/`.srv`/`.action` IDLs, `RosNodeInterfaces`, `RosActionState`/`RosServiceState`, `RosStateMachineBridge` & `sm_node` |
 | [Extension & Practical Guide](docs/extension_guide.md) | Task authoring patterns, scoped blackboard usage, async epoch isolation, Nav2 example walkthrough, extension points & `AGENT.md` rules |
 

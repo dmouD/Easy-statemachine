@@ -1,0 +1,50 @@
+[build-system]
+# 构建时由 pip 在隔离环境内准备 CMake 后端和 Python 绑定头文件
+requires = ["scikit-build-core>=0.11.5", "pybind11>=3.0"]
+build-backend = "scikit_build_core.build"
+
+[project]
+# 发行包使用连字符名称，Python 导入名为 easy_sm
+name = "easy-statemachine"
+version = "0.1.0"
+description = "Hierarchical state machines with a Python API and a C++14 engine"
+readme = "easy_sm_python/README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+classifiers = [
+    "Programming Language :: C++",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+
+[project.urls]
+Repository = "https://github.com/dmouD/Easy-statemachine"
+Documentation = "https://github.com/dmouD/Easy-statemachine/blob/main/docs/python_api.md"
+
+[tool.ruff]
+# 按 Python 源目录识别本项目导入，统一长类型标注的换行宽度
+src = ["easy_sm_python"]
+line-length = 100
+
+[tool.scikit-build]
+# 独立入口保持原有 C++ 和 ROS 2 工程的发现与安装方式
+minimum-version = "build-system.requires"
+cmake.source-dir = "easy_sm_python"
+wheel.packages = ["easy_sm_python/easy_sm"]
+# 只携带重新编译核心、安装和验证 Python 接口需要的源码
+sdist.exclude = [
+    ".github/", "build/", "dist/", "install/", "log/", "tests_e2e/",
+    "easy_sm_core/examples/", "easy_sm_core/test/", "easy_sm_core/package.xml",
+    "easy_sm_ros/", "easy_sm_msgs/", "easy_sm_examples/", "docs/",
+    "AGENT.md", "PROJECT.md", "README*.md", "TEST_*.md",
+]
+sdist.include = ["easy_sm_python/README.md", "docs/python_api.md"]
+
+[tool.cibuildwheel]
+# 在各平台原生构建标准 CPython 解释器使用的二进制包
+build = "cp31[01234]-*"
+skip = "*-musllinux* *-win32 *-manylinux_i686"
+test-requires = ["pytest>=8"]
+test-command = "python -m pytest -q {project}/easy_sm_python/tests"

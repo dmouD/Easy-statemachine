@@ -16,6 +16,10 @@ compile_commands.json
 **/__pycache__/
 *.py[cod]
 .pytest_cache/
+/.mypy_cache/
+/.ruff_cache/
+/dist/
+/.venv/
 
 # Compiled binaries & editor files
 *.o

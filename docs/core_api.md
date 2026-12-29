@@ -6,6 +6,20 @@
 - **核心命名空间**：`easy_sm::core` 与 `easy_sm::core::builtin`
 - **架构与并发原理**：参见 [系统架构设计](architecture.md)
 
+## 从 Python 使用核心
+
+[Python 接口与安装指南](python_api.md)介绍 `from easy_sm import Machine` 的用法。绑定层位于 `easy_sm_python/`，由独立的 CMake 入口静态链接 `easy_sm_core::easy_sm_core`，无需更改 C++ 应用的依赖或 ROS 2 的构建配置。
+
+| Python 入口 | 对应的 C++ 操作 |
+|---|---|
+| `Machine(initial, transitions)`、`on()` | 解析完整状态名，再调用 `StateMachineBuilder::addState`、`addTransition` 和 `build` |
+| `enter`、`update`、`exit` 装饰器 | 转发 `StateBase` 和 `CompositeState` 的生命周期回调，复制上下文供 Python 使用 |
+| `post`、`send`、`tick` | `postEvent`、入队后调用 `processEvents`、`tick`。更新返回的事件通过 `postEventIfCurrent` 校验执行世代 |
+| `switch`、`force` | 调用 `switchTask`，分别使用 `Graceful` 和 `ForceImmediate` 再处理事件 |
+| `graph` | 使用 `MermaidExporter` 或 `DotExporter` 导出原生状态图 |
+
+Python 对象保存在 Python 侧的共享字典和参数表中，事件黑板携带参数索引。Python 回调抛错时绑定层会请求核心安全停止，并在驱动调用返回时重新抛出原始异常。上述行为仅适用于 Python 接口。
+
 ## 普通 C++ 项目接入
 
 应用只需链接 `easy_sm_core::easy_sm_core`。这个目标会传递 `include` 目录、`cxx_std_14` 和 `Threads::Threads`，使用 MSVC 时还会传递 `/utf-8`。源码入口是 `easy_sm_core/CMakeLists.txt`，无需构建其他包。

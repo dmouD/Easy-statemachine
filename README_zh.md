@@ -4,6 +4,26 @@
 
 面向机器人多任务切换与复杂行为编排的 C++ 分层状态机库（Hierarchical State Machine, HSM），提供 **零 ROS 依赖的纯 C++14 核心引擎** 与 **可组合的 ROS 2 Jazzy 适配层**，适用于自动驾驶、移动导航、机械臂调度与多任务自主系统的生产环境部署。
 
+## Python 快速开始
+
+使用 CPython 3.10 及以上版本。在仓库根目录运行 `python -m pip install .` 从源码安装，需要 C++14 编译器。安装已发布的 PyPI 版本时运行 `python -m pip install easy-statemachine`。匹配平台的 wheel 已包含核心，无需安装 ROS 或自行链接 C++ 库。
+
+```python
+from easy_sm import Machine
+
+sm = Machine("idle", {"idle": {"go": "moving"}})
+sm.on("moving", "stop", "idle")
+
+@sm.enter("moving")
+def move(ctx):
+    print(ctx.params["target"])
+
+sm.send("go", target="A点")
+assert sm.state == "moving"
+```
+
+字典、`on()` 和装饰器可以混用。安装后运行 `python easy_sm_python/examples/patrol.py`，或参阅 [Python 接口与打包说明](docs/python_api.md)。
+
 ---
 
 ## 核心特性
@@ -61,9 +81,12 @@ Easy-statemachine/
 ├── PROJECT.md                      # 架构、包边界与接口契约总纲
 ├── README.md                       # 项目总览与快速开始指南（English）
 ├── README_zh.md                    # 项目总览与快速开始指南（简体中文）
+├── pyproject.toml                  # Python 包的构建与发行配置
+├── easy_sm_python/                 # 原生绑定、Python 接口、示例与测试
 ├── docs/                           # 设计与接口文档目录
 │   ├── architecture.md             # 系统架构、HSM/LCA、RTC 并发与抢占协议设计
 │   ├── core_api.md                 # easy_sm_core 纯 C++14 公共 API 规范
+│   ├── python_api.md               # Python 安装、状态图、回调与发布流程
 │   ├── ros2_interface.md           # easy_sm_msgs IDL 与 easy_sm_ros 集成规范
 │   └── extension_guide.md          # 任务开发、扩展接口、示例运行与编码规范指南
 ├── easy_sm_core/                   # 纯 C++14 状态机核心引擎包
@@ -104,6 +127,7 @@ Easy-statemachine/
 |---|---|
 | [系统架构设计](docs/architecture.md) | 4 包分层边界、HSM/LCA 转移与历史语义、RTC 并发锁模型、有界优先级队列与两阶段协作抢占协议 |
 | [Core API 参考](docs/core_api.md) | `easy_sm_core` 全部 15 个 `<easy_sm/core/*.hpp>` 头文件的 C++14 完整类型、方法签名与线程安全契约 |
+| [Python 接口](docs/python_api.md) | 通过 pip 安装、三种写法、分层状态与历史、生命周期及事件参数 |
 | [ROS 2 接口与集成设计](docs/ros2_interface.md) | `easy_sm_msgs` 全部 `.msg`/`.srv`/`.action` IDL 契约、`RosNodeInterfaces`、`RosActionState`/`RosServiceState`、`RosStateMachineBridge` 与 `sm_node` |
 | [扩展开发与实战指南](docs/extension_guide.md) | 任务范式选择、黑板作用域实践、异步回调防串扰、Nav2 示例剖析、扩展点接入与 `AGENT.md` 规范 |
 

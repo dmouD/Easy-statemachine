@@ -1,0 +1,99 @@
+name: Python wheels and PyPI
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 测试通过后从 main 发布到正式 PyPI
+        type: boolean
+        required: true
+        default: false
+
+# 默认任务只能读取仓库，发布任务单独申请短期身份凭据
+permissions:
+  contents: read
+
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # 第七版
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # 第七版
+        with:
+          python-version: "3.12"
+      - name: 构建源码包并从源码安装测试
+        run: |
+          python -m pip install build pytest
+          python -m pytest -q tests_e2e/audit/test_f17_docs_and_style.py -m "not tier4"
+          python -m build --sdist
+          python -m pip install dist/*.tar.gz
+          python -m pytest -q easy_sm_python/tests
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # 第七版
+        with:
+          name: dist-source
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  wheels:
+    needs: source
+    strategy:
+      fail-fast: false
+      matrix:
+        # 每种平台均在原生运行器上安装二进制包并执行全套 Python 测试
+        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2025, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # 第八版
+        with:
+          name: dist-source
+          path: source
+      - name: 解包经验证的同一份源码
+        shell: bash
+        run: tar -xzf source/*.tar.gz --strip-components=1
+      - uses: pypa/cibuildwheel@c00fd09edf27d24e38c7ca523f71e198115bee93 # 第四版
+        env:
+          CIBW_ARCHS: native
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # 第七版
+        with:
+          name: dist-${{ matrix.os }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+  verify:
+    needs: wheels
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # 第八版
+        with:
+          pattern: dist-*
+          path: dist
+          merge-multiple: true
+      - name: 检查五个平台和五个解释器版本的发行文件
+        run: |
+          python -m pip install twine
+          python -m twine check --strict dist/*
+          test "$(find dist -name '*.tar.gz' | wc -l)" -eq 1
+          for version in 310 311 312 313 314
+          do
+            test "$(find dist -name "*-cp$version-cp$version-*.whl" | wc -l)" -eq 5
+          done
+
+  publish:
+    needs: verify
+    if: inputs.publish && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/project/easy-statemachine/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # 第八版
+        with:
+          pattern: dist-*
+          path: dist
+          merge-multiple: true
+      - name: 使用 PyPI 可信发布者上传已验证的文件
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # 第一版
