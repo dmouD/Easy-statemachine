@@ -70,4 +70,10 @@ python -m mkdocs build --strict
 
 生成目录为 `build/docs-site/`。目录由构建工具管理，请把源文件保留在 `docs/`。源码链接指向 GitHub，页面之间使用相对的 Markdown 路径，这样在仓库里也可以直接阅读。
 
-站点通过 `gh-pages` 分支发布。维护者在 `main` 合入文档变更并完成本地验证后，可以在干净且已同步的仓库运行 `python -m mkdocs gh-deploy --strict` 来更新公开站点。只做本地预览无需推送，也无需发布 Python 包。
+### 自动发布到 GitHub Pages
+
+把文档改动推送或合并到 `main` 后，[Documentation 工作流](https://github.com/dmouD/Easy-statemachine/actions/workflows/docs.yml) 会自动构建并发布[文档站](https://dmoud.github.io/Easy-statemachine/)。触发范围包括 `docs/` 下的文件、`mkdocs.yml`、`requirements-docs.txt` 和 `.github/workflows/docs.yml`。只修改根目录的 README 不会触发构建。
+
+工作流会执行严格构建，确认首页和搜索索引均已生成且非空，再将 `build/docs-site/` 发布到 GitHub Pages。构建失败时，线上仍显示上次成功发布的内容。打开工作流中对应提交的 `build` 日志即可排查原因。
+
+如需重新发布当前版本，在工作流页面点击 **Run workflow**，选择 `main` 后运行。文档发布与 PyPI 发版相互独立。
