@@ -8,7 +8,7 @@
 
 ## 从 Python 使用核心
 
-[Python 接口与安装指南](python_api.md)介绍 `from easy_sm import Machine` 的用法。绑定层位于 `easy_sm_python/`，由独立的 CMake 入口静态链接 `easy_sm_core::easy_sm_core`，无需更改 C++ 应用的依赖或 ROS 2 的构建配置。
+从 [Python 实战教程](python_tutorial.md) 开始运行巡检案例，或在 [Python 接口参考](python_api.md) 中查找方法及参数。绑定层位于 `easy_sm_python/`，由独立的 CMake 入口静态链接 `easy_sm_core::easy_sm_core`，无需更改 C++ 应用的依赖或 ROS 2 的构建配置。
 
 | Python 入口 | 对应的 C++ 操作 |
 |---|---|

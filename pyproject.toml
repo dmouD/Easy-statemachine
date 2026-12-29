@@ -40,7 +40,7 @@ sdist.exclude = [
     "easy_sm_ros/", "easy_sm_msgs/", "easy_sm_examples/", "docs/",
     "AGENT.md", "PROJECT.md", "README*.md", "TEST_*.md",
 ]
-sdist.include = ["easy_sm_python/README.md", "docs/python_api.md"]
+sdist.include = ["easy_sm_python/README.md", "docs/python_api.md", "docs/python_tutorial.md"]
 
 [tool.cibuildwheel]
 # 在各平台原生构建标准 CPython 解释器使用的二进制包

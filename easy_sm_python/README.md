@@ -36,7 +36,11 @@ For a source checkout, run `python -m pip install .` in the repository root
 with a C++14 compiler and matching CPython development headers. A compatible
 wheel already contains the native engine.
 
-See the [patrol example](https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_python/examples/patrol.py)
-for deep history, charging and emergency stops. The
+Follow the [hands-on Python tutorial in Chinese](https://github.com/dmouD/Easy-statemachine/blob/main/docs/python_tutorial.md)
+to run six examples using just the installed package. The
+[patrol recovery script](https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_python/examples/resume_patrol.py)
+compares all three history modes. The shorter
+[patrol example](https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_python/examples/patrol.py)
+also shows how to handle a global emergency stop. The
 [Python API guide](https://github.com/dmouD/Easy-statemachine/blob/main/docs/python_api.md)
 describes callbacks, queue limits and lifecycle behavior in Chinese.

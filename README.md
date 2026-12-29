@@ -6,7 +6,9 @@ A production-grade C++ Hierarchical State Machine (HSM) library for robotic mult
 
 ## Python quick start
 
-Use CPython 3.10 or later. Run `python -m pip install .` from the repository root with a C++14 compiler, or install a published version with `python -m pip install easy-statemachine`. A matching wheel includes the native core and requires no ROS installation.
+The [hands-on Python tutorial](docs/python_tutorial.md) (in Chinese) walks through six runnable examples, from sending an event to resuming an interrupted patrol.
+
+Use CPython 3.10 or later. Run `python -m pip install easy-statemachine` to install from PyPI. A matching wheel includes the native core and requires no ROS installation. To build from source, run `python -m pip install .` from the repository root with a C++14 compiler.
 
 ```python
 from easy_sm import Machine
@@ -22,7 +24,7 @@ sm.send("go", target="A")
 assert sm.state == "moving"
 ```
 
-You can mix a transition table, `on()` calls and lifecycle decorators. Run `python easy_sm_python/examples/patrol.py` after installation or see the [Python package guide](easy_sm_python/README.md).
+You can mix a transition table, `on()` calls and lifecycle decorators. From a source checkout, run `python easy_sm_python/examples/resume_patrol.py` to compare history modes. See the [Python package guide](easy_sm_python/README.md) for more.
 
 ---
 
@@ -86,6 +88,7 @@ Easy-statemachine/
 ├── docs/                           # Architecture & API documentation
 │   ├── architecture.md             # System architecture, HSM/LCA, RTC concurrency & preemption protocol
 │   ├── core_api.md                 # easy_sm_core pure C++14 public API specification
+│   ├── python_tutorial.md          # Hands-on Python tutorial with runnable examples
 │   ├── python_api.md               # Python installation, callbacks and releases
 │   ├── ros2_interface.md           # easy_sm_msgs IDL & easy_sm_ros integration specification
 │   └── extension_guide.md          # Task authoring, extensions, example walkthrough & style guide
@@ -129,6 +132,7 @@ Easy-statemachine/
 |---|---|
 | [Architecture Design](docs/architecture.md) | 4-package layered boundaries, HSM/LCA transitions & history semantics, RTC locking model, bounded priority queue & two-phase preemption protocol |
 | [Core API Reference](docs/core_api.md) | Complete C++14 types, method signatures & thread-safety contracts across all 15 `<easy_sm/core/*.hpp>` headers |
+| [Python tutorial](docs/python_tutorial.md) | Six runnable examples covering events, patrol recovery, worker threads and troubleshooting |
 | [Python API](docs/python_api.md) | pip installation, transition syntax, callback context, nested states and history |
 | [ROS 2 Interfaces & Integration](docs/ros2_interface.md) | All 9 `easy_sm_msgs` `.msg`/`.srv`/`.action` IDLs, `RosNodeInterfaces`, `RosActionState`/`RosServiceState`, `RosStateMachineBridge` & `sm_node` |
 | [Extension & Practical Guide](docs/extension_guide.md) | Task authoring patterns, scoped blackboard usage, async epoch isolation, Nav2 example walkthrough, extension points & `AGENT.md` rules |

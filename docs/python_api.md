@@ -1,5 +1,7 @@
 # Easy-statemachine 的 Python 接口
 
+第一次使用请先看 [Python 分层状态机实战教程](python_tutorial.md)。教程提供六个可以单独运行的程序和预期输出，包含 [浅历史与深历史的对比实验](python_tutorial.md#回充后恢复巡检)。
+
 发行包叫 `easy-statemachine`，导入时写 `from easy_sm import Machine`。Python 负责整理声明、业务数据和回调，C++14 核心负责分层状态、历史、事件队列和任务切换。无需 ROS、colcon 或后台线程。
 
 ## 安装
@@ -98,7 +100,7 @@ assert robot.send("full") == "patrol/inspecting"
 
 `$states` 中的每个子状态都要显式声明，`$initial` 必须指定其中一个直接子状态。`$history` 的默认值为 `"none"`，每次进入从初始子状态开始。`"shallow"` 恢复直接子状态，`"deep"` 恢复上次离开时的完整路径。
 
-嵌套状态作为转移源时，字典和 `on()` 的目标短名都会先查找同级状态，再向外层查找。带斜杠的目标是完整路径。例如 `robot.on("patrol/moving", "skip", "inspecting")` 指向 `patrol/inspecting`。注册装饰器和直接切换时使用完整名称，例如 `@robot.enter("patrol/moving")`。进入顺序从父到子，退出顺序从子到父。
+嵌套状态作为转移源时，字典和 `on()` 的目标短名都会先查找同级状态，再向外层查找。带斜杠的目标是完整路径。例如，在上例第一次 `robot.send()` **之前**添加 `robot.on("patrol/moving", "skip", "inspecting")`，目标会解析为 `patrol/inspecting`。注册装饰器和直接切换时使用完整名称，例如 `@robot.enter("patrol/moving")`。进入顺序从父到子，退出顺序从子到父。
 
 ## 驱动和查询
 
