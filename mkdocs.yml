@@ -8,6 +8,7 @@ site_dir: build/docs-site
 strict: true
 exclude_docs: |
   /words.txt
+  /overrides/
 
 nav:
   - 首页: index.md
@@ -28,6 +29,7 @@ nav:
 
 theme:
   name: material
+  custom_dir: docs/overrides
   language: zh
   font: false
   icon:

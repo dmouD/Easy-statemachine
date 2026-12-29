@@ -1,0 +1,7 @@
+{# 仓库链接无需访问 GitHub API，避免访客受匿名请求限额影响 #}
+<a class="md-source" href="{{ config.repo_url }}" title="在 GitHub 查看源代码">
+  <span class="md-source__icon md-icon" aria-hidden="true">
+    {% include ".icons/" ~ config.theme.icon.repo ~ ".svg" %}
+  </span>
+  <span class="md-source__repository">{{ config.repo_name }}</span>
+</a>
