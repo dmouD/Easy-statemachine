@@ -70,12 +70,12 @@ jobs:
           pattern: dist-*
           path: dist
           merge-multiple: true
-      - name: 检查五个平台和五个解释器版本的发行文件
+      - name: 检查五个平台和六个解释器版本的发行文件
         run: |
           python -m pip install twine
           python -m twine check --strict dist/*
           test "$(find dist -name '*.tar.gz' | wc -l)" -eq 1
-          for version in 310 311 312 313 314
+          for version in 310 311 312 313 314 315
           do
             test "$(find dist -name "*-cp$version-cp$version-*.whl" | wc -l)" -eq 5
           done

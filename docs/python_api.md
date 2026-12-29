@@ -13,7 +13,7 @@
 | 从本地二进制包安装，例如 Windows x64 的 CPython 3.12 | `python -m pip install dist/easy_statemachine-0.1.0-cp312-cp312-win_amd64.whl` |
 | 离线选择当前解释器兼容的本地 wheel | `python -m pip install --no-index --only-binary=:all: --find-links=dist easy-statemachine` |
 
-要求 CPython 3.10 或更新版本。发布流程为标准 CPython 3.10 至 3.14 构建 Windows x64、Linux x86-64 和 ARM64、macOS Intel 和 Apple 芯片的 wheel。安装匹配的 wheel 无需编译。如需从源码编译，请准备 C++14 编译器及对应版本的 Python 开发头文件。pip 会在构建环境中安装 pybind11 和 scikit-build-core，并在需要时安装 CMake 和 Ninja。
+要求 CPython 3.10 或更新版本。发布流程为标准 CPython 3.10 至 3.15 构建 Windows x64、Linux x86-64 和 ARM64、macOS Intel 和 Apple 芯片的 wheel。安装匹配的 wheel 无需编译。如需从源码编译，请准备 C++14 编译器及对应版本的 Python 开发头文件。pip 会在构建环境中安装 pybind11 和 scikit-build-core，并在需要时安装 CMake 和 Ninja。
 
 Windows 从源码构建可使用带有“使用 C++ 的桌面开发”组件的 Visual Studio 开发者终端。若导入时报缺少 `MSVCP140.dll` 等运行库，请安装 [Microsoft Visual C++ x64 运行库](https://aka.ms/vs/17/release/vc_redist.x64.exe)。源码安装完成后，可以在仓库根目录运行 `python easy_sm_python/examples/patrol.py`。
 

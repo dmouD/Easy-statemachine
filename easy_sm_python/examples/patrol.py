@@ -5,6 +5,7 @@ from easy_sm import Context, Machine
 
 def create_robot() -> Machine:
     """创建带有深历史的巡检状态机，在首次驱动前装配回调"""
+    # 任务图在复合巡检状态下保存行进和检查两个阶段
     robot = Machine(
         "idle",
         {
@@ -28,7 +29,7 @@ def create_robot() -> Machine:
     def move(ctx: Context) -> None:
         """把启动事件的目标保留在共享数据中"""
         if "target" in ctx.params:
-            ctx.data["target"] = ctx.params["target"]
+            ctx.data["target"] = ctx.params["target"]  # 供回充后的任务继续使用
 
     @robot.update("patrol")
     def check_battery(ctx: Context) -> str | None:
@@ -40,7 +41,7 @@ def create_robot() -> Machine:
     @robot.enter("estop")
     def emergency_stop() -> None:
         """零参数回调也可以直接使用闭包"""
-        robot.data["stopped"] = True
+        robot.data["stopped"] = True  # 在共享数据中标记已停止
 
     return robot
 
@@ -50,9 +51,9 @@ def main() -> None:
     robot = create_robot()  # 独立的巡检实例
     print(robot.send("start", target="A点"))
     print(robot.send("arrived"))
-    robot.data["battery"] = 12
+    robot.data["battery"] = 12  # 模拟巡检时电量不足
     print(robot.tick())
-    robot.data["battery"] = 100
+    robot.data["battery"] = 100  # 模拟充电完成
     print(robot.send("full"))
     assert robot.state == "patrol/inspecting"
     assert robot.data["target"] == "A点"

@@ -62,8 +62,9 @@ def test_equivalent_forms_and_wildcard(rules):
 
 def test_event_data_and_update():
     """参数跟随触发转移，共享字典跨状态持续存在，更新结果作为事件处理"""
+    # 中文状态名和事件名应完整穿过原生扩展
     sm = Machine("空闲", {"空闲": {"出发": "巡检"}, "巡检": {"低电量": "充电"}})
-    sm.data["battery"] = 85
+    sm.data["battery"] = 85  # 首次更新时电量充足
     snapshots: list[Context] = []  # 保存每个阶段的快照
 
     @sm.enter("空闲")
@@ -94,7 +95,7 @@ def test_event_data_and_update():
     assert snapshots[-1].params == {} and snapshots[-1].event is None
     assert snapshots[-1].dt >= 0 and snapshots[-1].elapsed >= 0
     assert snapshots[-1].epoch == snapshots[-2].epoch
-    sm.data["battery"] = 12
+    sm.data["battery"] = 12  # 下一次更新需要回充
     assert sm.tick() == "充电"
     sm.reset()
     assert sm.state is None and sm.data["battery"] == 12
@@ -103,6 +104,7 @@ def test_event_data_and_update():
 
 def test_post_in_callbacks_and_delayed_tick():
     """回调可排队后续事件，处理事件本身不触发周期更新"""
+    # 每条转移由不同阶段投递的事件触发
     sm = Machine("a", {"a": {"go": "b"}, "b": {"next": "c"}, "c": {"done": "d"}})
     calls = []  # 记录回调内外的执行顺序
 
@@ -180,7 +182,7 @@ def test_bounded_processing_and_priority():
 
 def test_event_loop_is_bounded():
     """即使回调无限产生新事件，单次同步驱动仍有明确边界"""
-    sm = Machine("a", {"a": {"go": "a"}}, max_queue_size=3)
+    sm = Machine("a", {"a": {"go": "a"}}, max_queue_size=3)  # 每批最多三次自转移
     calls = []  # 记录外部自转移的进入次数
 
     @sm.enter("a")

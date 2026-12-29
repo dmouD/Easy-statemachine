@@ -72,8 +72,9 @@ class Definition:
                 raise TypeError(f"Expected a mapping of events for {name!r}")
             # 通配符只能位于顶层，其余状态逐级拼出唯一标识
             if name == "*" and not parent:
-                source = "*"
+                source = "*"  # 全局事件源不需要登记为真实节点
             else:
+                # 当前状态的完整名称作为本层转移的源
                 source = f"{parent}/{_segment(name)}" if parent else _segment(name)
             if "$states" in rules:
                 children = rules["$states"]  # 当前复合节点的直接子节点
@@ -85,12 +86,13 @@ class Definition:
                 history = rules.get("$history", "none")  # 默认不保存历史
                 if history not in ("none", "shallow", "deep"):
                     raise ValueError(f"Invalid $history for {source!r}")
+                # 先登记复合节点，再将它作为下一级的父节点
                 self.nodes[source] = (parent or "root", f"{source}/{child}", history)
                 self._collect(children, source, pending)
             elif "$initial" in rules or "$history" in rules:
                 raise ValueError(f"{source!r} needs $states")
             elif source != "*":
-                self.nodes[source] = (parent or "root", "", "none")
+                self.nodes[source] = (parent or "root", "", "none")  # 叶子没有子状态
             for event, target in rules.items():
                 if event not in ("$initial", "$history", "$states"):
                     pending.append((source, event_name(event), _name(target, "target")))
@@ -103,7 +105,7 @@ class Definition:
                 candidate = f"{scope}/{target}"  # 本层可能匹配的完整状态名
                 if candidate in self.nodes:
                     return candidate
-                scope = scope.rpartition("/")[0]
+                scope = scope.rpartition("/")[0]  # 未命中则向外扩展一级范围
             if target not in self.nodes:
                 raise ValueError(f"Unknown target {target!r} from {source!r}")
         return target
@@ -137,7 +139,7 @@ class Definition:
         self.add_state(target)
         if source != "*":
             self.nodes.setdefault(source, ("root", "", "none"))
-        self.edges[key] = target
+        self.edges[key] = target  # 保存解析完成的目标路径
 
     def build(self, capacity: int) -> Engine:
         """将有序状态和转移规格交给原生构建器校验及实例化"""

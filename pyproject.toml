@@ -44,7 +44,7 @@ sdist.include = ["easy_sm_python/README.md", "docs/python_api.md"]
 
 [tool.cibuildwheel]
 # 在各平台原生构建标准 CPython 解释器使用的二进制包
-build = "cp31[01234]-*"
+build = "cp31[012345]-*"
 skip = "*-musllinux* *-win32 *-manylinux_i686"
 test-requires = ["pytest>=8"]
 test-command = "python -m pytest -q {project}/easy_sm_python/tests"

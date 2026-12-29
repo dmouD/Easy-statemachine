@@ -178,7 +178,7 @@ class Machine:
                 if phase == "update" and result is not None:
                     events.append(event_name(result))
         finally:
-            self._active_context = None
+            self._active_context = None  # 回调抛错时也撤销快照的投递权限
         return events or None
 
     def _ticket(self, params: dict[str, Any]) -> Ticket | None:
@@ -202,7 +202,7 @@ class Machine:
     def _started(self) -> Engine:
         """在普通函数中懒启动，避免生成器将回调抛出的 StopIteration 改写"""
         if self._engine is None:
-            self._engine = self._definition.build(self._capacity)
+            self._engine = self._definition.build(self._capacity)  # 只在首次启动时构建
         if not self._engine.running:
             self._engine.drive("start", self._dispatch)
         return self._engine
@@ -230,6 +230,8 @@ class Machine:
         if self._engine is not None and self._engine.running:
             self._engine.post(event, self._ticket(params))
         else:
+            if self._driver.locked():
+                raise RuntimeError("Cannot post events while the machine is starting or stopping")
             with self._driving():
                 self._started().post(event, self._ticket(params))
 

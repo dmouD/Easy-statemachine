@@ -74,7 +74,7 @@ def test_invalid_registration_does_not_modify_the_graph():
 @pytest.mark.parametrize("error_type", [TypeError, StopIteration, KeyboardInterrupt])
 def test_original_exception_propagates_once(phase, error_type):
     """原始异常只抛出一次并安全停机，重新启动后可以继续运行"""
-    sm = Machine("a", {"a": {"go": "b"}})
+    sm = Machine("a", {"a": {"go": "b"}})  # 用同一条转移触发不同阶段的异常
     failure = error_type("callback failure")  # 必须原样抛回调用方的异常对象
     calls = []  # 验证回调不会因参数判定而重试
 
@@ -165,7 +165,7 @@ def test_parameter_lifetime():
     class Payload:
         """支持弱引用的参数对象"""
 
-    sm = Machine("a", {"a": {"go": "b"}}, max_queue_size=1)
+    sm = Machine("a", {"a": {"go": "b"}}, max_queue_size=1)  # 让第二次投递触发队列满
     for operation in ("process_events", "stop", "reset", "force"):
         payload = Payload()  # 单条事件独占的业务参数
         reference = weakref.ref(payload)  # 用于检查释放时机
@@ -184,7 +184,7 @@ def test_parameter_lifetime():
 
 def test_cross_thread_post_and_reentrant_drive():
     """回调暂时释放解释器锁时，其他线程可入队但不能并发驱动"""
-    sm = Machine("a", {"a": {"go": "b"}, "b": {"finish": "c"}})
+    sm = Machine("a", {"a": {"go": "b"}, "b": {"finish": "c"}})  # 在中间状态等待并发投递
     entered = Event()  # 通知主线程回调已开始
     resume = Event()  # 通知回调可以结束
     seen = []  # 保存从其他线程传来的参数
@@ -214,3 +214,20 @@ def test_cross_thread_post_and_reentrant_drive():
             resume.set()
         assert result.result(timeout=5) == "c"
     assert seen == ["ok"]
+
+
+def test_post_while_stopping():
+    """停止期间明确拒绝投递，避免退出回调重新启动机器"""
+    sm = Machine("idle")  # 仅需要初始状态即可触发停止时退出
+
+    @sm.exit("idle")
+    def on_stop(ctx):
+        """检查两种投递入口的停止提示"""
+        with pytest.raises(RuntimeError, match="stopping"):
+            sm.post("restart")
+        with pytest.raises(RuntimeError, match="running machine"):
+            ctx.post("restart")
+
+    sm.start()
+    sm.stop()
+    assert not sm.running
