@@ -1,0 +1,5 @@
+# 仅用于构建文档，Python 包和 C++ 应用无需安装
+mkdocs==1.6.1
+mkdocs-material==9.8.3
+pymdown-extensions==14.1
+jieba==0.42.1

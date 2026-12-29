@@ -1,0 +1,78 @@
+/* 中文正文与等宽代码优先使用本机字体 */
+:root {
+  --md-text-font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --md-code-font: "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --md-primary-fg-color: #143550;
+  --md-primary-fg-color--light: #29556a;
+  --md-primary-fg-color--dark: #102b42;
+}
+
+body[data-md-color-scheme="default"] {
+  --md-typeset-a-color: #006760;
+  --md-accent-fg-color: #006760;
+}
+
+body[data-md-color-scheme="slate"] {
+  --md-typeset-a-color: #72ded1;
+  --md-accent-fg-color: #72ded1;
+}
+
+.md-grid { max-width: 76rem; }
+.md-typeset { line-height: 1.78; }
+.md-typeset h1, .md-typeset h2, .md-typeset h3 {
+  color: var(--md-default-fg-color);
+  font-weight: 650;
+  line-height: 1.4;
+}
+.md-typeset h1 { font-size: 1.85em; margin-bottom: .7em; }
+.md-typeset h2 {
+  font-size: 1.38em;
+  margin-top: 1.8em;
+  border-bottom: 1px solid var(--md-typeset-table-color);
+  padding-bottom: .26em;
+}
+.md-typeset h3 { font-size: 1.12em; }
+.md-typeset table:not([class]) { display: table; width: 100%; font-size: .88em; }
+.md-typeset table:not([class]) th { background-color: var(--md-code-bg-color); }
+.md-typeset table:not([class]) :is(th, td) { padding: .68em .85em; }
+.md-typeset .md-typeset__table { display: block; }
+.md-typeset a { text-underline-offset: .17em; }
+.md-typeset a:hover { text-decoration: underline; }
+.md-typeset pre > code { border-radius: .3rem; }
+.md-typeset .mermaid { text-align: center; overflow-x: auto; }
+.md-nav__link { line-height: 1.45; }
+
+/* 首页三条阅读路线在窄屏上依次排列，Markdown 本身仍可在仓库中阅读 */
+.md-typeset #先跑通一个例子 + ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+  gap: .65rem;
+  margin: 1.1rem 0;
+  list-style: none;
+}
+.md-typeset #先跑通一个例子 + ul > li {
+  margin: 0;
+  padding: .85rem;
+  border-top: .17rem solid var(--md-typeset-a-color);
+  border-radius: .2rem;
+  background-color: var(--md-code-bg-color);
+  font-size: .92em;
+}
+.md-typeset #先跑通一个例子 + ul > li > a:first-child {
+  display: inline-block;
+  margin-bottom: .35em;
+  font-size: 1.2em;
+  font-weight: 650;
+}
+.md-typeset #先跑通一个例子 + ul > li > a:last-child {
+  display: inline-block;
+  margin-top: .5em;
+  font-weight: 600;
+}
+
+/* 标题和链接在窄屏下留出可点击区域 */
+@media screen and (max-width: 44.99em) {
+  .md-typeset h1 { font-size: 1.53em; }
+  .md-typeset h2 { margin-top: 1.35em; }
+  .md-typeset #先跑通一个例子 + ul > li { padding: .7rem; }
+}

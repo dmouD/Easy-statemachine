@@ -1,32 +1,28 @@
-# `easy_sm_core` 纯 C++14 API 参考
+# C++ 核心 API 参考
 
-本文档提供 `easy_sm_core` 全部 15 个公共头文件（`<easy_sm/core/*.hpp>`）的 **1:1 精确 C++14 API 规范**，涵盖类型定义、函数签名、前置/后置条件、线程安全契约、错误码与生命周期约定。
+[文档首页](index.md) · [C++ 教程](cpp_tutorial.md) · [头文件索引](#头文件索引) · [错误码速查](#错误码速查) · [常见问题](#常见问题)
 
-- **CMake 目标**：`easy_sm_core::easy_sm_core`（严格 `cxx_std_14`，零 ROS 依赖）
-- **核心命名空间**：`easy_sm::core` 与 `easy_sm::core::builtin`
-- **架构与并发原理**：参见 [系统架构设计](architecture.md)
+`easy_sm_core` 提供 C++14 分层状态机，应用只需链接 `easy_sm_core::easy_sm_core`。公共接口位于 `easy_sm::core` 命名空间，保留事件和根状态常量位于 `easy_sm::core::builtin`。下文省略私有成员与函数实现，完整声明可从对应头文件查看。
 
-## 从 Python 使用核心
+## 按任务查找
 
-从 [Python 实战教程](python_tutorial.md) 开始运行巡检案例，或在 [Python 接口参考](python_api.md) 中查找方法及参数。绑定层位于 `easy_sm_python/`，由独立的 CMake 入口静态链接 `easy_sm_core::easy_sm_core`，无需更改 C++ 应用的依赖或 ROS 2 的构建配置。
+| 我要做什么 | 先看这里 | 常用接口 |
+|---|---|---|
+| 让第一个程序跑起来 | [接入 CMake](#普通-c-项目接入) · [完整程序](https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_core/examples/standalone/main.cpp) | `#include <easy_sm/core/builder.hpp>` |
+| 声明状态、构造状态机 | [构建与校验](#构建与校验) · [状态类型](#state) | `addLambdaState`、`addCompositeState`、`validate`、`build` |
+| 根据条件选择分支 | [守卫与动作](#守卫与动作) · [拦截器](#hooks) | `addTransition`、`GuardFn`、`TransitionActionFn` |
+| 发送事件并推进状态 | [启动与停止](#启动与停止) · [事件与驱动](#事件与驱动) | `start`、`postEvent`、`processEvents`、`tick` |
+| 处理成功、失败和超时 | [状态回调](#state) · [时间配置](#时间配置) | `onUpdate`、`onDone`、`onFail`、`onTimeout` |
+| 在状态间共享数据 | [黑板](#blackboard) · [事件参数](#event) | `blackboard`、`localBlackboard`、`triggerEvent` |
+| 丢弃上一轮任务迟到的结果 | [上下文](#statecontext) · [取消信号](#canceltoken) | `epoch`、`postEventIfCurrent`、`cancelToken` |
+| 请求切换并确认结果 | [任务切换与回执](#任务切换与回执) | `switchTask`、`switchTaskAsync`、`isPreempting` |
+| 诊断状态为何没有变化 | [状态查询与导出](#状态查询与导出) · [观测器](#hooks) | `currentState`、`availableEvents`、`onTransitionRejected` |
 
-| Python 入口 | 对应的 C++ 操作 |
-|---|---|
-| `Machine(initial, transitions)`、`on()` | 解析完整状态名，再调用 `StateMachineBuilder::addState`、`addTransition` 和 `build` |
-| `enter`、`update`、`exit` 装饰器 | 转发 `StateBase` 和 `CompositeState` 的生命周期回调，复制上下文供 Python 使用 |
-| `post`、`send`、`tick` | `postEvent`、入队后调用 `processEvents`、`tick`。更新返回的事件通过 `postEventIfCurrent` 校验执行世代 |
-| `switch`、`force` | 调用 `switchTask`，分别使用 `Graceful` 和 `ForceImmediate` 再处理事件 |
-| `on(..., guard=...)` | 将条件索引绑定到 `TransitionRule::guard`，按核心的全局优先、逐级冒泡规则求值 |
-| `action`、`timeout` | 在 Python 侧管理后台动作和状态驻留计时，更新时由 `postEventIfCurrent` 提交带执行世代的结果 |
-| `status()`、`state` | 分别读取最近发布的活跃路径、驻留时间与候选事件，或仅调用 `currentState()` 读取叶子 |
-| `observe`、`trace` | 按需接入 `IStateMachineObserver`，转发核心的接受或拒绝记录，不持有 Python 业务参数 |
-| `graph` | 使用 `MermaidExporter` 或 `DotExporter` 导出原生状态图 |
-
-Python 对象保存在 Python 侧的共享字典和参数表中，事件黑板携带参数索引。同步生命周期回调或守卫抛错时，绑定层请求核心停机，并在驱动调用返回时重新抛出原始异常。后台动作与观测器的异常处理见 [Python 接口参考](python_api.md#后台动作与超时)。上述行为仅适用于 Python 接口。
+想了解父子状态的匹配顺序和抢占机制，可继续阅读[系统架构](architecture.md)。使用 Python 时可直接查阅 [Python 接口](python_api.md) 或[对照两种语言的调用](#从-python-使用核心)。
 
 ## 普通 C++ 项目接入
 
-应用只需链接 `easy_sm_core::easy_sm_core`。这个目标会传递 `include` 目录、`cxx_std_14` 和 `Threads::Threads`，使用 MSVC 时还会传递 `/utf-8`。源码入口是 `easy_sm_core/CMakeLists.txt`，无需构建其他包。
+需要 CMake 3.16 或更高版本、支持 C++14 的编译器和系统线程库。CMake 目标会传递 `include` 目录、`cxx_std_14` 和 `Threads::Threads`，使用 MSVC 时还会传递 `/utf-8`。源码入口是 `easy_sm_core/CMakeLists.txt`，无需安装 ROS 或构建其他包。
 
 ### 在应用中编译源码
 
@@ -42,11 +38,18 @@ target_link_libraries(my_app PRIVATE easy_sm_core::easy_sm_core)
 
 如果仓库在应用目录之外，用 `add_subdirectory("/path/to/Easy-statemachine/easy_sm_core" easy_sm_core EXCLUDE_FROM_ALL)` 指定源码和二进制目录。子目录接入时不查找 GTest，也不改动父项目的 `BUILD_TESTING`。
 
-可直接复制[完整的 main.cpp](../easy_sm_core/examples/standalone/main.cpp)。它用 `#include <easy_sm/core/builder.hpp>` 引入装配器，以 `idle` 为初态，收到 `start` 后进入 `running`。`build()` 校验失败会返回空指针，需要定位配置错误时可先调用 `builder.validate(&error_msg)`。
+把[独立示例的 main.cpp](https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_core/examples/standalone/main.cpp) 复制到应用的 `CMakeLists.txt` 旁。在应用目录执行以下命令。
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+```
+
+运行 `./build/my_app`，使用 Visual Studio 生成器时运行 `.\build\Release\my_app.exe`。输出应为 `idle -> running`。若 `build()` 返回空指针，先通过 [`builder.validate(&error_msg)`](#构建与校验) 定位错误。
 
 ### 安装后在多个项目中复用
 
-从仓库根目录执行以下命令。`$PWD` 适用于 Bash 和 PowerShell。最后两行用仓库中的[独立示例工程](../easy_sm_core/examples/standalone/CMakeLists.txt)验证安装结果。
+从仓库根目录执行以下命令。`$PWD` 适用于 Bash 和 PowerShell。最后两行用仓库中的[独立示例工程](https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_core/examples/standalone/CMakeLists.txt)验证安装结果。
 
 ```sh
 cmake -S easy_sm_core -B build/core -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DBUILD_SHARED_LIBS=OFF
@@ -58,7 +61,15 @@ cmake --build build/consumer --config Release
 
 运行 `./build/consumer/easy_sm_demo`。使用 Visual Studio 生成器时，运行 `.\build\consumer\Release\easy_sm_demo.exe`。程序应输出 `idle -> running` 并以退出码 0 结束。
 
-在自己的应用中，将上面源码接入配置中的 `add_subdirectory(...)` 替换为 `find_package(easy_sm_core CONFIG REQUIRED)`，其余行保持不变。配置应用时传入 `-DCMAKE_PREFIX_PATH=<绝对安装前缀>`。`EASY_SM_USE_PACKAGE` 只是示例工程切换两种接入方式的选项。
+自己的应用可以使用下面的 `CMakeLists.txt`，配置时传入 `-DCMAKE_PREFIX_PATH=<绝对安装前缀>`。`EASY_SM_USE_PACKAGE` 仅用于上面示例工程切换两种接入方式。CMake 包当前版本为 `0.1.0`，它与 PyPI 发行包使用独立版本号。
+
+```cmake
+cmake_minimum_required(VERSION 3.16)
+project(my_app LANGUAGES CXX)
+find_package(easy_sm_core CONFIG REQUIRED)
+add_executable(my_app main.cpp)
+target_link_libraries(my_app PRIVATE easy_sm_core::easy_sm_core)
+```
 
 若只想在本机复用已经独立构建的库，可跳过安装，配置应用时传入 `-Deasy_sm_core_DIR=<build/core 的绝对路径>`。构建目录依赖原源码路径，分发时应使用安装产物。
 
@@ -85,33 +96,39 @@ cl /nologo /std:c++14 /EHsc /utf-8 /MD /Iinstall/easy_sm_core/include easy_sm_co
 | MSVC 报字符集选项冲突 | 检查应用目标是否同时指定了 `/utf-8` 与不同的 `/source-charset` 或 `/execution-charset`。公开头文件按 UTF-8 保存 |
 | Windows 启动时找不到 DLL | 使用 `-DBUILD_SHARED_LIBS=ON` 构建动态库时，将安装目录下 `bin` 中的 DLL 复制到可执行文件旁，或将该目录加入运行时 `PATH`。示例工程会自动复制核心 DLL |
 | 配置时提示缺少 GTest | 单独构建库时可显式传 `-DBUILD_TESTING=OFF`。未指定时根据本机能否找到 GTest 决定默认值，显式开启测试需要安装 GTest |
-| 事件入队成功，状态没有变化 | `postEvent()` 不启动工作线程。纯事件模式用 `processEvents()` 消费队列。需要 `onUpdate`、超时检测或推进异步抢占时定期调用 `tick()`。不要在唯一的驱动线程上一入队就阻塞等待 `switchTaskAsync()` 的结果 |
-
----
+| 事件入队成功，状态没有变化 | `postEvent()` 不启动工作线程。纯事件模式用 `processEvents()` 消费队列。需要 `onUpdate`、超时检测或推进异步抢占时定期调用 `tick()` |
+| `build()` 返回空指针 | 先调用 [`validate(&error_msg)`](#构建与校验)，检查初始状态是否已注册、状态名是否重复、复合状态的初始子状态是否属于它 |
+| 已出队，仍停留在原状态 | [`processEvents`](#事件与驱动) 统计取出的条目数。先确认事件名称和匹配层级，再检查守卫、拦截器、旧世代和内部转移 |
+| `onTransition` 中读到上一步状态 | 观测通知早于进入目标和发布快照。回调中用 [`record.to_leaf`](#hooks) 查看本次目标 |
+| `switchTaskAsync` 的结果未就绪 | 保持驱动线程运行。异步清理需要 [`tick()`](#任务切换与回执) 推进，可在主循环中用 `future.wait_for(std::chrono::seconds(0))` 检查 |
 
 ## 头文件索引
 
-1. [easy_sm/core/types.hpp](#easysmcoretypeshpp)
-2. [easy_sm/core/clock.hpp](#easysmcoreclockhpp)
-3. [easy_sm/core/logger.hpp](#easysmcoreloggerhpp)
-4. [easy_sm/core/cancel_token.hpp](#easysmcorecanceltokenhpp)
-5. [easy_sm/core/blackboard.hpp](#easysmcoreblackboardhpp)
-6. [easy_sm/core/event.hpp](#easysmcoreeventhpp)
-7. [easy_sm/core/state_context.hpp](#easysmcorestatecontexthpp)
-8. [easy_sm/core/state.hpp](#easysmcorestatehpp)
-9. [easy_sm/core/lambda_state.hpp](#easysmcorelambdastatehpp)
-10. [easy_sm/core/transition.hpp](#easysmcoretransitionhpp)
-11. [easy_sm/core/hooks.hpp](#easysmcorehookshpp)
-12. [easy_sm/core/task_registry.hpp](#easysmcoretaskregistryhpp)
-13. [easy_sm/core/visualizer.hpp](#easysmcorevisualizerhpp)
-14. [easy_sm/core/state_machine.hpp](#easysmcorestatemachinehpp)
-15. [easy_sm/core/builder.hpp](#easysmcorebuilderhpp)
+表中左列跳转到本页接口，右列打开仓库中的公开头文件。包含头文件时使用 `#include <easy_sm/core/builder.hpp>` 这样的路径。
 
----
+| 模块 | 用途 | 头文件 |
+|---|---|---|
+| [Types](#types) | 状态标识、时间类型、内置事件与错误码 | [`types.hpp`](https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_core/include/easy_sm/core/types.hpp) |
+| [Clock](#clock) | 注入稳态时钟或可控测试时钟 | [`clock.hpp`](https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_core/include/easy_sm/core/clock.hpp) |
+| [Logger](#logger) | 设置日志级别与输出位置 | [`logger.hpp`](https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_core/include/easy_sm/core/logger.hpp) |
+| [CancelToken](#canceltoken) | 通知后台工作取消并监听取消信号 | [`cancel_token.hpp`](https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_core/include/easy_sm/core/cancel_token.hpp) |
+| [Blackboard](#blackboard) | 共享数据、局部作用域与变更订阅 | [`blackboard.hpp`](https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_core/include/easy_sm/core/blackboard.hpp) |
+| [Event](#event) | 事件名称、优先级、来源与参数 | [`event.hpp`](https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_core/include/easy_sm/core/event.hpp) |
+| [StateContext](#statecontext) | 读取回调上下文并提交异步结果 | [`state_context.hpp`](https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_core/include/easy_sm/core/state_context.hpp) |
+| [State](#state) | 继承状态基类、定义复合状态与历史策略 | [`state.hpp`](https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_core/include/easy_sm/core/state.hpp) |
+| [LambdaState](#lambdastate) | 为简单状态绑定生命周期回调 | [`lambda_state.hpp`](https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_core/include/easy_sm/core/lambda_state.hpp) |
+| [TransitionRule](#transitionrule) | 设置条件、动作、匹配优先级与超时 | [`transition.hpp`](https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_core/include/easy_sm/core/transition.hpp) |
+| [Hooks](#hooks) | 记录转移、观测错误或拦截转移 | [`hooks.hpp`](https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_core/include/easy_sm/core/hooks.hpp) |
+| [TaskRegistry](#taskregistry) | 按类型创建状态并接入配置加载器 | [`task_registry.hpp`](https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_core/include/easy_sm/core/task_registry.hpp) |
+| [GraphSnapshot](#graphsnapshot) | 导出 Mermaid、DOT 或自定义格式 | [`visualizer.hpp`](https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_core/include/easy_sm/core/visualizer.hpp) |
+| [StateMachine](#statemachine) | 启动、发送事件、切换任务与查询当前状态 | [`state_machine.hpp`](https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_core/include/easy_sm/core/state_machine.hpp) |
+| [StateMachineBuilder](#statemachinebuilder) | 注册状态和转移、检查状态图与创建实例 | [`builder.hpp`](https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_core/include/easy_sm/core/builder.hpp) |
 
-## `easy_sm/core/types.hpp`
+## Types
 
-定义状态机核心类型别名、强类型枚举、内置保留常量与错误码字符串转换函数。
+`#include <easy_sm/core/types.hpp>`
+
+`StateId` 和 `EventId` 都是字符串。`ExecutionEpoch` 是状态每次进入时分配的执行世代号，在同一台状态机中递增，不随 `reset()` 清零。不同状态机可能分配相同的数值。
 
 ### 类型别名
 
@@ -125,22 +142,43 @@ using ExecutionEpoch = std::uint64_t;
 using TimePoint = std::chrono::steady_clock::time_point;
 using Duration = std::chrono::steady_clock::duration;
 
-}  // namespace core
-}  // namespace easy_sm
+}  // 结束 core 命名空间
+}  // 结束 easy_sm 命名空间
 ```
 
 ### 枚举类型
 
 | 枚举名 | 底层类型 | 枚举值 | 语义说明 |
 |---|---|---|---|
-| `ErrorCode` | `std::int32_t` | `Ok = 0`, `NotStarted`, `AlreadyStarted`, `StateNotFound`, `DuplicateState`, `InvalidHierarchy`, `TransitionRejected`, `PreemptRejected`, `QueueFull`, `TypeMismatch`, `KeyNotFound`, `InvalidArgument`, `Timeout`, `InternalError` | 核心库统一返回码；与 `easy_sm_msgs` 中 `int32 error_code` 数值一一对应 |
-| `EventPriority` | `std::uint8_t` | `Low = 0`, `Normal = 1`, `High = 2`, `Critical = 3` | 事件排队优先级；`Critical` 满队时可挤出低优先级普通事件 |
-| `UpdateResult` | `std::uint8_t` | `Idle = 0`, `Running`, `Succeeded`, `Failed` | `IState::onUpdate` 返回值；`Succeeded`/`Failed` 自动入队内置结果事件 |
+| `ErrorCode` | `std::int32_t` | [完整数值表](#错误码速查) | 用于引擎操作的结果和错误通知 |
+| `EventPriority` | `std::uint8_t` | `Low = 0`, `Normal = 1`, `High = 2`, `Critical = 3` | [事件出队顺序与容量规则](#事件与驱动) |
+| `UpdateResult` | `std::uint8_t` | `Idle = 0`, `Running`, `Succeeded`, `Failed` | `IState::onUpdate` 返回值。后两项触发[内置结果事件](#生命周期与历史)的投递 |
 | `PreemptPolicy` | `std::uint8_t` | `RejectIfBusy = 0`, `Graceful`, `ForceImmediate` | 任务切换抢占策略 |
-| `PreemptAck` | `std::uint8_t` | `Immediate = 0`, `AsyncCleanup` | `IState::onPreemptRequested` 响应：立即退出或进入异步清理阶段 |
+| `PreemptAck` | `std::uint8_t` | `Immediate = 0`, `AsyncCleanup` | `IState::onPreemptRequested` 返回的清理方式 |
 | `PreemptCleanupStatus` | `std::uint8_t` | `InProgress = 0`, `CleanedUp`, `Failed` | `IState::onPreemptUpdate` 清理推进状态 |
 | `HistoryMode` | `std::uint8_t` | `None = 0`, `Shallow`, `Deep` | 复合状态历史恢复策略 |
 | `TransitionKind` | `std::uint8_t` | `External = 0`, `Internal`, `Local` | 状态转移语义（外部退出重入 / 内部动作 / 局部保活父状态） |
+
+### 错误码速查
+
+用 `errorCodeToString(code)` 获取错误码名称。每个返回值只描述当前操作，例如 `postEvent` 返回 `Ok` 表示已入队，最终目标要等状态机处理事件后再查询。
+
+| 值 | `ErrorCode` 成员 | 含义和处理方法 |
+|---|---|---|
+| 0 | `Ok` | 当前操作成功 |
+| 1 | `NotStarted` | 状态机未运行，或停止时仍有待处理的切换请求 |
+| 2 | `AlreadyStarted` | 对运行中的状态机重复调用了 `start()` |
+| 3 | `StateNotFound` | 检查初始状态、转移两端或任务目标是否已注册 |
+| 4 | `DuplicateState` | 检查是否在不同分支重复使用了同一个状态 ID |
+| 5 | `InvalidHierarchy` | 检查父子关系、初始子状态和环路 |
+| 6 | `TransitionRejected` | 检查 `allow_direct_task_switch` 和拦截器的拒绝原因 |
+| 7 | `PreemptRejected` | 任务正忙、状态拒绝抢占，或切换请求被强制切换覆盖 |
+| 8 | `QueueFull` | 调整事件产生速率或驱动频率，检查是否有低优先级请求被挤出 |
+| 9 | `TypeMismatch` | 值类型不匹配，读取黑板请查 [`tryGet` 等方法的返回约定](#blackboard) |
+| 10 | `KeyNotFound` | 缺少键，检查键名和当前作用域 |
+| 11 | `InvalidArgument` | 传入空标识、保留状态名、负时长或零队列容量等无效配置 |
+| 12 | `Timeout` | 操作超时。状态驻留超时由[内置事件](#时间配置)报告 |
+| 13 | `InternalError` | 检查重入调用及 [`onError`](#hooks) 提供的回调异常信息 |
 
 ### 内置常量与辅助函数
 
@@ -155,21 +193,21 @@ constexpr const char* kEventStateFailed = "__sm.state.failed";
 constexpr const char* kEventStateTimeout = "__sm.state.timeout";
 constexpr const char* kEventSwitchTask = "__sm.cmd.switch_task";
 
-}  // namespace builtin
+}  // 结束 builtin 命名空间
 
 inline const char* errorCodeToString(ErrorCode code) noexcept;
 
-}  // namespace core
-}  // namespace easy_sm
+}  // 结束 core 命名空间
+}  // 结束 easy_sm 命名空间
 ```
 
-- **契约**：`StateMachineBuilder` 禁止将 `"root"` 或 `"*"` 注册为状态 ID（返回 `ErrorCode::InvalidArgument`）。`errorCodeToString` 对未识别枚举值返回 `"Unknown"`且永不抛异常。
+`StateMachineBuilder::validate()` 拒绝把 `"root"` 或 `"*"` 注册为状态 ID。前者标识隐式根节点，后者表示全局规则的源。`errorCodeToString` 遇到未识别数值时返回 `"Unknown"`。
 
----
+## Clock
 
-## `easy_sm/core/clock.hpp`
+`#include <easy_sm/core/clock.hpp>`
 
-提供单调时钟抽象，支持真实时间与确定性单元测试时钟注入。
+`StateMachineOptions::clock` 默认使用 `SteadyClock`。测试超时时，可在建图前传入 `std::make_shared<MockClock>()`，调用 `advance(std::chrono::seconds(3))` 后执行 `tick()`，无需等待真实时间。
 
 ```cpp
 class IClock {
@@ -192,13 +230,13 @@ class MockClock : public IClock {
 };
 ```
 
-- **线程安全**：`SteadyClock` 与 `MockClock` 均为线程安全（`MockClock` 内部使用 `std::mutex` 保护时间点读写）。
+两个实现均允许并发读取。`MockClock::setNow` 设置绝对时间，`advance` 累加时长。调整时钟不会自动驱动状态机。
 
----
+## Logger
 
-## `easy_sm/core/logger.hpp`
+`#include <easy_sm/core/logger.hpp>`
 
-提供分层日志接口、静默空日志器与线程安全的控制台日志器。
+`StateMachineOptions::logger` 为空时使用 `NullLogger`，默认没有控制台输出。调试时可传入 `std::make_shared<ConsoleLogger>(LogLevel::Info)`。
 
 ```cpp
 enum class LogLevel : std::uint8_t { Debug = 0, Info = 1, Warn = 2, Error = 3, Off = 4 };
@@ -232,13 +270,13 @@ class ConsoleLogger : public ILogger {
 };
 ```
 
-- **行为与线程安全**：`ConsoleLogger` 通过内部 `std::mutex` 保护过滤与输出；`[DEBUG]`/`[INFO]` 写入 `std::cout`，`[WARN]`/`[ERROR]` 写入 `std::cerr`。
+`ConsoleLogger` 同步保护日志级别和输出。`Debug` 与 `Info` 写入 `std::cout`，`Warn` 与 `Error` 写入 `std::cerr`。设置 `LogLevel::Off` 可关闭输出。
 
----
+## CancelToken
 
-## `easy_sm/core/cancel_token.hpp`
+`#include <easy_sm/core/cancel_token.hpp>`
 
-基于共享状态（`std::shared_ptr<SharedState>`）实现跨线程、跨异步回调的协作式取消信号。
+在 [`StateContext`](#statecontext) 中获取 `ctx.cancelToken()`。后台工作可检查 `isCancelled()`，也可通过 `onCancel(cb)` 请求底层操作结束。取消依赖任务配合，阻塞的外部调用仍需自己的超时机制。
 
 ```cpp
 class CancelToken {
@@ -265,16 +303,15 @@ class CancelSource {
 };
 ```
 
-- **契约与防死锁保证**：
-  - 默认构造的 `CancelToken`：`isCancelled() == false`，`epoch() == 0`，`onCancel` 为空操作。
-  - `CancelSource::cancel()` 幂等（基于 `std::atomic<bool>::exchange`）；回调列表在释放内部互斥锁后依次执行，并隔离所有异常。
-  - 若在 `cancel()` 之后调用 `CancelToken::onCancel(cb)`，`cb` 会立即在当前线程、锁外同步执行一次（因此回调内部可安全再次查询 `isCancelled()` 或注册新回调而不会死锁）。
+- 默认构造的令牌尚未关联取消源，`isCancelled()` 返回 `false`，`epoch()` 返回 `0`，`onCancel` 不注册回调。
+- `CancelSource::cancel()` 可以重复调用。第一次调用会设置标志，在释放令牌内部锁后依次执行已注册的回调。单个回调的异常不会阻止后续回调。
+- 令牌已经取消时，`onCancel(cb)` 会在注册线程同步调用 `cb` 一次。保持回调简短，避免阻塞取消方。
 
----
+## Blackboard
 
-## `easy_sm/core/blackboard.hpp`
+`#include <easy_sm/core/blackboard.hpp>`
 
-基于 C++14 类型擦除基类 `HolderBase` 与 `std::type_index` 实现的类型安全作用域黑板。
+用 `ctx.blackboard()` 访问全局根黑板，用 `ctx.localBlackboard()` 访问状态局部数据。默认情况下，子状态可读取父状态的键，向本层写同名键后会遮蔽父层的值。
 
 ```cpp
 class Blackboard : public std::enable_shared_from_this<Blackboard> {
@@ -322,21 +359,26 @@ class Blackboard : public std::enable_shared_from_this<Blackboard> {
 };
 ```
 
-- **作用域与遮蔽语义**：
-  - `set` / `setGlobal` 自动对 `T` 执行 `std::decay<T>::type`（例如字符串字面量存为 `const char*`，`const int&` 存为 `int`）。显式传入左值引用时保存副本，调用方的 `shared_ptr` 仍保留所有权。
-  - `tryGet` / `getOr` / `get` / `has` / `hasType` 沿子 -> 父作用域链向上查找。一旦某键在子作用域存在（即使类型不同），即发生**遮蔽**，`hasType<OtherT>` 与 `tryGet<OtherT>` 返回 `false`（不会越过子作用域读取父作用域同名键）。
-  - `get<T>` 在键不存在或类型不匹配时抛出 `std::runtime_error`；`tryGet` 与 `getOr` 永不因类型或缺失抛异常。
-- **订阅与线程安全**：
-  - 每个 `Blackboard` 节点使用独立 `std::mutex`；`setGlobal` 沿父链定位根节点后调用根节点的 `set`（因此仅触发写入目标节点上注册的 `watchers_`）。
-  - `ChangeCallback` 在释放节点锁后执行并捕获异常，回调内部可安全重入 `get`/`set`/`unsubscribe`。
-  - 覆盖、删除、清空局部值和注销订阅时，旧值或回调捕获的资源在黑板解锁后释放。
-  - `dumpSummary()` 内置对 `int`、`int64_t`、`double`、`bool`、`std::string`、`const char*` 等常见类型格式化，自定义类型可通过 `registerSerializer<T>` 注册全局调试转换器。
+### 读取与作用域
 
----
+| 调用 | 键存在且类型匹配 | 缺少键或类型不匹配 |
+|---|---|---|
+| `tryGet<T>(key, out)` | 复制值到 `out`，返回 `true` | 返回 `false`，保留 `out` |
+| `getOr<T>(key, fallback)` | 返回值的副本 | 返回 `fallback` |
+| `get<T>(key)` | 返回值的副本 | 抛出 `std::runtime_error` |
+| `hasType<T>(key)` | 返回 `true` | 返回 `false` |
 
-## `easy_sm/core/event.hpp`
+- `set` 与 `setGlobal` 按 `std::decay<T>::type` 保存值，显式传入左值引用时保存副本。若要读取 `std::string`，写入时使用 `set<std::string>("target", "A")`。直接传字符串字面量会存为 `const char*`。
+- 查找在首次遇到键时停止。局部写入的 `double` 会遮蔽父层同名的 `int`，此时读取 `int` 会失败。`erase` 和 `clearLocal` 只影响当前作用域，移除遮蔽后父值重新可见。`keys(false)` 只列出本层键。
+- `subscribe(key, cb)` 返回非零订阅 ID，空回调返回 `0`。只通知写入目标所在层的订阅者。`setGlobal` 写到根层，`erase` 和 `clearLocal` 不触发通知。
+- 每层独立加锁。回调与被替换资源的析构都在解锁后执行。多个读写组成的业务操作需要调用方自行同步。`unsubscribe(id)` 不会撤回已复制待执行的回调。
+- `dumpSummary()` 默认包含可见的父层键。常见数值和字符串可直接导出，自定义类型通过 `registerSerializer<T>` 注册全局转换器。
 
-定义状态机调度事件数据结构。
+## Event
+
+`#include <easy_sm/core/event.hpp>`
+
+只发送名字时可用 `machine->postEvent("start")`。需要指明来源或携带参数时，用 `Event::make` 构造事件，传给 [`postEvent`](#事件与驱动)。
 
 ```cpp
 struct Event {
@@ -361,13 +403,19 @@ struct Event {
 };
 ```
 
-- **注意**：构造函数为 `explicit`，防止 `std::string` 隐式构造 `Event` 导致 `postEvent` 重载二义性。
+| 成员 | 行为 |
+|---|---|
+| `id` | 按名称匹配转移规则。构造函数是 `explicit`，字符串不会隐式构造 `Event` |
+| `priority` | 决定同一队列中事件的出队顺序，默认 `Normal` |
+| `source` | 记录事件来源。`StateMachine` 的字符串重载写入 `"external"`，`StateContext` 的重载包含状态名 |
+| `payload` | 可选 [`Blackboard`](#blackboard) 共享指针。队列复制指针，提交后若继续修改，读取方可能看到更新的值 |
+| `timestamp` | `Event::make` 使用 `TimePoint()`，提交时由时钟补上当前时刻。自定义非零时间戳会保留 |
 
----
+## StateContext
 
-## `easy_sm/core/state_context.hpp`
+`#include <easy_sm/core/state_context.hpp>`
 
-定义状态执行上下文与事件接收端解耦接口。`StateContext` 支持安全按值拷贝到异步线程与 ROS 回调中。
+状态回调通过 `StateContext&` 读取本轮执行信息。需要把结果从异步线程送回来时，按值拷贝上下文和 `ctx.epoch()`，检查 [`CancelToken`](#canceltoken) 后再调用 `postEventIfCurrent`。不要在回调结束后继续使用原引用。
 
 ```cpp
 class IStateContextSink {
@@ -422,16 +470,25 @@ class StateContext {
 };
 ```
 
-- **契约与边界行为**：
-  - 若 `StateMachine` 已停止或析构导致 `sink` 过期，`postEvent` 返回 `ErrorCode::NotStarted`，`postEventIfCurrent` 返回 `false`。
-  - `postEventIfCurrent(0, ...)` 恒返回 `false`；以标识字符串重载调用 `postEvent` / `postEventIfCurrent` 时自动设置 `source = "state:" + stateId()`（若 `stateId()` 为空，如默认构造的 `StateContext`，则为 `"state"`）并补全当前时钟时间戳。
-  - `StateContext` 默认构造时自动创建兜底根黑板、`SteadyClock` 与 `NullLogger`，保证单测与独立调用无空指针解引用。
+| 方法 | 读取或提交的内容 |
+|---|---|
+| `stateId()`、`activeStatePath()` | 当前回调对应的状态 ID 和创建上下文时的路径快照。进入父状态时，子状态可能还没进入 |
+| `triggerEvent()` | 触发本次回调的事件，初次启动或普通周期更新时可为空。先判空再访问 `payload` |
+| `epoch()`、`cancelToken()` | 本次进入的世代号和取消信号。重新进入同名状态会分配新世代 |
+| `now()`、`timeInState()` | 按注入时钟读取当前时刻和本状态的驻留时长 |
+| `blackboard()`、`localBlackboard()` | [根黑板和局部作用域](#读取与作用域)的引用 |
+| `postEvent(id)` | 提交一条普通事件。来源为 `"state:" + stateId()`，状态名为空时为 `"state"` |
+| `postEventIfCurrent(epoch, id)` | 仅当该世代仍活跃且入队成功时返回 `true`。按[事件驱动规则](#事件与驱动)出队时再次校验 |
 
----
+上下文通过弱引用连接状态机。停机期间或接收端已经销毁时，`postEvent` 返回 `ErrorCode::NotStarted`，`postEventIfCurrent` 返回 `false`。若机器已重启，普通 `postEvent` 仍可能投递到新一轮任务，因此异步结果应带上世代号。
 
-## `easy_sm/core/state.hpp`
+独立构造 `StateContext` 时，缺省的根黑板、时钟和日志器分别使用 `Blackboard::createRoot()`、`SteadyClock` 和 `NullLogger`。未指定局部作用域时，局部与根黑板指向同一对象。
 
-定义状态抽象接口 `IState`、推荐继承基类 `StateBase` 与复合状态基类 `CompositeState`。
+## State
+
+`#include <easy_sm/core/state.hpp>`
+
+任务需要保存成员变量时继承 `StateBase`。分层任务组继承 `CompositeState` 或使用 [`addCompositeState`](#构建与校验)。简单回调可直接用 [`LambdaState`](#lambdastate)。
 
 ```cpp
 class IState {
@@ -477,11 +534,26 @@ class CompositeState : public StateBase {
 };
 ```
 
----
+### 生命周期与历史
 
-## `easy_sm/core/lambda_state.hpp`
+| 回调 | 调用时机 | 返回值或注意事项 |
+|---|---|---|
+| `onEnter(ctx)` | 进入时从父状态到子状态 | 初始化本轮数据，同一对象可能多次进入 |
+| `onUpdate(ctx, dt)` | 正常 `tick()` 的更新阶段，从父到子 | `dt` 是两次 `tick()` 的时间差。初次从 `start()` 计时 |
+| `onExit(ctx)` | 退出时从子状态到父状态 | 释放本轮数据。此时当前世代已失效 |
+| `isPreemptable(ctx)` | 非强制的直接任务切换前 | `false` 拒绝切换。事件转移使用[守卫或拦截器](#守卫与动作) |
+| `onPreemptRequested(ctx, reason)` | 协作式切换发出取消信号后 | 返回 `Immediate` 立即退出，或返回 `AsyncCleanup` 请求后续清理 |
+| `onPreemptUpdate(ctx, dt)` | 异步清理阶段的 `tick()` | `InProgress` 继续等待，`CleanedUp` 结束，`Failed` 报告错误后结束该状态的清理 |
 
-支持流式 Lambda 回调装配的轻量级状态实现（同时提供别名 `LambdaStateBuilder`）。
+`onUpdate` 返回 `Idle` 或 `Running` 时不会生成结果事件。`Succeeded` 和 `Failed` 分别尝试投递内置成功或失败事件，可分别用 `builder.onDone(from, to)` 和 `builder.onFail(from, to)` 处理。C++ 的 `onUpdate` 抛异常会触发 `onError`，本轮按 `Failed` 处理。
+
+进入复合状态时，`HistoryMode::None` 从初始子状态开始，`Shallow` 恢复上次直接子状态并按该子状态自己的规则继续，`Deep` 恢复到上次活跃的叶子。初次进入或清空历史后都从初始子状态开始。
+
+## LambdaState
+
+`#include <easy_sm/core/lambda_state.hpp>`
+
+`builder.addLambdaState("idle", nullptr)` 创建无需额外行为的状态。传入配置函数时，构建器会立即调用该函数注册回调，真正的 `onEnter`、`onUpdate`、`onExit` 在状态机运行时执行。
 
 ```cpp
 class LambdaState : public StateBase {
@@ -509,7 +581,7 @@ class LambdaState : public StateBase {
   LambdaState& onPreemptRequested(PreemptReqFn fn);
   LambdaState& onPreemptUpdate(PreemptUpdateFn fn);
 
-  // IState 覆写：已绑定回调时转发执行，否则委托给 StateBase 默认实现
+  // 已绑定的回调会转发执行，缺省时调用 StateBase 实现
   bool isPreemptable(const StateContext& ctx) const override;
   void onEnter(StateContext& ctx) override;
   UpdateResult onUpdate(StateContext& ctx, Duration dt) override;
@@ -523,13 +595,13 @@ class LambdaState : public StateBase {
 using LambdaStateBuilder = LambdaState;
 ```
 
-- **说明**：`preemptable(BoolT)` 使用 SFINAE 精确限定 `bool` 类型，避免函数指针或 Lambda 隐式转为 `bool` 造成重载二义性。
+`preemptable(false)` 固定拒绝非强制直接切换，也可传入读取 `const StateContext&` 的判断函数。布尔重载仅接受 `bool`，避免无捕获 Lambda 或函数指针被隐式转成布尔值。
 
----
+## TransitionRule
 
-## `easy_sm/core/transition.hpp`
+`#include <easy_sm/core/transition.hpp>`
 
-定义转移守卫、转移动作、转移规则结构体及单状态运行时配置。
+`builder.addTransition(from, event, to, guard, action)` 创建外部转移。需要内部转移、局部转移、规则优先级或说明文字时，改用 `builder.addTransition(TransitionRule{...})`。
 
 ```cpp
 using GuardFn = std::function<bool(const StateContext&, const Event&)>;
@@ -568,13 +640,79 @@ struct StateConfig {
 };
 ```
 
-- **契约**：`timeout > Duration::zero()` 时启用驻留超时（在 `tick()` 中按单调时钟触发 `builtin::kEventStateTimeout`）；负 `timeout` 或负 `preempt_timeout` 将被 `StateMachineBuilder::validate()` 拒绝（`ErrorCode::InvalidArgument`）。
+### 守卫与动作
 
----
+一个事件可以对应多条规则。**事件优先级** `Event::priority` 决定先取出哪条事件，**规则优先级** `TransitionRule::priority` 决定拿到事件后先尝试同一层的哪条规则。
 
-## `easy_sm/core/hooks.hpp`
+1. 先检查源为 `"*"` 的全局规则。使用当前叶子的上下文。
+2. 再从叶子逐层向父状态查找。引擎自动生成的成功、失败和超时事件改从生成事件的状态开始，避免子状态误处理父状态的结果。
+3. 每层优先检查数值较大的规则，同优先级按注册顺序检查。守卫返回 `false` 时继续尝试其他候选。C++ 守卫抛异常会触发 `onError`，随后按 `false` 处理。
+4. 一旦某个守卫通过，就检查[拦截器](#hooks)。拦截器拒绝时结束本次匹配，即使还有备用规则也不会执行。
 
-定义只读观测钩子接口 `IStateMachineObserver` 与转移前置拦截器接口 `ITransitionInterceptor`。
+| `kind` | 生命周期 | `action` 看到的上下文 |
+|---|---|---|
+| `External` | 退出源状态，再进入目标。自转移也会退出并重新进入 | 源退出后仍活跃的最深祖先。全部退出时为 `root`，`epoch()` 为 `0` |
+| `Local` | 从复合状态转向它的后代时保留复合状态，切换其内部路径 | 退出必要节点后仍活跃的最深祖先，无保留状态时为 `root` |
+| `Internal` | 不退出、不重入，保留计时、局部黑板和世代号 | 命中规则的状态，全局规则对应当前叶子 |
+
+**示例**　守卫从黑板读取电量。第一次发送 `go` 时电量为 15，守卫返回 `false`，备用规则让状态机进入充电状态。电量升至 80 后再次发送 `go`，守卫允许出发。将下面的程序保存为 `main.cpp`，按[源码接入步骤](#在应用中编译源码)构建，运行会输出 `charging -> moving`。
+
+```cpp
+#include <iostream>
+#include <easy_sm/core/builder.hpp>
+
+// 演示同一事件先检查守卫，再尝试备用转移
+int main() {
+  using namespace easy_sm::core;
+
+  // 从根黑板读取电量，缺少数据时按零处理
+  const auto enough_power = [](const StateContext& ctx, const Event&) {
+    return ctx.blackboard().getOr<int>("battery", 0) >= 30;
+  };
+
+  // 电量足够时直接出发，否则先充电
+  StateMachineBuilder builder;
+  builder.addLambdaState("idle", nullptr)
+      .addLambdaState("moving", nullptr)
+      .addLambdaState("charging", nullptr)
+      .setInitialState("idle")
+      .addTransition("idle", "go", "moving", enough_power)
+      .addTransition("idle", "go", "charging")
+      .addTransition("charging", "go", "moving", enough_power);
+
+  // 分两次投递同名事件，比较处理后的状态
+  auto machine = builder.build();
+  if (!machine || machine->start() != ErrorCode::Ok) return 1;
+  machine->blackboard()->set("battery", 15);
+  if (machine->postEvent("go") != ErrorCode::Ok) return 1;
+  machine->processEvents();
+  std::cout << machine->currentState() << " -> ";
+
+  machine->blackboard()->set("battery", 80);
+  if (machine->postEvent("go") != ErrorCode::Ok) return 1;
+  machine->processEvents();
+  std::cout << machine->currentState() << '\n';
+  return machine->stop() == ErrorCode::Ok ? 0 : 1;
+}
+```
+
+### 时间配置
+
+通过 `addState`、`addLambdaState` 或 `addCompositeState` 的最后一个参数传入 `StateConfig`。两种时长都使用 `std::chrono`，负数会导致 `validate()` 返回 `InvalidArgument`。
+
+| 成员 | 默认值 | 行为 |
+|---|---|---|
+| `timeout` | `Duration::zero()` | 设为正值后由 `tick()` 检查驻留时间。达到阈值时尝试提交 `builtin::kEventStateTimeout`，每次进入最多成功入队一次。用 `builder.onTimeout(from, to)` 添加处理规则 |
+| `preempt_timeout` | `std::chrono::seconds(5)` | 协作式清理的宽限期。若多个状态同时请求异步清理，本轮使用其中的最大时长 |
+| `isolate_local_blackboard` | `true` | 每次进入创建新的局部黑板。设为 `false` 时复用父级作用域，顶层状态复用根黑板 |
+
+注册 `builder.onTimeout` 只设置转移规则。要让驻留计时生效，还需配置 `timeout` 并持续调用 [`tick()`](#事件与驱动)。
+
+## Hooks
+
+`#include <easy_sm/core/hooks.hpp>`
+
+通过 `builder.addObserver` 或 `machine->addObserver` 订阅状态机通知。需要在转移之前统一检查条件时，注册 `ITransitionInterceptor`。移除时传回先前的同一个共享指针。
 
 ```cpp
 struct TransitionRecord {
@@ -623,16 +761,23 @@ class ITransitionInterceptor {
 };
 ```
 
-- **线程安全提醒**：
-  - `onStateEnter`、`onStateExit`、`onTransition`、`onTransitionRejected`、`onPreemptStart`、`onTimeout` 均在 `driver_mutex_` 串行化步进上下文中触发；抛出的异常会被捕获并忽略。
-  - `onError` **可能由外部线程在调用 `postEvent`、`postEventIfCurrent`、`switchTask` 或 `switchTaskAsync` 时并发触发**（例如队列满或目标状态不存在），观测器实现类必须保证 `onError` 自身线程安全。
-  - `ITransitionInterceptor::beforeTransition` 若抛出异常，引擎记录 `onError(ErrorCode::InternalError, ...)` 并视作拒绝转移。
+| 回调 | 使用时机 |
+|---|---|
+| `beforeTransition` | 守卫通过后调用，返回 `InterceptDecision{false, "reason"}` 拒绝本次转移。抛异常会报告 `InternalError` 并拒绝。直接任务切换的 `ForceImmediate` 策略跳过拦截器 |
+| `onTransition` | 转移动作执行后通知。外部和局部转移此时还没进入目标，也没发布新快照。需要目标叶子时用 `record.to_leaf` |
+| `onTransitionRejected` | 记录守卫均未通过、拦截器拒绝或调度阶段拒绝抢占等原因。没有任何同名规则时不产生这条记录 |
+| `onStateEnter`、`onStateExit` | 在对应状态的进入或退出回调后通知，可用于记录每一层状态的变化 |
+| `onPreemptStart` | 直接任务切换开始时提供当前叶子、目标叶子和切换原因 |
+| `onTimeout` | 收到驻留超时事件入队成功或抢占清理超时的通知。与 `builder.onTimeout` 注册的驻留超时转移规则用途不同 |
+| `onError` | 接收错误码和说明。外部线程调用 `postEvent`、`postEventIfCurrent`、`switchTask` 或 `switchTaskAsync` 也可能触发，处理共享数据时需要同步 |
 
----
+除 `onError` 外，观测器通知随生命周期和驱动步骤串行执行。观测器抛出的异常会被捕获，不能用它阻断转移。
 
-## `easy_sm/core/task_registry.hpp`
+## TaskRegistry
 
-提供任务类型注册表、抽象工厂及配置加载器接口，支持声明式装配状态机。
+`#include <easy_sm/core/task_registry.hpp>`
+
+先以类型名注册工厂，再通过 `instantiate(type_name, id, init_params)` 创建状态实例，交给 [`builder.addState`](#statemachinebuilder) 注册。`IConfigLoader` 提供外部配置接入点，具体文件格式和解析逻辑由应用实现。
 
 ```cpp
 class IStateFactory {
@@ -668,17 +813,19 @@ class IConfigLoader {
 };
 ```
 
-- **SFINAE 构造优先级**：`registerStateType<StateT>` 在编译期按以下优先级自动探测可用构造函数：
-  1. `StateT(const StateId&, const Blackboard&)`
-  2. `StateT(const StateId&)`
-  3. `StateT()`
-- **线程安全与边界**：`TaskRegistry` 所有读写方法均受内部 `std::mutex` 保护；空 `type_name` 或空 `factory` 在 `registerFactory` 中静默忽略，未注册类型在 `instantiate` 中返回 `nullptr`。
+`registerStateType<StateT>` 要求 `StateT` 继承 `IState`。工厂在编译期依次检查以下构造方式并采用第一个可用项。
 
----
+1. `StateT(const StateId&, const Blackboard&)`
+2. `StateT(const StateId&)`
+3. `StateT()`
 
-## `easy_sm/core/visualizer.hpp`
+同名注册会替换工厂。空类型名和空工厂会被忽略，`instantiate` 找不到对应类型时返回 `nullptr`。注册表在加锁后查找工厂，释放锁后再调用 `create`。若多个线程共用一个工厂，工厂需要自行保护内部可变数据。
 
-定义图快照模型与可视化导出器（Mermaid `stateDiagram-v2` 与 Graphviz `DOT`）。
+## GraphSnapshot
+
+`#include <easy_sm/core/visualizer.hpp>`
+
+`machine->exportGraph(MermaidExporter{})` 返回 Mermaid 状态图文本，`machine->exportGraph(DotExporter{})` 返回 Graphviz DOT 文本。两者都可以包含当前活跃路径。自定义导出器实现 `IGraphExporter::exportGraph` 即可。
 
 ```cpp
 struct GraphStateInfo {
@@ -756,13 +903,19 @@ class DotExporter : public IGraphExporter {
 };
 ```
 
-- **渲染细节**：自动清洗含 `/` 或数字开头的标识符并去重别名，保留原始状态 ID 作为显示标签；`MermaidExporter` 标注 `[H]` / `[H*]` 与 `classDef active_state`；`DotExporter` 启用 `compound=true`、为复合状态生成子图簇与隐形边界锚点并处理 `lhead` / `ltail` 防止 Graphviz 越界告警。
+`GraphSnapshot::states` 为状态列表，`transitions` 只含转移的结构和描述。守卫与动作等 C++ 可调用对象不写入快照。运行时 `active_path` 以 `root` 开头，停止时为空。
 
----
+- `MermaidOptions::show_history_notes` 控制浅历史 `[H]` 和深历史 `[H*]` 标记，`highlight_active` 控制活跃状态高亮。
+- `DotOptions::rankdir` 默认 `"TB"`，可设为 `"LR"` 从左向右布局。导出器会为层次状态生成子图。
+- 状态名中的 `/`、数字开头等情况会生成适合渲染的标识符，显示标签保留原始名称。
 
-## `easy_sm/core/state_machine.hpp`
+## StateMachine
 
-核心运行时引擎类（不可拷贝、可移动）及配置选项结构体。
+`#include <easy_sm/core/state_machine.hpp>`
+
+由 [`StateMachineBuilder::build()`](#构建与校验) 创建，支持移动，禁止拷贝。应用负责调用驱动方法。`StateMachineOptions` 的队列容量默认为 256，允许直接切换任务。未注入的时钟、日志器和黑板分别使用 `SteadyClock`、`NullLogger` 和新建的根黑板。
+
+[启动与停止](#启动与停止) · [事件与驱动](#事件与驱动) · [任务切换与回执](#任务切换与回执) · [状态查询与导出](#状态查询与导出)
 
 ```cpp
 struct StateMachineOptions {
@@ -846,22 +999,101 @@ class StateMachine {
 };
 ```
 
-### 关键方法契约
+### 启动与停止
 
-- **`start()`**：未运行时返回 `ErrorCode::Ok`，已运行返回 `ErrorCode::AlreadyStarted`，在步进回调内重入调用返回 `ErrorCode::InternalError`。
-- **`stop()` / `reset()`** 在步进回调内调用时延迟到最外层步进退出后执行，挂起的 `switchTaskAsync` 回执结算为 `ErrorCode::NotStarted`。`stop()` 会记录当前复合状态的历史，再次进入时按 `HistoryMode` 恢复。未运行时 `stop()` 返回 `ErrorCode::NotStarted`。`reset()` 清空历史与计时，重复调用返回 `Ok`。
-- **内置事件** 先匹配全局规则。引擎生成的超时、成功或失败事件从产生事件的状态开始向父状态冒泡，子状态不会误处理父状态的结果。用户投递的事件仍从当前叶子开始冒泡。
-- **`switchTask` / `switchTaskAsync`**：
-  - 未运行返回 `NotStarted`；`allow_direct_task_switch == false` 返回 `TransitionRejected`；空目标、`root` 或未注册状态返回 `StateNotFound`；`RejectIfBusy` 且正在抢占时提前返回 `PreemptRejected`；队列满返回 `QueueFull`（`ForceImmediate` 按 `Critical` 优先级挤出低优先级事件）。
-  - `ForceImmediate` 或紧急事件覆盖异步抢占时，已取消的公共祖先也会退出并按目标路径重新进入，旧世代失效。被覆盖的切换回执返回 `PreemptRejected`。
-  - **回执永不悬空**：`switchTaskAsync` 返回的 `std::future<ErrorCode>` 保证在切换成功（`Ok`）、被停止/重置/析构（`NotStarted`）、被队列挤出（`QueueFull`）或被更高优抢占/拦截拒绝（`PreemptRejected` / `TransitionRejected`）时完成结算，绝不抛出 `std::future_error(broken_promise)`。
-- **查询接口**：`currentState()`（与 `currentLeafState()` 等价）、`activeStatePath()`、`timeInState()`、`availableEvents()`、`registeredStates()` 与 `exportGraph()` 均可在外部任意线程并发读取且不阻塞于 `driver_mutex_`。未运行或停止后 `currentState()` 返回空字符串，`activeStatePath()` 与 `availableEvents()` 返回空列表，`timeInState()` 返回 `Duration::zero()`；`registeredStates()` 返回所有已注册非根状态（按注册顺序）。
+| 调用 | 执行结果 | 特殊情况 |
+|---|---|---|
+| `start()` | 沿初始状态路径进入叶子，正常返回 `Ok` | 已运行返回 `AlreadyStarted`，在步进回调内重入返回 `InternalError` |
+| `stop()` | 记录复合状态历史、退出活跃状态并清空事件队列，返回 `Ok` | 未运行返回 `NotStarted`。再次启动仍从设置的初始状态进入，途经的复合状态按历史策略恢复 |
+| `reset()` | 停止并清除历史与计时，允许重复调用 | 保留状态图、根黑板和世代计数，需重新调用 `start()` |
+| `isRunning()` | 查询当前是否已启动 | 请求停止后即可变为 `false`，退出回调可能仍在执行 |
 
----
+状态回调内调用 `stop()` 或 `reset()` 会先阻止继续投递，清理延迟到最外层步进结束。停止、重置或析构时，未处理的异步切换请求以 `NotStarted` 结束。
 
-## `easy_sm/core/builder.hpp`
+### 事件与驱动
 
-提供流式拓扑定义、全量一致性校验与引擎实例建造能力。
+典型顺序为 `start()` → `postEvent("start")` → `processEvents()` → `currentState()`。持续运行的任务通常在主循环中调用 `tick()`，其他线程可随时提交事件。
+
+| 调用 | 返回值 | 处理范围 |
+|---|---|---|
+| `postEvent(event)` 或 `postEvent(id, priority)` | `ErrorCode` | 仅提交到队列。未启动返回 `NotStarted`，满队时普通事件返回 `QueueFull` |
+| `postEventIfCurrent(epoch, event)` | `bool` | 先检查当前机器中的世代号，再尝试入队。零、过期、停机或入队失败返回 `false`。即使入队成功，出队时也会再次检查 |
+| `processEvents(max_events = 64)` | `std::size_t` | 返回取出的条目数，包括未匹配和出队时已过期的事件。不会执行周期更新、检查驻留时间或推进异步清理 |
+| `tick()` | `ErrorCode` | 正常返回 `Ok`。初次消费至多 64 条，正常更新时先从叶子向上检查超时，再从父到子更新，最后再消费至多 64 条 |
+| `setWakeupCallback(cb)` | `void` | 外部提交成功并释放队列锁后，由提交线程同步调用。适合通知事件循环。引擎生成的成功、失败和超时事件不调用此回调 |
+
+- `processEvents` 在停机或驱动中重入时返回 `0`。`tick` 在停机时返回 `NotStarted`，运行时重入返回 `Ok` 且不执行嵌套步进。回调内可用 `ctx.postEvent` 提交后续事件。
+- 优先级从高到低为 `Critical`、`High`、`Normal`、`Low`，同级按先入先出处理。`max_event_queue_size` 必须大于零。达到容量时，`Critical` 优先挤出最低非空普通优先级中最早的条目。队列全为 `Critical` 时仍会继续接收，长度可超过配置值。
+- `Critical` 影响排队顺序，事件仍需通过守卫和拦截器。若匹配外部或局部转移，可以覆盖正在清理的旧任务。入队成功并不能证明硬件动作已执行。
+
+### 任务切换与回执
+
+`switchTask(target, policy, task_params, reason)` 返回提交结果，`switchTaskAsync(...)` 返回 `std::future<ErrorCode>` 供调用方取得最终结果。两者都以目标状态 ID 直接请求切换，无需为该请求另建普通转移规则。`task_params` 作为触发事件的 `payload` 传入，`reason` 用于抢占通知和转移记录。
+
+| `PreemptPolicy` | 队列优先级 | 调度行为 |
+|---|---|---|
+| `RejectIfBusy` | `High` | 正在异步抢占时立即拒绝，调度时还会检查上一轮更新是否为 `Running`、拦截器与待退出状态是否允许抢占 |
+| `Graceful`（默认） | `High` | 检查拦截器和可抢占性，可等待协作式清理 |
+| `ForceImmediate` | `Critical` | 仍需驱动出队。跳过拦截器、可抢占性检查与异步清理等待，发出取消信号后执行切换 |
+
+#### switchTaskAsync
+
+不要在唯一的驱动线程提交后立即阻塞等待。保留 `future`，在主循环推进 `tick()` 后用 `future.wait_for(std::chrono::seconds(0))` 检查。返回 `std::future_status::ready` 时读取一次 `future.get()`。
+
+- **提交阶段**　未启动返回 `NotStarted`，`allow_direct_task_switch == false` 返回 `TransitionRejected`。空目标、`root` 或未知状态返回 `StateNotFound`。非强制切换还可能因为队列已满返回 `QueueFull`。
+- **执行阶段**　拦截器拒绝对应 `TransitionRejected`，任务正忙或不允许抢占对应 `PreemptRejected`。请求被挤出队列时回执为 `QueueFull`。被新的强制切换覆盖的旧抢占请求与被清除的更早非紧急切换请求返回 `PreemptRejected`。
+- **清理阶段**　`isPreempting()` 为真时仅消费 `Critical` 条目，暂停普通更新。调用 `tick()` 推进 `onPreemptUpdate`。某一状态清理失败时通知 `onError`，宽限期耗尽时通知 `onTimeout`。引擎仍可完成切换，`Ok` 表明目标路径已进入并发布快照。需要确认资源释放结果时另行检查[观测通知](#hooks)和底层操作。
+
+以下完整程序从 `idle` 直接请求进入 `charging`。两个状态都不需要异步清理，所以一次 `tick()` 就能完成切换。预期输出为 `idle -> charging`。
+
+```cpp
+#include <easy_sm/core/builder.hpp>
+#include <chrono>
+#include <future>
+#include <iostream>
+
+// 分别检查请求提交时的状态和驱动后的最终回执
+int main() {
+  using namespace easy_sm::core;
+  StateMachineBuilder builder;  // 两个状态之间没有普通事件规则
+  builder.addLambdaState("idle", nullptr)
+      .addLambdaState("charging", nullptr)
+      .setInitialState("idle");
+  auto sm = builder.build();  // 应用控制驱动周期
+  if (!sm || sm->start() != ErrorCode::Ok) return 1;
+
+  auto receipt = sm->switchTaskAsync("charging");  // 先入队，等待下一次调度
+  std::cout << sm->currentState() << " -> ";
+  if (sm->tick() != ErrorCode::Ok) return 1;
+  if (receipt.wait_for(std::chrono::seconds(0)) != std::future_status::ready) {
+    return 1;  // 含异步清理的实际任务应在以后各周期继续查询
+  }
+  if (receipt.get() != ErrorCode::Ok) return 1;
+  std::cout << sm->currentState() << '\n';
+  return sm->stop() == ErrorCode::Ok ? 0 : 1;
+}
+```
+
+### 状态查询与导出
+
+查询方法读取最近发布的路径快照或已注册的拓扑。调用方可在其他线程查询，不必等待当前驱动步骤结束。若转移正在执行，读取到的可能仍是上一次快照，多次查询之间也可能发生新的转移。
+
+| 方法 | 返回内容 | 未启动或停机后 |
+|---|---|---|
+| `name()` | `StateMachineOptions::name` 指定的名称，默认 `"easy_sm"` | 仍可查询 |
+| `currentState()`、`currentLeafState()` | 当前叶子状态 ID，二者等价 | 空字符串 |
+| `activeStatePath()` | 从 `root` 到叶子的 ID 列表 | 空列表 |
+| `timeInState()` | 当前叶子驻留时长，可用 `std::chrono::duration_cast` 转换单位 | `Duration::zero()` |
+| `availableEvents()` | 从叶子向上收集并去重，最后补入全局事件名。只列候选，不求值守卫，顺序与匹配优先级不同 | 空列表 |
+| `registeredStates()` | 按注册顺序列出所有非根状态 | 仍可查询 |
+| `blackboard()` | 根黑板的共享指针 | 仍可读写 |
+| `exportGraph(exporter)` | [完整拓扑与高亮路径](#graphsnapshot)的文本 | 仍可导出，不高亮活跃状态 |
+
+## StateMachineBuilder
+
+`#include <easy_sm/core/builder.hpp>`
+
+构建器按调用顺序收集状态和规则。配置方法返回构建器自身的引用，可以链式调用。`build()` 校验整个状态图，成功时返回 `std::unique_ptr<StateMachine>`，仍需显式 [`start()`](#启动与停止)。
 
 ```cpp
 class StateMachineBuilder {
@@ -923,17 +1155,50 @@ class StateMachineBuilder {
 };
 ```
 
-### `validate()` 校验矩阵
+### 构建与校验
 
-| 校验项 | 失败条件 | 返回错误码 |
+| 方法 | 关键参数和前置条件 |
+|---|---|
+| `addState(state, parent, cfg)` | 注册 `std::shared_ptr<IState>`，省略 `parent` 时挂在隐式根状态下 |
+| `addLambdaState(id, configure, parent, cfg)` | `configure` 接收 [`LambdaState&`](#lambdastate)，无回调时可传 `nullptr` |
+| `addCompositeState(id, initial_child, history, parent, cfg)` | `initial_child` 必须是该复合状态的直接子状态，并且要单独注册 |
+| `setInitialState(id)` | 指定启动目标。状态 ID 区分大小写，在整台机器内唯一。含 `/` 的 ID 也需要通过 `parent` 建立父子关系 |
+| `addTransition(from, event, to, guard, action)` | 默认外部转移。可改为传入完整 [`TransitionRule`](#transitionrule) |
+| `addGlobalTransition(event, to, guard, action, priority)` | 使用源 `"*"`，先于局部候选规则检查 |
+| `onDone`、`onFail`、`onTimeout` | 注册内置成功、失败和驻留超时事件的处理规则。每个方法都可附带守卫和动作 |
+| `validate(&error_msg)` | 返回 `ErrorCode`。失败时在 `error_msg` 写入首个错误的详情，成功时清空该字符串 |
+| `build()` | 自动校验，失败时返回 `nullptr`。若构建时注入了日志器，会同时输出校验诊断 |
+
+构建完成后再修改构建器不会改变已建机器的状态图。重复调用 `build()` 会复用已注册的状态对象和显式传入的共享依赖。若每个实例都应独占状态成员，分别创建状态对象。
+
+### 校验错误
+
+| 校验项 | 失败条件 | `ErrorCode` |
 |---|---|---|
-| 队列容量 | `options.max_event_queue_size == 0` | `ErrorCode::InvalidArgument` |
-| 状态非空 | 未注册任何状态 | `ErrorCode::StateNotFound` |
-| 状态对象/标识 | 空 `IState` 指针、空 ID、`id == "root"`、`id == "*"` | `ErrorCode::InvalidArgument` |
-| 状态时长配置 | `StateConfig::timeout < 0` 或 `preempt_timeout < 0` | `ErrorCode::InvalidArgument` |
-| 重复状态 | 同一 `StateId` 重复注册 | `ErrorCode::DuplicateState` |
-| 层次合法性 | `parent == "*"`、父状态未注册、父状态非 `CompositeState`、三色 DFS 检测到层次环路、`CompositeState::initialChild()` 缺失/未注册/归属非当前复合状态 | `ErrorCode::InvalidHierarchy` |
-| 顶层初始状态 | 未调用 `setInitialState`、为 `"root"`/`"*"` 或未注册 | `ErrorCode::StateNotFound` / `ErrorCode::InvalidArgument` |
-| 转移规则 | 空 `event`、`from` 为空/`"root"` 或未注册（`*` 例外）、`Internal` 转移指定了不同于 `from` 的非空 `to`、非 `Internal` 转移 `to` 为空/`"root"`/`"*"` 或未注册 | `ErrorCode::InvalidArgument` / `ErrorCode::StateNotFound` |
+| 队列和时间配置 | `max_event_queue_size == 0`、`timeout` 或 `preempt_timeout` 为负 | `InvalidArgument` |
+| 状态非空 | 未注册任何状态 | `StateNotFound` |
+| 状态对象或标识 | 空状态指针、空 ID、保留 ID `"root"` 或 `"*"` | `InvalidArgument` |
+| 重复状态 | 同一 ID 注册多次 | `DuplicateState` |
+| 初始状态 | 未设或为空 | `InvalidArgument` |
+| 初始状态 | 指向未注册的 ID，包括 `"root"`、`"*"` | `StateNotFound` |
+| 层次关系 | 父状态无效、父子链有环、复合状态未继承 `CompositeState`、未选定合法的直接初始子状态 | `InvalidHierarchy` |
+| 转移字段 | 空事件、空源、外部或局部转移目标为空、内部转移的非空目标与源不同 | `InvalidArgument` |
+| 转移引用 | 源未注册且不是 `"*"`，或外部、局部转移指向未注册的目标 | `StateNotFound` |
 
-校验通过时 `validate()` 清空 `*error_msg` 并返回 `ErrorCode::Ok`；校验失败时 `build()` 返回 `nullptr`。
+## 从 Python 使用核心
+
+从 [Python 实战教程](python_tutorial.md) 开始运行巡检案例，或在 [Python 接口参考](python_api.md) 中查找方法及参数。绑定层位于 `easy_sm_python/`，由独立的 CMake 入口静态链接 `easy_sm_core::easy_sm_core`，无需更改 C++ 应用的依赖或 ROS 2 的构建配置。
+
+| Python 入口 | 对应的 C++ 操作 |
+|---|---|
+| `Machine(initial, transitions)`、`on()` | 解析完整状态名，再调用 `StateMachineBuilder::addState`、`addTransition` 和 `build` |
+| `enter`、`update`、`exit` 装饰器 | 转发 `StateBase` 和 `CompositeState` 的生命周期回调，复制上下文供 Python 使用 |
+| `post`、`send`、`tick` | `postEvent`、入队后调用 `processEvents`、`tick`。更新返回的事件通过 `postEventIfCurrent` 校验执行世代 |
+| `switch`、`force` | 调用 `switchTask`，分别使用 `Graceful` 和 `ForceImmediate` 再处理事件 |
+| `on(..., guard=...)` | 将条件索引绑定到 `TransitionRule::guard`，按核心的全局优先、逐级冒泡规则求值 |
+| `action`、`timeout` | 在 Python 侧管理后台动作和状态驻留计时，更新时由 `postEventIfCurrent` 提交带执行世代的结果 |
+| `status()`、`state` | 分别读取最近发布的活跃路径、驻留时间与候选事件，或仅调用 `currentState()` 读取叶子 |
+| `observe`、`trace` | 按需接入 `IStateMachineObserver`，转发核心的接受或拒绝记录，不持有 Python 业务参数 |
+| `graph` | 使用 `MermaidExporter` 或 `DotExporter` 导出原生状态图 |
+
+Python 对象保存在 Python 侧的共享字典和参数表中，事件黑板携带参数索引。同步生命周期回调或守卫抛错时，绑定层请求核心停机，并在驱动调用返回时重新抛出原始异常。后台动作与观测器的异常处理见 [Python 接口参考](python_api.md#后台动作与超时)。上述行为仅适用于 Python 接口。

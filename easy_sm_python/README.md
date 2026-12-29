@@ -1,8 +1,10 @@
 # easy-statemachine
 
+[Documentation](https://dmoud.github.io/Easy-statemachine/) · [Python tutorial](https://dmoud.github.io/Easy-statemachine/python_tutorial/) · [How-to guides](https://dmoud.github.io/Easy-statemachine/how_to/) · [Python API](https://dmoud.github.io/Easy-statemachine/python_api/)
+
 Define hierarchical state machines in Python and run them on the Easy-statemachine
-C++14 engine. Use CPython 3.10 or later. No ROS installation or background worker
-is required.
+C++14 engine. Use CPython 3.10 or later. The default driver runs in your application thread.
+Background actions start workers on demand. ROS is optional.
 
 ```sh
 python -m pip install --upgrade easy-statemachine

@@ -1,6 +1,8 @@
 # 系统架构设计
 
-本文档描述 **Easy-statemachine** 的整体分层架构、层次化状态机（HSM）与最小公共祖先（LCA）转移语义、Run-to-Completion（RTC）并发线程模型、有界优先级队列以及两阶段协作式抢占协议。
+[文档首页](index.md) · [接口索引](api.md) · [按任务查用法](how_to.md)
+
+本页解释一次转移如何匹配规则、退出旧状态、进入新状态，以及事件队列如何处理优先级和协作式抢占。内部成员名用于帮助阅读 C++ 实现，应用应使用公开接口。
 
 > 公共类型与方法签名详见 [Core API 参考](core_api.md)，ROS 2 话题/服务/动作契约详见 [ROS 2 接口与集成设计](ros2_interface.md)。
 
@@ -8,7 +10,7 @@
 
 ## 1. 整体分层架构与依赖边界
 
-系统严格划分为 4 个职责正交的软件包：
+Python 发行包与 ROS 工作区共用同一个 C++ 核心。普通 C++ 应用可以直接链接核心，Python 通过原生扩展访问核心。需要 ROS 2 时再构建四个工作区包。
 
 ```mermaid
 flowchart LR
@@ -25,6 +27,8 @@ flowchart LR
         CORE["easy_sm_core (easy_sm::core)<br/>StateMachine / StateMachineBuilder / EventQueueCore<br/>Blackboard / CancelToken / TaskRegistry / Visualizer"]
     end
 
+    PY["easy_sm_python<br/>Python 接口 + 原生绑定"] --> CORE
+    CPP["普通 C++14 应用"] --> CORE
     EX --> ROS
     EX --> MSGS
     EX --> CORE
@@ -33,6 +37,8 @@ flowchart LR
 ```
 
 ### 依赖隔离原则
+
+Python 绑定使用独立的 CMake 入口。安装匹配的 wheel 时已包含核心，不需要单独构建下面的 ROS 工作区。方法映射见 [Python 如何调用核心](core_api.md#从-python-使用核心)。
 
 | 包名 | 构建类型 | C++ 标准 | 允许依赖 | 禁止跨越边界的类型/行为 |
 |---|---|---|---|---|
@@ -50,7 +56,7 @@ flowchart LR
 `easy_sm_core` 在构建阶段将状态树编译为扁平哈希表 `std::unordered_map<StateId, StateNode>`，运行时仅维护一个从顶层状态到当前活跃叶子状态的帧栈 `std::vector<ActiveFrame> active_stack_`：
 
 - **`StateNode`**：保存 `IState` 指针、`parent`、`is_composite`、`initial_child`、`history_mode`、`StateConfig`、按优先级降序稳定排序的 `outgoing_rules`、以及 `shallow_history` / `deep_history` 缓存。
-- **`ActiveFrame`**：每个活跃层持有一个栈帧，包含 `state_id`、全局唯一的 `epoch`（`ExecutionEpoch`）、`cancel_source`（`CancelSource`，用于派生注入给状态的 `CancelToken`）、父子链式局部黑板 `local_bb`、`enter_time` 以及 `timeout_fired` 标记。
+- **`ActiveFrame`**：每个活跃层持有一个栈帧，包含 `state_id`、本机内递增的 `epoch`（`ExecutionEpoch`）、`cancel_source`（`CancelSource`，用于派生注入给状态的 `CancelToken`）、父子链式局部黑板 `local_bb`、`enter_time` 以及 `timeout_fired` 标记。
 - **隐式根节点**：`builtin::kRootStateId`（`"root"`）是逻辑根节点，不压入 `active_stack_`；对外查询接口 `activeStatePath()` 会在运行中自动前置 `"root"`。
 
 ### 2.2 事件匹配与冒泡顺序
@@ -60,7 +66,7 @@ flowchart LR
 1. **全局通配规则优先（`global_rules_`，`from == "*"`）**：无论事件本身的 `EventPriority` 如何，引擎总是先按规则 `priority` 降序检查 `global_rules_`（使用当前叶子帧构造 `StateContext`）。这样可确保如 `ev.estop` 等全局急停或安全联锁规则永远不会被子状态规则屏蔽或吞没。
 2. **活跃栈自底向上冒泡**。若全局规则未命中或守卫返回 `false`，用户投递的事件从叶子帧开始，引擎自动生成的超时、成功或失败事件从产生事件的帧开始。引擎逐级向顶层帧（`0`）冒泡，检查每个节点上按 `priority` 降序排列的 `outgoing_rules`。
 3. **守卫与拦截器裁决**：
-   - 若 `rule.guard(ctx, event)` 返回 `false`（或抛出异常——将被捕获、记录 `onError(InternalError)` 并视为 `false`），继续尝试同层或上层的下一条候选规则。
+   - 若 `rule.guard(ctx, event)` 返回 `false`（或抛出异常——将被捕获、记录 `onError(InternalError)` 并视为 `false`），继续尝试同层或上层的下一条候选规则。Python 的守卫异常另由绑定层请求停机并重新抛出。
    - 一旦某条规则通过守卫，立即执行全部 `ITransitionInterceptor::beforeTransition(rule, ctx, event)`。若任意拦截器返回 `allow == false`（或抛出异常），**立即终止整个冒泡与匹配流程**，触发 `onTransitionRejected`，不再向祖先回溯。
 
 ### 2.3 三种转移语义与 LCA 计算
@@ -113,25 +119,25 @@ stateDiagram-v2
 |---|---|---|---|
 | `driver_mutex_` | `std::recursive_mutex` | `start()`、`stop()`、`reset()`、`tick()`、`processEvents()` | 串行化全部生命周期步进与状态转移，保障 RTC 语义 |
 | `queue_mutex_`（`EventQueueCore`） | `std::mutex` | 4 个优先级队列桶、`active_epochs_`、`running_`、`wakeup_cb_` | **叶子锁**：不在持锁期间调用 `wakeup_cb_` 或结算 `PromiseReceipt` |
-| `query_mutex_` | `std::mutex` | `published_running_`、`published_active_path_`、`published_preempting_`、`leaf_enter_time_` | **叶子锁**：`currentState()`、`activeStatePath()`、`timeInState()`、`availableEvents()`、`exportGraph()` 随时无阻塞读取，不阻塞于 `driver_mutex_` |
+| `query_mutex_` | `std::mutex` | `published_running_`、`published_active_path_`、`published_preempting_`、`leaf_enter_time_` | **叶子锁**：`currentState()`、`activeStatePath()`、`timeInState()`、`availableEvents()`、`exportGraph()` 读取已发布的查询数据，不需要获取 `driver_mutex_` |
 | `hooks_mutex_` | `std::mutex` | `observers_`、`interceptors_` 列表 | **叶子锁**：通知前先拷贝共享指针列表再解锁回调 |
 
 ### 3.2 重入安全保护（`LifecycleStepGuard`）
 
-引擎通过 `step_depth_` 与 `LifecycleStepGuard` 保证状态回调（`onEnter` / `onUpdate` / `onExit` / `Guard` / `Action` / `Observer` / `Interceptor`）内的重入调用绝对安全：
+下面的重入规则适用于 C++ 核心在驱动步骤中执行的同步回调。Python 封装会拒绝递归驱动，见 [Python 线程和异常](python_api.md#线程和异常)。
 
 - 回调中调用 `ctx.postEvent(...)` 或 `sm.postEvent(...)` **仅将元素放入队列**，绝不递归执行转移。
 - 回调中重入 `stop()` 或 `reset()` 时，立即将 `running_` 设为 `false` 并记录 `deferred_stop_` / `deferred_reset_`，返回 `ErrorCode::Ok`；待最外层 `LifecycleStepGuard` 析构时统一执行栈清理并在释放 `driver_mutex_` 后结算所有挂起回执为 `ErrorCode::NotStarted`。
 - 回调中重入 `start()` 返回 `ErrorCode::InternalError`；重入 `tick()` 或 `processEvents()` 为安全空操作（返回 `Ok` / `0`）。
 
-### 3.3 双驱动模式与有界 4 桶优先级队列
+### 3.3 双驱动模式与四级优先队列
 
 - **混合周期驱动（`tick()`）**。计算距上次调用的时间增量 `dt`，先消费最多 64 个队列条目。正常更新阶段先从叶子向上检查驻留超时，再自顶向下调用各活跃帧的 `onUpdate(ctx, dt)`。每个报告 `Succeeded` 或 `Failed` 的帧独立投递带世代号的事件。若父状态先发生转移并退出子状态，子状态的旧世代事件在出队时失效。三类内置事件均不触发唤醒回调。超时事件入队成功后才标记 `timeout_fired` 并通知 `onTimeout`。队列满时触发 `onError`，后续周期可重新投递。最后再消费最多 64 个队列条目。
 - **纯事件驱动（`processEvents(max_events)` + `WakeupCallback`）**：每次外部入队成功且释放 `queue_mutex_` 后立即触发 `wakeup_cb_()`，通知外部事件循环线程调用 `processEvents()`。
-- **4 桶有界优先级队列**：按 `Low(0)`、`Normal(1)`、`High(2)`、`Critical(3)` 分 4 个 `std::deque<QueuedItem>` 存储，总容量受 `max_event_queue_size`（>= 1）限制：
+- **四级优先队列**按 `Low(0)`、`Normal(1)`、`High(2)`、`Critical(3)` 分 4 个 `std::deque<QueuedItem>` 存储，普通事件的入队阈值由 `max_event_queue_size` 控制。
   - 高优先级严格先于低优先级出队，同优先级严格 FIFO。
   - 普通事件（`Low`/`Normal`/`High`）满队时返回 `ErrorCode::QueueFull` 并触发 `onError`。
-  - `EventPriority::Critical` 事件（或 `PreemptPolicy::ForceImmediate` 切换）满队时，从最低非空桶（`Low` -> `Normal` -> `High`）头部挤出最老元素，将其携带的 `PromiseReceipt` 结算为 `ErrorCode::QueueFull` 并上报 `onError`，确保紧急事件永不丢失。
+  - `EventPriority::Critical` 事件（或 `PreemptPolicy::ForceImmediate` 切换）满队时，从最低非空桶（`Low` -> `Normal` -> `High`）头部挤出最老元素，将其携带的 `PromiseReceipt` 结算为 `ErrorCode::QueueFull` 并上报 `onError`。若队列全为 `Critical`，新 `Critical` 仍会入队，此时队列长度可暂时超过配置值。机器未启动或执行世代失效等情况仍会拒绝投递。入队成功也不保证一定发生转移。
 
 ---
 
@@ -182,6 +188,6 @@ sequenceDiagram
 ### 阶段二：原子化切换与双重 `ExecutionEpoch` 防串扰
 
 - **阶段二顺序**：`recordHistories(lca_idx)` -> 自底向上 `exitStackDownTo(lca_idx)`（先从 `active_epochs_` 注销 `epoch` 并触发 `CancelSource::cancel()`，再执行 `onExit` 与 `onStateExit`）-> `rule.action` -> `onTransition` -> 自顶向下 `enterPathFrom(target_path, lca_idx)`（分配新单调 `ExecutionEpoch`、按 `isolate_local_blackboard` 派生子黑板、注册 `epoch`、调用 `onEnter` 与 `onStateEnter`）-> `publishSnapshot()` 发布查询快照 -> 在 `driver_mutex_` 内调用 `receipt->settle(ErrorCode::Ok)`（仅执行幂等 `std::promise::set_value`，不调用任何用户回调；仅 `stop()`/`reset()`/`LifecycleStepGuard` 中止回执在释放 `driver_mutex_` 后通过 `settleReceipts` 结算为 `ErrorCode::NotStarted`，而入队拒绝与挤出回执在释放 `queue_mutex_` 后于 `enqueueAndFinalize` 中结算）。
-- **双重 `ExecutionEpoch` 校验**：状态进入时分配永不复用的 `uint64_t` 世代号（从 1 递增）。异步任务或 ROS Action/Service 回调通过 `ctx.postEventIfCurrent(epoch, event)` 投递结果时：
+- **双重 `ExecutionEpoch` 校验**：状态进入时在当前机器内分配 `uint64_t` 世代号（从 1 递增，不同机器可使用相同编号）。异步任务或 ROS Action/Service 回调通过 `ctx.postEventIfCurrent(epoch, event)` 投递结果时：
   1. **入队第一重核验**：持有 `queue_mutex_` 检查 `epoch` 是否仍在 `active_epochs_` 中，若状态已退出则直接返回 `false`。
-  2. **出队第二重核验**：即使入队时状态仍活跃，但在 `processEventsInternal` 出队瞬间之前状态已被抢占退出，引擎出队时再次校验 `isEpochActive(item.required_epoch)`，若已失效则静默丢弃，从根本上杜绝旧任务回调污染新状态。
+  2. **出队第二重核验**：即使入队时状态仍活跃，但在 `processEventsInternal` 出队瞬间之前状态已被抢占退出，引擎出队时再次校验 `isEpochActive(item.required_epoch)`，若已失效则静默丢弃，避免旧任务结果引起新一轮状态转移。

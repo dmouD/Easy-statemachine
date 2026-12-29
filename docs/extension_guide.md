@@ -1,6 +1,8 @@
 # 扩展开发与实战指南
 
-本文档面向基于 **Easy-statemachine** 开发业务任务状态、接入自定义异步 ROS 2 Action/Service、扩展配置加载与观测拦截机制、运行 `easy_sm_examples` 巡检示例以及遵循仓库编码规范的开发者。
+[文档首页](index.md) · [C++ 教程](cpp_tutorial.md) · [ROS 2 教程](ros2_tutorial.md) · [接口索引](api.md)
+
+本页介绍如何选择状态类型、共享数据、处理异步结果和扩展引擎。以下 C++ 片段展示扩展点，集成时需要提供应用自己的驱动和配置解析逻辑。
 
 > 核心类型定义参见 [Core API 参考](core_api.md)，ROS 2 适配接口参见 [ROS 2 接口与集成设计](ros2_interface.md)。
 
@@ -51,7 +53,7 @@ easy_sm::core::Blackboard::registerSerializer<Waypoint2D>(
 
 ## 3. 异步回调防串扰与协作式抢占模式
 
-在状态内启动工作线程、定时器或第三方异步 SDK 回调时，必须同时使用 **`ExecutionEpoch`** 与 **`CancelToken`**：
+[执行世代](core_api.md#statecontext)用于识别一次进入状态的过程，[取消信号](core_api.md#canceltoken)用于请求工作线程停止。下面的示例中，`startAsyncJob`、`requestDriverStop` 和 `isDriverStopped` 是应用需要实现的占位函数。
 
 ```cpp
 class AsyncWorkerState : public easy_sm::core::StateBase {
@@ -121,8 +123,9 @@ class AsyncWorkerState : public easy_sm::core::StateBase {
 
 ### 4.2 自定义 `RosServiceState<SrvT>` 模式
 
-继承 `easy_sm::ros::RosServiceState<MySrv>` 时：
-- 在构造函数指定合理的 `request_timeout`（例如 `std::chrono::seconds(2)`），超时后框架自动调用 `client_->remove_pending_request(req_id)`、触发 `onTimeout(ctx)` 并返回 `UpdateResult::Failed`。
+继承 [RosServiceState](ros2_interface.md#rosservicestate) 时需要关注两种超时路径。
+
+- 在构造函数指定合理的 `request_timeout`（例如 `std::chrono::seconds(2)`），超时后框架自动调用 `client_->remove_pending_request(req_id)`、触发 `onTimeout(ctx)` 并返回 `UpdateResult::Failed`。请用 `onFail` 规则处理该结果。状态自身的 `StateConfig::timeout` 才使用 `onTimeout` 转移规则。
 - 实现 `buildRequest(ctx)` 填充请求体，在 `onResponse(ctx, response)` 中解析响应并调用 `ctx.postEventIfCurrent(ctx.epoch(), ...)`。
 
 ---
@@ -156,7 +159,7 @@ class YamlConfigLoader : public easy_sm::core::IConfigLoader {
 ### 5.2 观测钩子（`IStateMachineObserver`）与拦截器（`ITransitionInterceptor`）
 
 - **观测钩子**：实现 `IStateMachineObserver` 并通过 `builder.addObserver(...)` 或 `sm->addObserver(...)` 挂载，用于采集指标、记录黑盒审计日志或转发状态事件（注意：`onError` 必须线程安全）。
-- **前置安全联锁拦截器**：实现 `ITransitionInterceptor::beforeTransition(rule, ctx, event)`，例如当急停安全门未关闭时返回 `InterceptDecision{false, "door_open"}`，即可统一拦截非授权转移并触发 `onTransitionRejected`。
+- **前置安全联锁拦截器**：实现 `ITransitionInterceptor::beforeTransition(rule, ctx, event)`，例如当急停安全门未关闭时返回 `InterceptDecision{false, "door_open"}`，可以拒绝这次转移并触发 `onTransitionRejected`。`ForceImmediate` 直接切换会跳过拦截器。
 
 ### 5.3 自定义图导出器（`IGraphExporter`）
 
@@ -166,7 +169,7 @@ class YamlConfigLoader : public easy_sm::core::IConfigLoader {
 
 ## 6. `easy_sm_examples` 巡检示例与自检指南
 
-`easy_sm_examples` 构建了一个包含 3 层嵌套复合状态的巡检-充电-恢复-急停示范状态机（`buildPatrolStateMachine`）：
+[模拟巡检教程](ros2_tutorial.md#模拟巡检)给出了构建和启动命令。下面的图展示 `buildPatrolStateMachine` 的主要规则。`ev.estop` 的 `100` 对应同一事件的规则匹配优先级。通过 [PostEvent](ros2_interface.md#postevent) 将事件投递到 `Critical` 队列时，字段 `priority` 应填 `3`。
 
 ```mermaid
 stateDiagram-v2
@@ -189,7 +192,7 @@ stateDiagram-v2
     operational --> charging : ev.low_battery
     charging --> operational : ev.charged ([H*])
     state "GLOBAL (*)" as __global__
-    __global__ --> estop : ev.estop (priority 100)
+    __global__ --> estop : ev.estop (rule priority 100)
     estop --> idle : ev.reset
 ```
 

@@ -1,0 +1,89 @@
+site_name: Easy-statemachine
+site_description: Python、C++14 与 ROS 2 Jazzy 分层状态机教程、使用指南与 API 参考
+site_url: https://dmoud.github.io/Easy-statemachine/
+repo_url: https://github.com/dmouD/Easy-statemachine
+repo_name: dmouD/Easy-statemachine
+edit_uri: blob/main/docs/
+site_dir: build/docs-site
+strict: true
+exclude_docs: |
+  /words.txt
+
+nav:
+  - 首页: index.md
+  - 入门教程:
+      - Python · 从事件到巡检: python_tutorial.md
+      - C++ · 构建与驱动: cpp_tutorial.md
+      - ROS 2 · 节点与服务: ros2_tutorial.md
+  - 使用指南: how_to.md
+  - API 参考:
+      - 接口索引: api.md
+      - Python · easy_sm: python_api.md
+      - C++ · easy_sm_core: core_api.md
+      - ROS 2 · 消息与适配器: ros2_interface.md
+  - 设计与扩展:
+      - 状态机运行原理: architecture.md
+      - 扩展开发指南: extension_guide.md
+  - 构建与测试: development.md
+
+theme:
+  name: material
+  language: zh
+  font: false
+  icon:
+    logo: material/state-machine
+    repo: fontawesome/brands/github
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: teal
+      toggle:
+        icon: material/weather-night
+        name: 切换到深色模式
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: teal
+      toggle:
+        icon: material/weather-sunny
+        name: 切换到浅色模式
+  features:
+    - navigation.sections
+    - navigation.expand
+    - navigation.path
+    - navigation.top
+    - navigation.footer
+    - content.code.copy
+    - content.action.view
+    - search.highlight
+    - toc.follow
+
+plugins:
+  - search:
+      jieba_dict_user: docs/words.txt
+      pipeline: [stopWordFilter]
+      # 中文由结巴分词，保留下划线便于直接查找 Python 和 ROS 接口名
+      separator: '[\s\u200b\u3000\-、。，．？！；：,:/=(){}<>\[\]`]+'
+
+markdown_extensions:
+  - tables
+  - toc:
+      permalink: true
+      permalink_title: 本节固定链接
+      slugify: !!python/object/apply:pymdownx.slugs.slugify {kwds: {case: lower}}
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+extra_css:
+  - styles.css
+
+validation:
+  links:
+    anchors: warn
+    unrecognized_links: warn

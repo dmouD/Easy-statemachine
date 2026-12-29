@@ -4,9 +4,11 @@
 
 本教程从两条转移规则开始，最后用同一段巡检流程跑出这三种结果。所有例子只模拟任务状态，在普通电脑上就能运行，无需 ROS 或机器人硬件。
 
+[文档首页](https://dmoud.github.io/Easy-statemachine/) · [使用指南](https://dmoud.github.io/Easy-statemachine/how_to/) · [Python API](python_api.md)
+
 **阅读路线**　[安装](#安装与自检) · [第一台状态机](#第一台状态机) · [混用三种写法](#混用三种写法) · [回调中的后续事件](#回调中的后续事件) · [回充后恢复巡检](#回充后恢复巡检) · [接入自己的程序](#接入自己的程序) · [调试与恢复](#调试与恢复) · [后台动作和回放](#按剩余时间选择巡检任务)
 
-每个 Python 代码块都是独立的小程序，保存为 UTF-8 文件后运行即可。想先看完整案例，可以直接打开 [resume_patrol.py](../easy_sm_python/examples/resume_patrol.py)。查方法签名、参数和限制时请看 [Python 接口参考](python_api.md)。
+每个 Python 代码块都是独立的小程序，保存为 UTF-8 文件后运行即可。想先看完整案例，可以直接打开 [resume_patrol.py](https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_python/examples/resume_patrol.py)。查方法签名、参数和限制时请看 [Python 接口参考](python_api.md)。
 
 ## 安装与自检
 
@@ -475,7 +477,7 @@ stateDiagram-v2
 
 假设还剩 12 秒，返程必须留 3 秒，速度是每秒 1 米。近处目标需要 3 秒移动和 2 秒识别，远处目标要 12 秒移动和 4 秒识别。即使远处收益更高，这轮也只来得及检查近处。这里的收益是示例参数，业务可以换成自己的评分方式。
 
-把程序保存为 `mission.py` 后执行 `python mission.py`。仓库内的 [完整脚本](../easy_sm_python/examples/mission.py) 与下面的代码一致。
+把程序保存为 `mission.py` 后执行 `python mission.py`。仓库内的 [完整脚本](https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_python/examples/mission.py) 与下面的代码一致。
 
 ```python
 """用模拟巡检演示任务选择、后台重试、条件转移和离线回放"""
@@ -572,7 +574,7 @@ scan seen done
 
 1. 将 `resume_patrol.py` 的电量从 12 改为 20，保留 `< 20` 的判断。哪条断言会先失败？如果 20 也需要回充，该改哪里？
 2. 为 `review` 增加一条 `"retry": "capture"` 规则。深历史恢复后发送 `retry`，机器会进入哪个状态？
-3. 打开 [单层巡检示例](../easy_sm_python/examples/patrol.py)，把 `"deep"` 换成 `"shallow"`。两次输出有什么不同？
+3. 打开 [单层巡检示例](https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_python/examples/patrol.py)，把 `"deep"` 换成 `"shallow"`。两次输出有什么不同？
 
 <details>
 <summary>运行后展开核对结果</summary>
