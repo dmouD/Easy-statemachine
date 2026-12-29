@@ -12,6 +12,7 @@ exclude_docs: |
 
 nav:
   - 首页: index.md
+  - 核心概念: concepts.md
   - 入门教程:
       - Python · 从事件到巡检: python_tutorial.md
       - C++ · 构建与驱动: cpp_tutorial.md

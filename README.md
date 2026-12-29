@@ -12,7 +12,7 @@ Use Python or the standalone C++ core without ROS. Add the ROS 2 Jazzy adapter t
 | **C++14** · CMake 3.16+ | [Build, link and drive a machine](docs/cpp_tutorial.md) | [15 core headers](docs/core_api.md#头文件索引) | [Standalone CMake project](easy_sm_core/examples/standalone) |
 | **ROS 2 Jazzy** · C++17 | [Start a node and send an event](docs/ros2_tutorial.md) | [Topics, services, actions and adapters](docs/ros2_interface.md#端点速查) | [Nav2 patrol with a local stub](easy_sm_examples) |
 
-The [documentation](docs/index.md), [how-to guides](docs/how_to.md), [architecture](docs/architecture.md) and [development guide](docs/development.md) are in Chinese. The [Python package guide](easy_sm_python/README.md) is in English.
+The [documentation](docs/index.md), [core concepts](docs/concepts.md), [how-to guides](docs/how_to.md), [architecture](docs/architecture.md) and [development guide](docs/development.md) are in Chinese. The [Python package guide](easy_sm_python/README.md) is in English.
 
 ## Python quick start
 

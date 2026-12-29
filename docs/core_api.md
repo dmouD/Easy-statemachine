@@ -1,6 +1,6 @@
 # C++ 核心 API 参考
 
-[文档首页](index.md) · [C++ 教程](cpp_tutorial.md) · [头文件索引](#头文件索引) · [错误码速查](#错误码速查) · [常见问题](#常见问题)
+[文档首页](index.md) · [核心概念](concepts.md) · [C++ 教程](cpp_tutorial.md) · [头文件索引](#头文件索引) · [错误码速查](#错误码速查) · [常见问题](#常见问题)
 
 `easy_sm_core` 提供 C++14 分层状态机，应用只需链接 `easy_sm_core::easy_sm_core`。公共接口位于 `easy_sm::core` 命名空间，保留事件和根状态常量位于 `easy_sm::core::builtin`。下文省略私有成员与函数实现，完整声明可从对应头文件查看。
 
@@ -207,7 +207,7 @@ inline const char* errorCodeToString(ErrorCode code) noexcept;
 
 `#include <easy_sm/core/clock.hpp>`
 
-`StateMachineOptions::clock` 默认使用 `SteadyClock`。测试超时时，可在建图前传入 `std::make_shared<MockClock>()`，调用 `advance(std::chrono::seconds(3))` 后执行 `tick()`，无需等待真实时间。
+平时开发**不需要**手动配置时钟，`StateMachineOptions::clock` 默认使用系统单调时钟 `SteadyClock`（ROS 2 下可在建图前通过 `RosStateMachineBridge::makeStateMachineOptions(...)` 注入支持仿真时间的 `RosClock`，桥接器不会替换已构建状态机的时钟）。只有写**免等待超时单元测试**时才需要注入 `std::make_shared<MockClock>()`：调用 `advance(std::chrono::seconds(3))` 瞬间快进时间，再调 `tick()` 就能立刻触发超时，不用 `sleep`。
 
 ```cpp
 class IClock {
@@ -236,7 +236,7 @@ class MockClock : public IClock {
 
 `#include <easy_sm/core/logger.hpp>`
 
-`StateMachineOptions::logger` 为空时使用 `NullLogger`，默认没有控制台输出。调试时可传入 `std::make_shared<ConsoleLogger>(LogLevel::Info)`。
+**默认静默提示**：`StateMachineOptions::logger` 为空时默认使用 `NullLogger`（完全不输出任何控制台日志）。新手调试时如果希望看到状态机内部诊断、校验失败详情和 `ctx.logger()` 输出，记得传入 `std::make_shared<ConsoleLogger>(LogLevel::Info)`。
 
 ```cpp
 enum class LogLevel : std::uint8_t { Debug = 0, Info = 1, Warn = 2, Error = 3, Off = 4 };
@@ -276,7 +276,7 @@ class ConsoleLogger : public ILogger {
 
 `#include <easy_sm/core/cancel_token.hpp>`
 
-在 [`StateContext`](#statecontext) 中获取 `ctx.cancelToken()`。后台工作可检查 `isCancelled()`，也可通过 `onCancel(cb)` 请求底层操作结束。取消依赖任务配合，阻塞的外部调用仍需自己的超时机制。
+把 `CancelSource` 理解成引擎手里握着的“取消开关”，把 `CancelToken` 理解成发给状态和工作线程的“只读取消指示灯”。应用代码通常不需要自己创建 `CancelSource`，只需在 [`StateContext`](#statecontext) 中取出 `ctx.cancelToken()` 传给后台线程，循环中查 `isCancelled()` 或用 `onCancel(cb)` 挂上硬件停止回调。取消依赖任务主动配合，阻塞的外部调用仍需自己的超时机制。
 
 ```cpp
 class CancelToken {
@@ -311,7 +311,7 @@ class CancelSource {
 
 `#include <easy_sm/core/blackboard.hpp>`
 
-用 `ctx.blackboard()` 访问全局根黑板，用 `ctx.localBlackboard()` 访问状态局部数据。默认情况下，子状态可读取父状态的键，向本层写同名键后会遮蔽父层的值。
+`Blackboard`（黑板）是线程安全、类型安全且带父子作用域的键值对容器，用来在状态之间传数据。新手记住三个入口就行：跨状态共享数据用 **`ctx.blackboard()`**（全局根黑板），仅本状态使用的临时数据用 **`ctx.localBlackboard()`**（默认进状态新建、退状态自动销毁，读不到会自动沿父状态往根黑板找），单次事件/切任务带来的参数看 **`ctx.triggerEvent()->payload`**（访问前先判空）。高频 `onUpdate` 中优先用不抛异常的 `tryGet` 或 `getOr`。
 
 ```cpp
 class Blackboard : public std::enable_shared_from_this<Blackboard> {
@@ -488,7 +488,7 @@ class StateContext {
 
 `#include <easy_sm/core/state.hpp>`
 
-任务需要保存成员变量时继承 `StateBase`。分层任务组继承 `CompositeState` 或使用 [`addCompositeState`](#构建与校验)。简单回调可直接用 [`LambdaState`](#lambdastate)。
+定义状态时按复杂度三选一：几行简单回调直接用 [`builder.addLambdaState`](#lambdastate)；需要保存成员变量、硬件句柄或实现两阶段抢占收尾时继承 **`StateBase`** 并用 `builder.addState` 注册；需要把一组子状态包起来共享父规则或开启历史续传时，用 [`builder.addCompositeState`](#构建与校验) 或继承 **`CompositeState`**。一般无需直接从纯虚接口 `IState` 继承。
 
 ```cpp
 class IState {
@@ -712,7 +712,7 @@ int main() {
 
 `#include <easy_sm/core/hooks.hpp>`
 
-通过 `builder.addObserver` 或 `machine->addObserver` 订阅状态机通知。需要在转移之前统一检查条件时，注册 `ITransitionInterceptor`。移除时传回先前的同一个共享指针。
+两个钩子职责完全相反，别用混：**`IStateMachineObserver` 是“只读监控摄像头”**，用来打日志、埋点、发 ROS 话题，只能旁听不能阻断转移；**`ITransitionInterceptor` 是“全局安检闸机”**，在守卫通过后拥有一票否决权（例如安全门未关就拦截一切运动转移）。通过 `builder.addObserver` / `machine->addObserver` 和 `addInterceptor` 挂载，移除时传回先前注册的同一个共享指针。
 
 ```cpp
 struct TransitionRecord {
@@ -777,7 +777,7 @@ class ITransitionInterceptor {
 
 `#include <easy_sm/core/task_registry.hpp>`
 
-先以类型名注册工厂，再通过 `instantiate(type_name, id, init_params)` 创建状态实例，交给 [`builder.addState`](#statemachinebuilder) 注册。`IConfigLoader` 提供外部配置接入点，具体文件格式和解析逻辑由应用实现。
+如果在 C++ 代码里直接用 `StateMachineBuilder` 硬编码状态图，**完全用不到本节**。只有当你希望从 YAML/JSON 等外部配置文件按类型名动态拼装状态机时，才用 `TaskRegistry` 注册状态工厂，再通过 `instantiate(type_name, id, init_params)` 创建实例交给 [`builder.addState`](#statemachinebuilder)。`IConfigLoader` 是给外部配置解析器预留的统一接口，具体文件格式由应用自行实现。
 
 ```cpp
 class IStateFactory {

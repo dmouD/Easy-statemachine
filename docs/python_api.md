@@ -1,6 +1,6 @@
 # Python API 参考 · easy_sm 0.2.0
 
-[文档首页](https://dmoud.github.io/Easy-statemachine/) · [安装](#安装) · [第一台状态机](python_tutorial.md#第一台状态机) · [七个实战程序](python_tutorial.md) · [按现象排查](python_tutorial.md#按现象排查) · [PyPI](https://pypi.org/project/easy-statemachine/0.2.0/)
+[文档首页](https://dmoud.github.io/Easy-statemachine/) · [核心概念](https://dmoud.github.io/Easy-statemachine/concepts/) · [安装](#安装) · [第一台状态机](python_tutorial.md#第一台状态机) · [七个实战程序](python_tutorial.md) · [按现象排查](python_tutorial.md#按现象排查) · [PyPI](https://pypi.org/project/easy-statemachine/0.2.0/)
 
 安装名是 `easy-statemachine`，导入名是 [`easy_sm`](https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_python/easy_sm/__init__.py)。Python 负责声明、业务数据和回调，C++14 核心负责分层状态、历史、事件队列和任务切换。无需安装 ROS 或 colcon。每个 Python 示例都能单独运行。
 
@@ -38,6 +38,12 @@ python -c "from easy_sm import Machine; print(Machine('idle').on('idle', 'go', '
 Windows 从源码构建可使用带有“使用 C++ 的桌面开发”组件的 Visual Studio 开发者终端。若导入时报缺少 `MSVCP140.dll` 等运行库，请安装 [Microsoft Visual C++ x64 运行库](https://aka.ms/vs/17/release/vc_redist.x64.exe)。源码安装完成后，可以在仓库根目录运行 `python easy_sm_python/examples/patrol.py`。
 
 ## 三种写法可以混用
+
+不知道用字典、三元组还是 `on()` 声明状态图？按习惯选就行——它们底层写入同一张转移表，字典或三元组均可与 `on()` 自由混搭（复合状态需用字典声明）：
+
+- **嵌套字典**：固定路线和父子嵌套（`$states` / `$initial` / `$history`）最直观，一眼看清结构；
+- **`sm.on(源, 事件, 目标, guard=...)`**：需要给边加条件守卫，或者在代码里按条件动态补充规则时用它；
+- **三元组列表 `[("idle", "go", "moving"), ...]`**：规则来自配置表、CSV 或自动生成时最顺手。
 
 ### Machine
 
@@ -161,6 +167,8 @@ robot.stop()
 
 ## 驱动和查询
 
+新手选哪个驱动方法，一句话就能分清：日常单步发事件并立刻看结果用 **`send()`**；在其他线程或回调里只入队不立刻切换用 **`post()`**（回调里用 `ctx.post()`）；纯事件循环消费队列用 **`process_events()`**；只要用到了 `update`、`action` 或 `timeout`，就在主循环里定期调 **`tick()`**；需要跳过转移边直接切到某状态时用 **`switch()`** 或 **`force()`**。
+
 | 调用 | 未运行时自动启动 | 处理队列 | 执行周期更新 | 返回 |
 |---|---|---|---|---|
 | [`start()`](#machinestart) | 是 | 否 | 否 | `None` |
@@ -263,7 +271,7 @@ sm.stop()
 
 ### Context
 
-驱动线程传给生命周期回调和守卫的快照。进入回调中，`sm.state` 可能仍指向上一个已发布状态，此时用 `ctx.state` 查看正在执行的状态。
+驱动线程传给生命周期回调和守卫的快照（属性不可重新赋值）。**新手最容易困惑的一点**：在 `enter` 回调里查 `sm.state`，看到的可能还是上一步的旧状态——因为引擎要等目标整条路径全部进入完毕才会发布新快照。因此在回调内部，请始终用 **`ctx.state`** 确认当前正在执行哪个状态，用 **`ctx.params`** 读本次事件附带的参数，用 **`ctx.data`** 读写跨状态共享数据。
 
 | 属性 | 类型 | 内容 |
 |---|---|---|
@@ -311,7 +319,9 @@ sm.stop()
 
 ## 后台动作与超时
 
-使用 [`action`](#machineaction) 让耗时函数在后台执行，用 [`timeout`](#machinetimeout) 限制整段状态的驻留时间。**两者都需要周期调用 `tick()`**。单独调用 `send()` 或 `process_events()` 不会收取结果、推进重试或检查时限。
+使用 [`action`](#machineaction) 让耗时函数在后台执行，用 [`timeout`](#machinetimeout) 限制整段状态的驻留时间。**两者都需要主循环周期调用 `tick()`**——单独调用 `send()` 或 `process_events()` 不会收取后台结果、推进重试或检查时限。
+
+> **普通函数 vs `async def` 怎么写才容易取消？** 同步动作需要等待时，推荐用 `ctx.cancel_event.wait(秒数)` 代替 `time.sleep(秒数)`，退出状态或超时能立刻唤醒；`async def` 协程使用 `await asyncio.sleep(...)` 等可等待对象，取消时会收到 `asyncio.CancelledError`。两者都会在后台独立工作线程里运行，不会卡住主循环。
 
 ```python
 import time
@@ -398,6 +408,8 @@ finally:
 超时事件和动作结果都绑定本次进入编号，沿用全局、叶子、父级的匹配顺序。计时器只产生事件，要取消仍在运行的动作，需配置对应的离开转移。父子状态同时有动作时建议使用不同的事件名，例如 `stage_done` 和 `step_done`，以免子状态先处理父级的结果。
 
 ## 任务选择
+
+当你手头有一组候选任务（各自有耗时、路程和收益），想在“剩余时间扣掉返程预留时间”的预算里挑出下一步最划算的一个事件时，用 `Task` + `choose_task`。它像机器人倒计时做题：先淘汰来不及做完的，再默认挑每秒收益 `reward / cost` 最高的那一道，**只返回选中的事件名（或 `None`），不会自己修改状态机**。
 
 ```python
 from easy_sm import Task, choose_task

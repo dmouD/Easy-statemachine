@@ -1,6 +1,6 @@
 # 构建与测试
 
-[文档首页](index.md) · [C++ 集成](core_api.md#普通-c-项目接入) · [Python 打包](python_api.md#维护和发布) · [ROS 2 构建](ros2_tutorial.md#构建与启动)
+[文档首页](index.md) · [核心概念](concepts.md) · [C++ 集成](core_api.md#普通-c-项目接入) · [Python 打包](python_api.md#维护和发布) · [ROS 2 构建](ros2_tutorial.md#构建与启动)
 
 已有源码时从仓库根目录开始。只需构建自己要用的部分。Python 包、纯 C++ 应用、ROS 工作区和文档站各自有独立入口。
 

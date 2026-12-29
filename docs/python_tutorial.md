@@ -4,7 +4,7 @@
 
 本教程从两条转移规则开始，最后用同一段巡检流程跑出这三种结果。所有例子只模拟任务状态，在普通电脑上就能运行，无需 ROS 或机器人硬件。
 
-[文档首页](https://dmoud.github.io/Easy-statemachine/) · [使用指南](https://dmoud.github.io/Easy-statemachine/how_to/) · [Python API](python_api.md)
+[文档首页](https://dmoud.github.io/Easy-statemachine/) · [核心概念](https://dmoud.github.io/Easy-statemachine/concepts/) · [使用指南](https://dmoud.github.io/Easy-statemachine/how_to/) · [Python API](python_api.md)
 
 **阅读路线**　[安装](#安装与自检) · [第一台状态机](#第一台状态机) · [混用三种写法](#混用三种写法) · [回调中的后续事件](#回调中的后续事件) · [回充后恢复巡检](#回充后恢复巡检) · [接入自己的程序](#接入自己的程序) · [调试与恢复](#调试与恢复) · [后台动作和回放](#按剩余时间选择巡检任务)
 
@@ -163,8 +163,17 @@ sm.stop()
 
 ### 为什么需要两种字典
 
-- `ctx.params` 只携带这次事件的参数。`go` 触发进入回调时可以读取目标和速度。周期更新没有触发事件，此时 `ctx.event` 是 `None`，`ctx.params` 是空字典。
-- `ctx.data` 和 `sm.data` 指向同一个字典。进入时把目标保存进去，此后的更新和其他状态都能读取它。每台机器有自己的字典。
+- `ctx.params` 只携带这次事件的参数，就像随单次指令附带的“临时纸条”。`go` 触发进入回调时可以读取目标和速度；周期更新没有触发事件，此时 `ctx.event` 是 `None`，`ctx.params` 是空字典。
+- `ctx.data` 和 `sm.data` 指向同一个字典，就像整台机器共用的“公共白板”。进入时把目标保存进去，此后的更新和其他状态都能读取它；每台机器有自己的字典，且 `stop()` 和 `reset()` 都不会自动清空它。
+
+### 哪类代码该写进哪个函数？
+
+| 写法 | 什么时候跑 | 应该放什么 | 注意事项 |
+|---|---|---|---|
+| `@sm.enter` / `@sm.exit` | 进门 / 出门各跑一次 | 记参数、清零计数、发停车指令 | 不要在这里长时间 `sleep` 或递归调 `send()`/`tick()` |
+| `@sm.update` | 每次 `tick()` 跑一次 | 快速读传感器/电量，满足条件就 `return "事件名"` | 必须快速返回；耗时任务别堵在这里 |
+| `on(..., guard=...)` | 匹配规则前判定是否放行 | 瞬间只读判断（返回 `True`/`False`） | 不要在守卫里修改硬件状态 |
+| `@sm.action`（见文末案例） | 进入状态后在后台工作线程执行 | 拍照识别、网络请求、慢速 I/O（支持 `async def`、重试与超时） | 需靠 `tick()` 收取结果，同步任务应检查 `ctx.cancelled` |
 
 如果规则来自表格，也可以写成 `Machine("idle", [("idle", "go", "moving")])`。字典、三元组和 `on()` 最终使用同一张转移表，同一对源状态和事件只能有一条无条件规则。需要根据传入参数选择不同目标时，可以用本教程末尾的 `guard=`。
 
@@ -476,6 +485,12 @@ stateDiagram-v2
 0.2.0 可以把耗时操作放到后台，让主线程继续检查事件和超时。这个例子把前面几节连在一起，先选任务，再处理丢帧，最后检查结果并回放决策。只要安装了本节使用的版本，就可以在普通电脑上运行。
 
 假设还剩 12 秒，返程必须留 3 秒，速度是每秒 1 米。近处目标需要 3 秒移动和 2 秒识别，远处目标要 12 秒移动和 4 秒识别。即使远处收益更高，这轮也只来得及检查近处。这里的收益是示例参数，业务可以换成自己的评分方式。
+
+> **三秒看懂本例里的 3 个新机制**：
+>
+> - **`choose_task(...)` 怎么挑任务？** 先算可用预算 `remaining - reserve`（本例 `12 - 3 = 9` 秒）和每个任务的总耗时 `cost = duration + distance / speed`（`near` 要 5 秒，`far` 要 16 秒）；筛掉超出预算的后，默认挑“每秒收益 `reward / cost`”最高的任务，全来不及就返回 `None`。
+> - **`@sm.action(..., timeout=3, retries=1)` 怎么算重试？** `retries=1` 表示“首次执行 + 重试 1 次 = 最多跑 2 次”；单次正常返回即成功，**抛出异常或超时才会触发重试**。
+> - **两个超时各管什么？** `action(timeout=3)` 限制单次识别耗时，`sm.timeout("scan", 8, "expired")` 限制整段 `scan` 状态的驻留总时长（含重试等待）。
 
 把程序保存为 `mission.py` 后执行 `python mission.py`。仓库内的 [完整脚本](https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_python/examples/mission.py) 与下面的代码一致。
 

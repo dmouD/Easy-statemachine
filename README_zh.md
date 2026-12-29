@@ -12,7 +12,7 @@ Python 和普通 C++ 应用都可以单独运行。需要通过话题、服务�
 | **C++14** · CMake 3.16+ | [编译、链接与编写主循环](docs/cpp_tutorial.md) | [核心库的 15 个头文件](docs/core_api.md#头文件索引) | [独立 CMake 工程](easy_sm_core/examples/standalone) |
 | **ROS 2 Jazzy** · C++17 | [启动节点并发送事件](docs/ros2_tutorial.md) | [话题、服务、动作与适配器](docs/ros2_interface.md#端点速查) | [Nav2 巡检与本地桩](easy_sm_examples) |
 
-[文档首页](docs/index.md) · [常见任务](docs/how_to.md) · [设计原理](docs/architecture.md) · [开发与测试](docs/development.md)
+[文档首页](docs/index.md) · [核心概念](docs/concepts.md) · [常见任务](docs/how_to.md) · [设计原理](docs/architecture.md) · [开发与测试](docs/development.md)
 
 ## Python 快速开始
 

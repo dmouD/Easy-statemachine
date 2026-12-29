@@ -1,12 +1,18 @@
 # ROS 2 接口参考
 
-[文档首页](index.md) · [ROS 2 入门教程](ros2_tutorial.md) · [核心接口](core_api.md) · [系统架构](architecture.md)
+[文档首页](index.md) · [核心概念](concepts.md) · [ROS 2 入门教程](ros2_tutorial.md) · [核心接口](core_api.md) · [系统架构](architecture.md)
 
 `easy_sm_msgs` 用 `rosidl_default_generators` 定义 4 个消息、4 个服务和 1 个动作，引用 `builtin_interfaces` 和 `action_msgs`。`easy_sm_ros` 在 ROS 2 Jazzy 中提供 C++17 适配器，命名空间为 `easy_sm::ros`，导出的 CMake 目标为 `easy_sm_ros::easy_sm_ros`。纯 C++14 核心可以独立使用。
 
 ## 端点速查
 
 默认前缀 `~/` 表示节点私有命名空间。运行 `ros2 run easy_sm_ros sm_node` 时将 `~` 换成 `/easy_sm_node`。巡检示例使用 `/patrol_demo_node`。自定义节点名和命名空间会改变实际路径。
+
+> **一分钟分清这 7 个端点怎么配合**：
+>
+> - **看状态**：订阅 `~/status`（锁存最新快照），或调用 `~/get_status`（还能顺便看根黑板键值）；
+> - **看流水与画图**：订阅 `~/transitions` 看实时跳变和拒绝原因，调用 `~/list_states` 导出 Mermaid / DOT 状态图；
+> - **下发控制**：按状态图发事件调 `~/post_event`（只确认入队）；直接点名切状态调 `~/switch_task`（等切换结算）；派发任务并一直盯到干完用 `~/execute_task`（Action）。
 
 | 端点 | 接口类型 | 用途与默认配置 |
 |---|---|---|
@@ -36,7 +42,7 @@ string value      # 字符串化后的参数或黑板值
 string type_hint  # 可选类型提示（如 bool、int、int64、double、string）
 ```
 
-服务和动作通过 `KeyValue[] params` 传参。`key` 必须非空，`value` 始终是字符串，`type_hint` 决定写入事件载荷黑板时的 C++ 类型。
+服务和动作通过 `KeyValue[] params` 传参。新手记住两条规则即可：① `key` 必须非空，**`value` 哪怕是数字或布尔也始终写成字符串**（如 `'3'`、`'true'`），由 `type_hint` 决定写入事件载荷黑板时的 C++ 类型；② 这些参数随触发事件传递（在 `ctx.triggerEvent()->payload` 中读取），**不会自动写进全局根黑板**。
 
 | `type_hint` | 写入类型 | 合法输入示例或约束 |
 |---|---|---|
@@ -443,7 +449,7 @@ rclcpp::Clock::SharedPtr rosClock() const;
 
 ### RosActionState
 
-头文件 [easy_sm_ros/ros_action_state.hpp](https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_ros/include/easy_sm_ros/ros_action_state.hpp)。`RosActionState<ActionT>` 让状态作为客户端调用外部动作，例如导航。向本机提交任务使用的是[桥接器的 ExecuteTask 服务端](#executetask)。
+头文件 [easy_sm_ros/ros_action_state.hpp](https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_ros/include/easy_sm_ros/ros_action_state.hpp)。`RosActionState<ActionT>` 是**客户端基类**——让状态机里的某个状态去调用外部 ROS 2 Action（例如让机器人去调 Nav2 导航）。注意区别方向：外部节点命令本状态机执行任务用的是 [桥接器的 ExecuteTask 服务端](#executetask)，而状态机内部主动调用别的 Action 用 `RosActionState`。
 
 ```cpp
 // 状态进入时向指定的动作服务端发送目标
@@ -471,7 +477,7 @@ RosActionState(easy_sm::core::StateId id,
 
 ### RosServiceState
 
-头文件 [easy_sm_ros/ros_service_state.hpp](https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_ros/include/easy_sm_ros/ros_service_state.hpp)。`RosServiceState<SrvT>` 在进入时异步调用外部服务，使用共享指针管理状态对象和请求。
+头文件 [easy_sm_ros/ros_service_state.hpp](https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_ros/include/easy_sm_ros/ros_service_state.hpp)。`RosServiceState<SrvT>` 是**客户端基类**——在进入状态时非阻塞调用外部 ROS 2 Service（例如标定或查询服务），自动处理弱引用防悬空、执行世代隔离与超时/退出时的挂起请求清理。
 
 ```cpp
 // 指定服务名、请求超时和可选回调组

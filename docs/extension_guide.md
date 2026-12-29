@@ -1,23 +1,23 @@
 # 扩展开发与实战指南
 
-[文档首页](index.md) · [C++ 教程](cpp_tutorial.md) · [ROS 2 教程](ros2_tutorial.md) · [接口索引](api.md)
+[文档首页](index.md) · [核心概念](concepts.md) · [C++ 教程](cpp_tutorial.md) · [ROS 2 教程](ros2_tutorial.md) · [接口索引](api.md)
 
-本页介绍如何选择状态类型、共享数据、处理异步结果和扩展引擎。以下 C++ 片段展示扩展点，集成时需要提供应用自己的驱动和配置解析逻辑。
+本页适合**已经跑通入门教程、准备写自己真实业务状态**的开发者：帮你选对状态基类、用好黑板作用域、安全接入后台线程和外部 ROS 2 Action/Service，以及按需扩展工厂、拦截器和图导出器。以下 C++ 片段展示扩展点，集成时需要提供应用自己的驱动和配置解析逻辑。
 
-> 核心类型定义参见 [Core API 参考](core_api.md)，ROS 2 适配接口参见 [ROS 2 接口与集成设计](ros2_interface.md)。
+> 还不熟悉核心术语的读者建议先看 [核心概念与入门导读](concepts.md)。核心类型定义参见 [Core API 参考](core_api.md)，ROS 2 适配接口参见 [ROS 2 接口与集成设计](ros2_interface.md)。
 
 ---
 
 ## 1. 任务编写范式选型
 
-根据任务状态复杂度与生命周期需求，在 `easy_sm::core` 中选择合适的抽象基类：
+刚写 C++ 状态时最常见的问题是“该用 Lambda 还是写一个类？”按下面这张场景表挑就行：
 
 | 范式 | 适用场景 | 优点 | 注意事项 |
 |---|---|---|---|
-| `LambdaState`（`builder.addLambdaState`） | 轻量瞬时状态、初始化/等待状态、原型验证 | 无需定义新类，流式绑定 `onEnter` / `onUpdate` / `onExit` / `preemptable` | `preemptable(bool)` 与 `preemptable(PreemptCheckFn)` 通过 SFINAE 区分；复杂异步句柄不建议塞入多个 Lambda 捕获中 |
-| `StateBase` 子类（`builder.addState`） | 具备成员变量、内部状态机逻辑或自定义两阶段抢占清理的任务 | 生命周期方法结构清晰，可覆写 `isPreemptable` / `onPreemptRequested` / `onPreemptUpdate` | 须在 `onEnter` 重置每轮进入状态，在 `onExit` 释放资源 |
+| `LambdaState`（`builder.addLambdaState`） | 轻量瞬时状态、初始化/等待状态、原型验证 | 无需定义新类，流式绑定 `onEnter` / `onUpdate` / `onExit` / `preemptable` | `preemptable` 既支持固定开关 `preemptable(false)`，也支持动态判断 `preemptable([](const StateContext&){ ... })`；复杂异步句柄不建议塞进多个 Lambda 捕获 |
+| `StateBase` 子类（`builder.addState`） | 具备成员变量、内部状态机逻辑或自定义两阶段抢占清理的任务 | 生命周期方法结构清晰，可覆写 `isPreemptable` / `onPreemptRequested` / `onPreemptUpdate` | 同一状态对象会被反复重入，须在 `onEnter` 重置本轮临时变量、在 `onExit` 释放资源 |
 | `CompositeState`（`builder.addCompositeState` 或子类） | 任务组（如 `operational`、`patrol`），需统一挂载公共父转移规则或历史恢复 | 子状态自动继承父状态挂载的转移边（冒泡机制），支持 `HistoryMode::Shallow` / `Deep` | `initialChild()` 必须归属于当前复合状态，否则 `validate()` 返回 `InvalidHierarchy` |
-| `RosActionState<ActionT>` / `RosServiceState<SrvT>` | 对接 Nav2 等外部 ROS 2 Action / Service 的异步任务 | 自动处理 `ExecutionEpoch` 防串扰、`CancelToken` 联锁取消、`async_cancel_goal` 与 `remove_pending_request` | 务必在异步结果回调中使用 `ctx.postEventIfCurrent(ctx.epoch(), ...)` |
+| `RosActionState<ActionT>` / `RosServiceState<SrvT>` | 对接 Nav2 等外部 ROS 2 Action / Service 的异步任务 | 自动处理 `ExecutionEpoch` 防串扰、弱引用防悬空；前者额外内置 `CancelToken` 与 `async_cancel_goal` 取消，后者内置超时 `remove_pending_request` 清理 | 务必使用 `std::make_shared` 构造，且在异步结果回调中使用 `ctx.postEventIfCurrent(ctx.epoch(), ...)` |
 
 ---
 
@@ -52,6 +52,12 @@ easy_sm::core::Blackboard::registerSerializer<Waypoint2D>(
 ---
 
 ## 3. 异步回调防串扰与协作式抢占模式
+
+在状态里启动后台线程或第三方 SDK 回调时，一定要记住三步套路：
+
+1. **进门时抄一份上下文和号码牌**：把 `ctx` 按值拷贝，并记下 `enter_epoch = ctx.epoch()`，异步完成时用 `cb_ctx.postEventIfCurrent(enter_epoch, ...)` 投递结果——万一中途已经切去别的状态，旧结果会被引擎自动扔掉。
+2. **绑好取消信号**：通过 `ctx.cancelToken().onCancel(...)` 通知底层硬件立刻停下。
+3. **需要多帧停稳就返回 `AsyncCleanup`**：重写 `onPreemptRequested` 返回 `PreemptAck::AsyncCleanup`，再在 `onPreemptUpdate` 里每轮 `tick()` 检查是否停稳（由 `StateConfig::preempt_timeout` 兜底，不会无限卡死）。
 
 [执行世代](core_api.md#statecontext)用于识别一次进入状态的过程，[取消信号](core_api.md#canceltoken)用于请求工作线程停止。下面的示例中，`startAsyncJob`、`requestDriverStop` 和 `isDriverStopped` 是应用需要实现的占位函数。
 
@@ -123,14 +129,16 @@ class AsyncWorkerState : public easy_sm::core::StateBase {
 
 ### 4.2 自定义 `RosServiceState<SrvT>` 模式
 
-继承 [RosServiceState](ros2_interface.md#rosservicestate) 时需要关注两种超时路径。
+写自己的外部服务状态只需实现两件事：`buildRequest(ctx)` 填请求体、`onResponse(ctx, response)` 解析业务结果并用 `ctx.postEventIfCurrent(ctx.epoch(), ...)` 投递完成/失败事件。继承 [RosServiceState](ros2_interface.md#rosservicestate) 时需要特别留意两种超时路径：
 
-- 在构造函数指定合理的 `request_timeout`（例如 `std::chrono::seconds(2)`），超时后框架自动调用 `client_->remove_pending_request(req_id)`、触发 `onTimeout(ctx)` 并返回 `UpdateResult::Failed`。请用 `onFail` 规则处理该结果。状态自身的 `StateConfig::timeout` 才使用 `onTimeout` 转移规则。
-- 实现 `buildRequest(ctx)` 填充请求体，在 `onResponse(ctx, response)` 中解析响应并调用 `ctx.postEventIfCurrent(ctx.epoch(), ...)`。
+- 在构造函数指定合理的 `request_timeout`（例如 `std::chrono::seconds(2)`），超时后框架自动调用 `client_->remove_pending_request(req_id)`、触发 `onTimeout(ctx)` 并返回 `UpdateResult::Failed`。因此建图时请用 **`onFail`** 规则处理请求超时；只有状态自身的 `StateConfig::timeout` 才走 `onTimeout` 转移规则。
+- 默认 `onResponse` 只判断 `response` 指针是否非空；如果服务通过 `response->success` 等字段表达业务成败，一定要覆写 `onResponse`。
 
 ---
 
 ## 5. 扩展引擎接口：工厂、配置加载、钩子与图导出
+
+代码里直接硬编码状态图时，以下四个扩展点都可以先不管；当项目需要**配置文件驱动、统一审计埋点、全局安全门禁或自定义画图格式**时再按需接入：
 
 ### 5.1 动态任务注册表与配置加载器（`TaskRegistry` & `IConfigLoader`）
 

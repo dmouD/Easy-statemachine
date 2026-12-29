@@ -1,6 +1,6 @@
 # 接口索引
 
-[文档首页](index.md) · [Python](#python) · [C++](#c-核心) · [ROS 2](#ros-2) · [排查常见问题](how_to.md)
+[文档首页](index.md) · [核心概念](concepts.md) · [易混淆对照](#易混淆接口对照) · [Python](#python) · [C++](#c-核心) · [ROS 2](#ros-2) · [排查常见问题](how_to.md)
 
 ## 按操作对照
 
@@ -18,6 +18,21 @@
 | 查看拓扑 | [graph](python_api.md#machinegraph) | [exportGraph](core_api.md#graphsnapshot) | [ListStates](ros2_interface.md#liststates) |
 
 **返回值的区别**　Python `send()` 返回处理后的叶子名称。C++ `postEvent()` 的 `Ok` 和 ROS 2 `PostEvent.accepted` 表示成功入队。C++ `switchTaskAsync()` 的回执与 ROS 2 `SwitchTask` 的响应反映切换结果。等待任务本身结束时，请查看 [ExecuteTask 的结束条件](ros2_interface.md#executetask)。
+
+## 易混淆接口对照
+
+很多接口名字相近，但执行时机和语义完全不同。查 API 前先对照下表，能少踩大半的坑：
+
+| 容易混淆的一对 | 区别一句话记住 | 深入阅读 |
+|---|---|---|
+| `post` / `postEvent` vs `send` | `post` / `postEvent` **只入队**，状态此时还没变；Python `send` 会入队并**立刻处理一批事件** | [选择驱动方式](how_to.md#选择驱动方式) |
+| `process_events` / `processEvents` vs `tick` | `process_events` 只消费队列；`tick` 除了消费队列，还会跑 `update`、检查超时、收后台动作结果和推进异步清理 | [核心概念 · 信箱与调度员](concepts.md#信箱与调度员入队和驱动的区别) |
+| `stop()` vs `reset()` | 都会退出活跃状态并清空事件队列，也都**保留共享数据/根黑板**；区别在于 `stop()` **保留复合状态历史**，`reset()` **清空历史** | [数据放在哪里](how_to.md#数据放在哪里参数黑板与重置影响) |
+| `ctx.params` / `event.payload` vs `ctx.data` / `blackboard()` | 前者是“本次事件带来的一次性参数”，下次事件就没了；后者是“跨状态长期共享的字典/根黑板” | [核心概念 · 数据存哪里](concepts.md#数据存哪里参数黑板与共享字典) |
+| `switch` / `Graceful` vs `force` / `ForceImmediate` | 两者优先级分别为 `High` 与 `Critical`（满队时后者可挤出较低优先级事件）；C++/ROS 中 `Graceful` 检查拦截器、`isPreemptable` 并等待异步收尾，`ForceImmediate` 跳过这些检查直接切换；Python 中两者都立即切换，仅在优先级和满队挤出上有别 | [事件流转 vs 直接切换](how_to.md#选择按事件流转还是直接切换任务) |
+| Python `action(timeout=...)` vs `sm.timeout(...)` | 前者限制**单次动作尝试**的耗时（超时可重试）；后者限制**整个状态驻留总时长**（包含等待与重试间隔） | [设置两种超时](how_to.md#设置两种超时) |
+| ROS `PostEvent.accepted` vs `TransitionEvent.accepted` | `PostEvent.accepted` 只表示**成功进队列**；`TransitionEvent.accepted` 才表示引擎最终**接受了这次状态转移** | [ROS 2 端点速查](ros2_interface.md#端点速查) |
+| ROS `RosActionState` vs `ExecuteTask` | `RosActionState` 是**客户端**（让状态机去调用 Nav2 等外部 Action）；`ExecuteTask` 是**服务端**（让外部节点命令本状态机执行某状态） | [ROS 2 接口参考](ros2_interface.md#rosactionstate) |
 
 ## Python
 
