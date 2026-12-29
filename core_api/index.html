@@ -278,6 +278,33 @@
   
   
   
+    <li class="md-nav__item">
+      <a href="../concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    核心概念
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
     
     
     
@@ -294,10 +321,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
         
           
-          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
             
   
   
@@ -315,8 +342,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -466,10 +493,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
         
           
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
             
   
   
@@ -487,8 +514,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_4">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1152,10 +1179,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
         
           
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
             
   
   
@@ -1173,8 +1200,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1843,7 +1870,7 @@
 
 
 <h1 id="c-核心-api-参考">C++ 核心 API 参考<a class="headerlink" href="#c-核心-api-参考" title="本节固定链接">&para;</a></h1>
-<p><a href="../">文档首页</a> · <a href="../cpp_tutorial/">C++ 教程</a> · <a href="#头文件索引">头文件索引</a> · <a href="#错误码速查">错误码速查</a> · <a href="#常见问题">常见问题</a></p>
+<p><a href="../">文档首页</a> · <a href="../concepts/">核心概念</a> · <a href="../cpp_tutorial/">C++ 教程</a> · <a href="#头文件索引">头文件索引</a> · <a href="#错误码速查">错误码速查</a> · <a href="#常见问题">常见问题</a></p>
 <p><code>easy_sm_core</code> 提供 C++14 分层状态机，应用只需链接 <code>easy_sm_core::easy_sm_core</code>。公共接口位于 <code>easy_sm::core</code> 命名空间，保留事件和根状态常量位于 <code>easy_sm::core::builtin</code>。下文省略私有成员与函数实现，完整声明可从对应头文件查看。</p>
 <h2 id="按任务查找">按任务查找<a class="headerlink" href="#按任务查找" title="本节固定链接">&para;</a></h2>
 <table>
@@ -2263,7 +2290,7 @@
 <p><code>StateMachineBuilder::validate()</code> 拒绝把 <code>"root"</code> 或 <code>"*"</code> 注册为状态 ID。前者标识隐式根节点，后者表示全局规则的源。<code>errorCodeToString</code> 遇到未识别数值时返回 <code>"Unknown"</code>。</p>
 <h2 id="clock">Clock<a class="headerlink" href="#clock" title="本节固定链接">&para;</a></h2>
 <p><code>#include &lt;easy_sm/core/clock.hpp&gt;</code></p>
-<p><code>StateMachineOptions::clock</code> 默认使用 <code>SteadyClock</code>。测试超时时，可在建图前传入 <code>std::make_shared&lt;MockClock&gt;()</code>，调用 <code>advance(std::chrono::seconds(3))</code> 后执行 <code>tick()</code>，无需等待真实时间。</p>
+<p>平时开发<strong>不需要</strong>手动配置时钟，<code>StateMachineOptions::clock</code> 默认使用系统单调时钟 <code>SteadyClock</code>（ROS 2 下可在建图前通过 <code>RosStateMachineBridge::makeStateMachineOptions(...)</code> 注入支持仿真时间的 <code>RosClock</code>，桥接器不会替换已构建状态机的时钟）。只有写<strong>免等待超时单元测试</strong>时才需要注入 <code>std::make_shared&lt;MockClock&gt;()</code>：调用 <code>advance(std::chrono::seconds(3))</code> 瞬间快进时间，再调 <code>tick()</code> 就能立刻触发超时，不用 <code>sleep</code>。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">IClock</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w"> </span><span class="k">public</span><span class="o">:</span>
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="o">~</span><span class="n">IClock</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">default</span><span class="p">;</span>
@@ -2286,7 +2313,7 @@
 <p>两个实现均允许并发读取。<code>MockClock::setNow</code> 设置绝对时间，<code>advance</code> 累加时长。调整时钟不会自动驱动状态机。</p>
 <h2 id="logger">Logger<a class="headerlink" href="#logger" title="本节固定链接">&para;</a></h2>
 <p><code>#include &lt;easy_sm/core/logger.hpp&gt;</code></p>
-<p><code>StateMachineOptions::logger</code> 为空时使用 <code>NullLogger</code>，默认没有控制台输出。调试时可传入 <code>std::make_shared&lt;ConsoleLogger&gt;(LogLevel::Info)</code>。</p>
+<p><strong>默认静默提示</strong>：<code>StateMachineOptions::logger</code> 为空时默认使用 <code>NullLogger</code>（完全不输出任何控制台日志）。新手调试时如果希望看到状态机内部诊断、校验失败详情和 <code>ctx.logger()</code> 输出，记得传入 <code>std::make_shared&lt;ConsoleLogger&gt;(LogLevel::Info)</code>。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="k">enum</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">LogLevel</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">uint8_t</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Debug</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">Info</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">Warn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">Error</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="n">Off</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="p">};</span>
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
 <a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="k">class</span><span class="w"> </span><span class="nc">ILogger</span><span class="w"> </span><span class="p">{</span>
@@ -2320,7 +2347,7 @@
 <p><code>ConsoleLogger</code> 同步保护日志级别和输出。<code>Debug</code> 与 <code>Info</code> 写入 <code>std::cout</code>，<code>Warn</code> 与 <code>Error</code> 写入 <code>std::cerr</code>。设置 <code>LogLevel::Off</code> 可关闭输出。</p>
 <h2 id="canceltoken">CancelToken<a class="headerlink" href="#canceltoken" title="本节固定链接">&para;</a></h2>
 <p><code>#include &lt;easy_sm/core/cancel_token.hpp&gt;</code></p>
-<p>在 <a href="#statecontext"><code>StateContext</code></a> 中获取 <code>ctx.cancelToken()</code>。后台工作可检查 <code>isCancelled()</code>，也可通过 <code>onCancel(cb)</code> 请求底层操作结束。取消依赖任务配合，阻塞的外部调用仍需自己的超时机制。</p>
+<p>把 <code>CancelSource</code> 理解成引擎手里握着的“取消开关”，把 <code>CancelToken</code> 理解成发给状态和工作线程的“只读取消指示灯”。应用代码通常不需要自己创建 <code>CancelSource</code>，只需在 <a href="#statecontext"><code>StateContext</code></a> 中取出 <code>ctx.cancelToken()</code> 传给后台线程，循环中查 <code>isCancelled()</code> 或用 <code>onCancel(cb)</code> 挂上硬件停止回调。取消依赖任务主动配合，阻塞的外部调用仍需自己的超时机制。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">CancelToken</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w"> </span><span class="k">public</span><span class="o">:</span>
 <a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">  </span><span class="k">using</span><span class="w"> </span><span class="n">CancelCallback</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">function</span><span class="o">&lt;</span><span class="kt">void</span><span class="p">()</span><span class="o">&gt;</span><span class="p">;</span>
@@ -2351,7 +2378,7 @@
 </ul>
 <h2 id="blackboard">Blackboard<a class="headerlink" href="#blackboard" title="本节固定链接">&para;</a></h2>
 <p><code>#include &lt;easy_sm/core/blackboard.hpp&gt;</code></p>
-<p>用 <code>ctx.blackboard()</code> 访问全局根黑板，用 <code>ctx.localBlackboard()</code> 访问状态局部数据。默认情况下，子状态可读取父状态的键，向本层写同名键后会遮蔽父层的值。</p>
+<p><code>Blackboard</code>（黑板）是线程安全、类型安全且带父子作用域的键值对容器，用来在状态之间传数据。新手记住三个入口就行：跨状态共享数据用 <strong><code>ctx.blackboard()</code></strong>（全局根黑板），仅本状态使用的临时数据用 <strong><code>ctx.localBlackboard()</code></strong>（默认进状态新建、退状态自动销毁，读不到会自动沿父状态往根黑板找），单次事件/切任务带来的参数看 <strong><code>ctx.triggerEvent()-&gt;payload</code></strong>（访问前先判空）。高频 <code>onUpdate</code> 中优先用不抛异常的 <code>tryGet</code> 或 <code>getOr</code>。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Blackboard</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">enable_shared_from_this</span><span class="o">&lt;</span><span class="n">Blackboard</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="w"> </span><span class="k">public</span><span class="o">:</span>
 <a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="w">  </span><span class="k">using</span><span class="w"> </span><span class="n">SubscriptionId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">uint64_t</span><span class="p">;</span>
@@ -2585,7 +2612,7 @@
 <p>独立构造 <code>StateContext</code> 时，缺省的根黑板、时钟和日志器分别使用 <code>Blackboard::createRoot()</code>、<code>SteadyClock</code> 和 <code>NullLogger</code>。未指定局部作用域时，局部与根黑板指向同一对象。</p>
 <h2 id="state">State<a class="headerlink" href="#state" title="本节固定链接">&para;</a></h2>
 <p><code>#include &lt;easy_sm/core/state.hpp&gt;</code></p>
-<p>任务需要保存成员变量时继承 <code>StateBase</code>。分层任务组继承 <code>CompositeState</code> 或使用 <a href="#构建与校验"><code>addCompositeState</code></a>。简单回调可直接用 <a href="#lambdastate"><code>LambdaState</code></a>。</p>
+<p>定义状态时按复杂度三选一：几行简单回调直接用 <a href="#lambdastate"><code>builder.addLambdaState</code></a>；需要保存成员变量、硬件句柄或实现两阶段抢占收尾时继承 <strong><code>StateBase</code></strong> 并用 <code>builder.addState</code> 注册；需要把一组子状态包起来共享父规则或开启历史续传时，用 <a href="#构建与校验"><code>builder.addCompositeState</code></a> 或继承 <strong><code>CompositeState</code></strong>。一般无需直接从纯虚接口 <code>IState</code> 继承。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">IState</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="w"> </span><span class="k">public</span><span class="o">:</span>
 <a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="o">~</span><span class="n">IState</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">default</span><span class="p">;</span>
@@ -2855,7 +2882,7 @@
 <p>注册 <code>builder.onTimeout</code> 只设置转移规则。要让驻留计时生效，还需配置 <code>timeout</code> 并持续调用 <a href="#事件与驱动"><code>tick()</code></a>。</p>
 <h2 id="hooks">Hooks<a class="headerlink" href="#hooks" title="本节固定链接">&para;</a></h2>
 <p><code>#include &lt;easy_sm/core/hooks.hpp&gt;</code></p>
-<p>通过 <code>builder.addObserver</code> 或 <code>machine-&gt;addObserver</code> 订阅状态机通知。需要在转移之前统一检查条件时，注册 <code>ITransitionInterceptor</code>。移除时传回先前的同一个共享指针。</p>
+<p>两个钩子职责完全相反，别用混：<strong><code>IStateMachineObserver</code> 是“只读监控摄像头”</strong>，用来打日志、埋点、发 ROS 话题，只能旁听不能阻断转移；<strong><code>ITransitionInterceptor</code> 是“全局安检闸机”</strong>，在守卫通过后拥有一票否决权（例如安全门未关就拦截一切运动转移）。通过 <code>builder.addObserver</code> / <code>machine-&gt;addObserver</code> 和 <code>addInterceptor</code> 挂载，移除时传回先前注册的同一个共享指针。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="k">struct</span><span class="w"> </span><span class="nc">TransitionRecord</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="w">  </span><span class="n">StateId</span><span class="w"> </span><span class="n">from_leaf</span><span class="p">;</span>
 <a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="w">  </span><span class="n">StateId</span><span class="w"> </span><span class="n">to_leaf</span><span class="p">;</span>
@@ -2942,7 +2969,7 @@
 <p>除 <code>onError</code> 外，观测器通知随生命周期和驱动步骤串行执行。观测器抛出的异常会被捕获，不能用它阻断转移。</p>
 <h2 id="taskregistry">TaskRegistry<a class="headerlink" href="#taskregistry" title="本节固定链接">&para;</a></h2>
 <p><code>#include &lt;easy_sm/core/task_registry.hpp&gt;</code></p>
-<p>先以类型名注册工厂，再通过 <code>instantiate(type_name, id, init_params)</code> 创建状态实例，交给 <a href="#statemachinebuilder"><code>builder.addState</code></a> 注册。<code>IConfigLoader</code> 提供外部配置接入点，具体文件格式和解析逻辑由应用实现。</p>
+<p>如果在 C++ 代码里直接用 <code>StateMachineBuilder</code> 硬编码状态图，<strong>完全用不到本节</strong>。只有当你希望从 YAML/JSON 等外部配置文件按类型名动态拼装状态机时，才用 <code>TaskRegistry</code> 注册状态工厂，再通过 <code>instantiate(type_name, id, init_params)</code> 创建实例交给 <a href="#statemachinebuilder"><code>builder.addState</code></a>。<code>IConfigLoader</code> 是给外部配置解析器预留的统一接口，具体文件格式由应用自行实现。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">IStateFactory</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="w"> </span><span class="k">public</span><span class="o">:</span>
 <a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="o">~</span><span class="n">IStateFactory</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">default</span><span class="p">;</span>

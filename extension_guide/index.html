@@ -278,6 +278,33 @@
   
   
   
+    <li class="md-nav__item">
+      <a href="../concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    核心概念
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
     
     
     
@@ -294,10 +321,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
         
           
-          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
             
   
   
@@ -315,8 +342,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -466,10 +493,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
         
           
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
             
   
   
@@ -487,8 +514,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -639,10 +666,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
         
           
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
             
   
   
@@ -660,8 +687,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_5">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1233,14 +1260,14 @@
 
 
 <h1 id="扩展开发与实战指南">扩展开发与实战指南<a class="headerlink" href="#扩展开发与实战指南" title="本节固定链接">&para;</a></h1>
-<p><a href="../">文档首页</a> · <a href="../cpp_tutorial/">C++ 教程</a> · <a href="../ros2_tutorial/">ROS 2 教程</a> · <a href="../api/">接口索引</a></p>
-<p>本页介绍如何选择状态类型、共享数据、处理异步结果和扩展引擎。以下 C++ 片段展示扩展点，集成时需要提供应用自己的驱动和配置解析逻辑。</p>
+<p><a href="../">文档首页</a> · <a href="../concepts/">核心概念</a> · <a href="../cpp_tutorial/">C++ 教程</a> · <a href="../ros2_tutorial/">ROS 2 教程</a> · <a href="../api/">接口索引</a></p>
+<p>本页适合<strong>已经跑通入门教程、准备写自己真实业务状态</strong>的开发者：帮你选对状态基类、用好黑板作用域、安全接入后台线程和外部 ROS 2 Action/Service，以及按需扩展工厂、拦截器和图导出器。以下 C++ 片段展示扩展点，集成时需要提供应用自己的驱动和配置解析逻辑。</p>
 <blockquote>
-<p>核心类型定义参见 <a href="../core_api/">Core API 参考</a>，ROS 2 适配接口参见 <a href="../ros2_interface/">ROS 2 接口与集成设计</a>。</p>
+<p>还不熟悉核心术语的读者建议先看 <a href="../concepts/">核心概念与入门导读</a>。核心类型定义参见 <a href="../core_api/">Core API 参考</a>，ROS 2 适配接口参见 <a href="../ros2_interface/">ROS 2 接口与集成设计</a>。</p>
 </blockquote>
 <hr />
 <h2 id="1-任务编写范式选型">1. 任务编写范式选型<a class="headerlink" href="#1-任务编写范式选型" title="本节固定链接">&para;</a></h2>
-<p>根据任务状态复杂度与生命周期需求，在 <code>easy_sm::core</code> 中选择合适的抽象基类：</p>
+<p>刚写 C++ 状态时最常见的问题是“该用 Lambda 还是写一个类？”按下面这张场景表挑就行：</p>
 <table>
 <thead>
 <tr>
@@ -1255,13 +1282,13 @@
 <td><code>LambdaState</code>（<code>builder.addLambdaState</code>）</td>
 <td>轻量瞬时状态、初始化/等待状态、原型验证</td>
 <td>无需定义新类，流式绑定 <code>onEnter</code> / <code>onUpdate</code> / <code>onExit</code> / <code>preemptable</code></td>
-<td><code>preemptable(bool)</code> 与 <code>preemptable(PreemptCheckFn)</code> 通过 SFINAE 区分；复杂异步句柄不建议塞入多个 Lambda 捕获中</td>
+<td><code>preemptable</code> 既支持固定开关 <code>preemptable(false)</code>，也支持动态判断 <code>preemptable([](const StateContext&amp;){ ... })</code>；复杂异步句柄不建议塞进多个 Lambda 捕获</td>
 </tr>
 <tr>
 <td><code>StateBase</code> 子类（<code>builder.addState</code>）</td>
 <td>具备成员变量、内部状态机逻辑或自定义两阶段抢占清理的任务</td>
 <td>生命周期方法结构清晰，可覆写 <code>isPreemptable</code> / <code>onPreemptRequested</code> / <code>onPreemptUpdate</code></td>
-<td>须在 <code>onEnter</code> 重置每轮进入状态，在 <code>onExit</code> 释放资源</td>
+<td>同一状态对象会被反复重入，须在 <code>onEnter</code> 重置本轮临时变量、在 <code>onExit</code> 释放资源</td>
 </tr>
 <tr>
 <td><code>CompositeState</code>（<code>builder.addCompositeState</code> 或子类）</td>
@@ -1272,8 +1299,8 @@
 <tr>
 <td><code>RosActionState&lt;ActionT&gt;</code> / <code>RosServiceState&lt;SrvT&gt;</code></td>
 <td>对接 Nav2 等外部 ROS 2 Action / Service 的异步任务</td>
-<td>自动处理 <code>ExecutionEpoch</code> 防串扰、<code>CancelToken</code> 联锁取消、<code>async_cancel_goal</code> 与 <code>remove_pending_request</code></td>
-<td>务必在异步结果回调中使用 <code>ctx.postEventIfCurrent(ctx.epoch(), ...)</code></td>
+<td>自动处理 <code>ExecutionEpoch</code> 防串扰、弱引用防悬空；前者额外内置 <code>CancelToken</code> 与 <code>async_cancel_goal</code> 取消，后者内置超时 <code>remove_pending_request</code> 清理</td>
+<td>务必使用 <code>std::make_shared</code> 构造，且在异步结果回调中使用 <code>ctx.postEventIfCurrent(ctx.epoch(), ...)</code></td>
 </tr>
 </tbody>
 </table>
@@ -1307,6 +1334,12 @@
 </ol>
 <hr />
 <h2 id="3-异步回调防串扰与协作式抢占模式">3. 异步回调防串扰与协作式抢占模式<a class="headerlink" href="#3-异步回调防串扰与协作式抢占模式" title="本节固定链接">&para;</a></h2>
+<p>在状态里启动后台线程或第三方 SDK 回调时，一定要记住三步套路：</p>
+<ol>
+<li><strong>进门时抄一份上下文和号码牌</strong>：把 <code>ctx</code> 按值拷贝，并记下 <code>enter_epoch = ctx.epoch()</code>，异步完成时用 <code>cb_ctx.postEventIfCurrent(enter_epoch, ...)</code> 投递结果——万一中途已经切去别的状态，旧结果会被引擎自动扔掉。</li>
+<li><strong>绑好取消信号</strong>：通过 <code>ctx.cancelToken().onCancel(...)</code> 通知底层硬件立刻停下。</li>
+<li><strong>需要多帧停稳就返回 <code>AsyncCleanup</code></strong>：重写 <code>onPreemptRequested</code> 返回 <code>PreemptAck::AsyncCleanup</code>，再在 <code>onPreemptUpdate</code> 里每轮 <code>tick()</code> 检查是否停稳（由 <code>StateConfig::preempt_timeout</code> 兜底，不会无限卡死）。</li>
+</ol>
 <p><a href="../core_api/#statecontext">执行世代</a>用于识别一次进入状态的过程，<a href="../core_api/#canceltoken">取消信号</a>用于请求工作线程停止。下面的示例中，<code>startAsyncJob</code>、<code>requestDriverStop</code> 和 <code>isDriverStopped</code> 是应用需要实现的占位函数。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">AsyncWorkerState</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">easy_sm</span><span class="o">::</span><span class="n">core</span><span class="o">::</span><span class="n">StateBase</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w"> </span><span class="k">public</span><span class="o">:</span>
@@ -1369,13 +1402,14 @@
 <li><strong>失败钩子覆写</strong>：覆写 <code>onServerUnavailable</code> 与 <code>onGoalRejected</code> 更新遥测计数并委托基类 <code>BaseState::onServerUnavailable(ctx)</code> / <code>BaseState::onGoalRejected(ctx)</code> 触发故障转移。</li>
 </ol>
 <h3 id="42-自定义-rosservicestate-模式">4.2 自定义 <code>RosServiceState&lt;SrvT&gt;</code> 模式<a class="headerlink" href="#42-自定义-rosservicestate-模式" title="本节固定链接">&para;</a></h3>
-<p>继承 <a href="../ros2_interface/#rosservicestate">RosServiceState</a> 时需要关注两种超时路径。</p>
+<p>写自己的外部服务状态只需实现两件事：<code>buildRequest(ctx)</code> 填请求体、<code>onResponse(ctx, response)</code> 解析业务结果并用 <code>ctx.postEventIfCurrent(ctx.epoch(), ...)</code> 投递完成/失败事件。继承 <a href="../ros2_interface/#rosservicestate">RosServiceState</a> 时需要特别留意两种超时路径：</p>
 <ul>
-<li>在构造函数指定合理的 <code>request_timeout</code>（例如 <code>std::chrono::seconds(2)</code>），超时后框架自动调用 <code>client_-&gt;remove_pending_request(req_id)</code>、触发 <code>onTimeout(ctx)</code> 并返回 <code>UpdateResult::Failed</code>。请用 <code>onFail</code> 规则处理该结果。状态自身的 <code>StateConfig::timeout</code> 才使用 <code>onTimeout</code> 转移规则。</li>
-<li>实现 <code>buildRequest(ctx)</code> 填充请求体，在 <code>onResponse(ctx, response)</code> 中解析响应并调用 <code>ctx.postEventIfCurrent(ctx.epoch(), ...)</code>。</li>
+<li>在构造函数指定合理的 <code>request_timeout</code>（例如 <code>std::chrono::seconds(2)</code>），超时后框架自动调用 <code>client_-&gt;remove_pending_request(req_id)</code>、触发 <code>onTimeout(ctx)</code> 并返回 <code>UpdateResult::Failed</code>。因此建图时请用 <strong><code>onFail</code></strong> 规则处理请求超时；只有状态自身的 <code>StateConfig::timeout</code> 才走 <code>onTimeout</code> 转移规则。</li>
+<li>默认 <code>onResponse</code> 只判断 <code>response</code> 指针是否非空；如果服务通过 <code>response-&gt;success</code> 等字段表达业务成败，一定要覆写 <code>onResponse</code>。</li>
 </ul>
 <hr />
 <h2 id="5-扩展引擎接口工厂配置加载钩子与图导出">5. 扩展引擎接口：工厂、配置加载、钩子与图导出<a class="headerlink" href="#5-扩展引擎接口工厂配置加载钩子与图导出" title="本节固定链接">&para;</a></h2>
+<p>代码里直接硬编码状态图时，以下四个扩展点都可以先不管；当项目需要<strong>配置文件驱动、统一审计埋点、全局安全门禁或自定义画图格式</strong>时再按需接入：</p>
 <h3 id="51-动态任务注册表与配置加载器taskregistry--iconfigloader">5.1 动态任务注册表与配置加载器（<code>TaskRegistry</code> &amp; <code>IConfigLoader</code>）<a class="headerlink" href="#51-动态任务注册表与配置加载器taskregistry--iconfigloader" title="本节固定链接">&para;</a></h3>
 <p>利用 <code>TaskRegistry</code> 与 <code>IConfigLoader</code>，可从 YAML/JSON 配置文件动态构建状态机而无需修改 <code>easy_sm_core</code>：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">YamlConfigLoader</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">easy_sm</span><span class="o">::</span><span class="n">core</span><span class="o">::</span><span class="n">IConfigLoader</span><span class="w"> </span><span class="p">{</span>

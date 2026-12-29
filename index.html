@@ -14,7 +14,7 @@
       
       
       
-        <link rel="next" href="python_tutorial/">
+        <link rel="next" href="concepts/">
       
       
         
@@ -367,6 +367,33 @@
   
   
   
+    <li class="md-nav__item">
+      <a href="concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    核心概念
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
     
     
     
@@ -383,10 +410,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
         
           
-          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
             
   
   
@@ -404,8 +431,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -555,10 +582,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
         
           
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
             
   
   
@@ -576,8 +603,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -728,10 +755,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
         
           
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
             
   
   
@@ -749,8 +776,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -957,26 +984,31 @@
 
 
 <h1 id="easy-statemachine-文档">Easy-statemachine 文档<a class="headerlink" href="#easy-statemachine-文档" title="本节固定链接">&para;</a></h1>
-<p>用状态表示机器人正在做什么，用事件决定下一步。低电量时，父状态可以让巡检中的任一步骤转入充电。回到巡检时，深历史可以恢复上次的叶子状态。</p>
+<p>用<strong>状态</strong>表示机器人现在正在做什么（如待命 <code>idle</code>、移动 <code>moving</code>、充电 <code>charging</code>），用<strong>事件</strong>决定下一步去哪里。遇到低电量时，父状态可以让巡检中的任一步骤统一转入充电；充完电回到巡检时，深历史还能像“断点续传”一样直接接着刚才被打断的步骤继续。</p>
+<blockquote>
+<p><strong>第一次接触状态机？</strong> 如果你对“复合状态”“叶子”“入队与驱动”“深历史”“执行世代”这些词还不太熟，建议先花 5 分钟浏览 <strong><a href="concepts/">核心概念与入门导读</a></strong>，再用下面的教程动手跑一遍。</p>
+</blockquote>
 <h2 id="先跑通一个例子">先跑通一个例子<a class="headerlink" href="#先跑通一个例子" title="本节固定链接">&para;</a></h2>
 <ul>
 <li><a href="python_tutorial/">Python 教程</a><br>
-  用 pip 安装，试着发送事件、重试失败的动作，再回放巡检记录。<br>
+  用 pip 安装，零编译体验事件跳转、断点续传、后台动作重试与离线回放。<br>
   <a href="python_api/">查 Python API</a></li>
 <li><a href="cpp_tutorial/">C++ 教程</a><br>
-  用 CMake 链接核心库，在自己的主循环中处理事件和周期更新。<br>
+  用 CMake 链接纯 C++14 核心库（零 ROS 依赖），在自己的主循环中驱动状态机。<br>
   <a href="core_api/">查 C++ API</a></li>
 <li><a href="ros2_tutorial/">ROS 2 教程</a><br>
-  启动 Jazzy 演示节点，通过服务切换状态，再用本地桩模拟导航。<br>
+  启动 Jazzy 演示节点，用命令行服务和动作控制状态机，再用本地桩模拟 Nav2 导航。<br>
   <a href="ros2_interface/">查 ROS 2 接口</a></li>
 </ul>
-<p>Python 和 C++ 可以独立使用。Python 示例对应 <a href="https://pypi.org/project/easy-statemachine/0.2.0/">PyPI 0.2.0</a>，C++ 和 ROS 2 示例对应 <a href="https://github.com/dmouD/Easy-statemachine">仓库 main 分支</a>。只有 ROS 2 教程需要 ROS 环境。</p>
+<p>Python 和 C++ 可以独立使用，<strong>只有 ROS 2 教程需要安装 ROS 环境</strong>。Python 示例对应 <a href="https://pypi.org/project/easy-statemachine/0.2.0/">PyPI 0.2.0</a>，C++ 和 ROS 2 示例对应 <a href="https://github.com/dmouD/Easy-statemachine">仓库 main 分支</a>。不确定选哪条路线？可以先看 <a href="concepts/#三条路线怎么选">三条路线怎么选</a>。</p>
 <h2 id="一次转移经过哪些步骤">一次转移经过哪些步骤<a class="headerlink" href="#一次转移经过哪些步骤" title="本节固定链接">&para;</a></h2>
-<p>假设当前状态是 <code>idle</code>，状态图中有一条 <code>start</code> 规则，目标为 <code>running</code>。同一过程在三个入口下的写法如下。ROS 2 列使用独立节点内置的事件名和状态名。</p>
+<p>新手最先要建立的直觉是：<strong>“投递事件”和“执行跳转”是分开的两步</strong>——就像把信投进信箱（入队），再由调度员拆信执行（驱动）。状态机不会偷偷自己开后台线程，只有你（或 ROS 2 桥接器的定时器）主动驱动时，状态才会切换。</p>
+<p>假设当前状态是 <code>idle</code>，状态图中有一条 <code>start</code> 规则，目标为 <code>running</code>。同一过程在三个入口下的写法如下（ROS 2 列使用独立节点内置的事件名和状态名）：</p>
 <table>
 <thead>
 <tr>
 <th>步骤</th>
+<th>这一步在做什么</th>
 <th>Python</th>
 <th>C++</th>
 <th>ROS 2 演示节点</th>
@@ -985,31 +1017,35 @@
 <tbody>
 <tr>
 <td>启动</td>
-<td><code>sm.start()</code> 或首次驱动</td>
-<td><code>sm-&gt;start()</code></td>
+<td>进入初始状态，开始接收事件</td>
+<td><code>sm.start()</code> 或首次驱动自动启动</td>
+<td><code>sm-&gt;start()</code>（需显式调用）</td>
 <td>默认随节点启动</td>
 </tr>
 <tr>
 <td>把事件放入队列</td>
+<td>只“投信”进队列，此刻状态还没变</td>
 <td><code>sm.post("start")</code></td>
 <td><code>sm-&gt;postEvent("start")</code></td>
 <td>向 <code>~/post_event</code> 发送 <code>ev.start</code></td>
 </tr>
 <tr>
 <td>处理队列</td>
+<td>“拆信”并按规则退出旧状态、进入新状态</td>
 <td><code>sm.process_events()</code></td>
 <td><code>sm-&gt;processEvents()</code></td>
-<td>等待定时器驱动</td>
+<td>等待 20 Hz 定时器自动驱动</td>
 </tr>
 <tr>
 <td>核对结果</td>
+<td>读取当前最里层的叶子状态</td>
 <td><code>sm.state</code> 为 <code>"running"</code></td>
 <td><code>sm-&gt;currentState()</code> 为 <code>"running"</code></td>
 <td><code>~/get_status</code> 返回叶子 <code>working</code></td>
 </tr>
 </tbody>
 </table>
-<p>Python 的 <code>sm.send("start")</code> 合并了入队和处理。需要周期更新或检查超时时，用 <a href="how_to/#选择驱动方式"><code>tick()</code> 驱动</a>。收到入队回执后状态仍未改变，可以按<a href="how_to/#事件没有改变状态">事件排错步骤</a>逐项检查。</p>
+<p>Python 的 <code>sm.send("start")</code> 把“入队”和“处理”合在了一起，日常写脚本最省事。需要周期更新、后台动作或检查超时时，用 <a href="how_to/#选择驱动方式"><code>tick()</code> 驱动</a>。收到入队回执后状态仍未改变，可以按 <a href="how_to/#事件没有改变状态">事件排错步骤</a> 逐项检查。</p>
 <h2 id="按任务阅读">按任务阅读<a class="headerlink" href="#按任务阅读" title="本节固定链接">&para;</a></h2>
 <table>
 <thead>
@@ -1020,8 +1056,16 @@
 </thead>
 <tbody>
 <tr>
+<td>零基础先搞懂核心术语和运行直觉</td>
+<td><a href="concepts/">核心概念与入门导读</a> · <a href="api/#易混淆接口对照">易混淆接口对照</a></td>
+</tr>
+<tr>
 <td>把已有项目接到状态机</td>
 <td><a href="python_tutorial/#接入自己的程序">Python 主循环</a> · <a href="core_api/#普通-c-项目接入">CMake 安装与链接</a> · <a href="ros2_tutorial/#接入自己的节点">ROS 2 节点</a></td>
+</tr>
+<tr>
+<td>搞清参数、共享数据与黑板该放哪里</td>
+<td><a href="how_to/#数据放在哪里参数黑板与重置影响">数据放在哪里：参数、黑板与重置影响</a></td>
 </tr>
 <tr>
 <td>根据传感器读数选择分支</td>
@@ -1036,6 +1080,10 @@
 <td><a href="how_to/#设置两种超时">分别设置两种超时</a> · <a href="python_tutorial/#按剩余时间选择巡检任务">后台巡检案例</a></td>
 </tr>
 <tr>
+<td>选按事件流转还是直接切任务 / 抢占</td>
+<td><a href="how_to/#选择按事件流转还是直接切换任务">事件流转 vs 直接切换</a></td>
+</tr>
+<tr>
 <td>防止旧任务回调影响新状态</td>
 <td><a href="how_to/#隔离旧任务的结果">异步结果与切换</a> · <a href="architecture/">抢占与执行世代</a></td>
 </tr>
@@ -1046,11 +1094,11 @@
 </tbody>
 </table>
 <h2 id="查类函数和消息">查类、函数和消息<a class="headerlink" href="#查类函数和消息" title="本节固定链接">&para;</a></h2>
-<p>知道接口名称时，可以直接搜索 <code>Machine.action</code>、<code>switchTaskAsync</code> 或 <code>PostEvent</code>。想比较几个名字相近的操作，请打开<a href="api/">跨语言接口索引</a>。</p>
+<p>知道接口名称时，可以直接在页面顶部搜索 <code>Machine.action</code>、<code>switchTaskAsync</code> 或 <code>PostEvent</code>。想比较几个名字相近的操作，请打开 <a href="api/">跨语言接口索引</a>。</p>
 <ul>
-<li><a href="architecture/">系统架构</a>解释事件匹配、状态退出顺序、队列与协作式抢占。</li>
-<li><a href="extension_guide/">扩展开发</a>介绍黑板、异步回调、ROS 状态和自定义导出器。</li>
-<li><a href="development/">构建与测试</a>包含本地验证命令和文档站预览方法。</li>
+<li><a href="architecture/">系统架构</a> 解释事件匹配、状态退出顺序、队列与协作式抢占。</li>
+<li><a href="extension_guide/">扩展开发</a> 介绍黑板、异步回调、ROS 状态和自定义导出器。</li>
+<li><a href="development/">构建与测试</a> 包含本地验证命令和文档站预览方法。</li>
 </ul>
 
 
@@ -1088,13 +1136,13 @@
         
         
           
-          <a href="python_tutorial/" class="md-footer__link md-footer__link--next" aria-label="下一页: Python · 从事件到巡检">
+          <a href="concepts/" class="md-footer__link md-footer__link--next" aria-label="下一页: 核心概念">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 下一页
               </span>
               <div class="md-ellipsis">
-                Python · 从事件到巡检
+                核心概念
               </div>
             </div>
             <div class="md-footer__button md-icon">

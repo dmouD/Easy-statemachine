@@ -1,0 +1,1593 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Python、C++14 与 ROS 2 Jazzy 分层状态机教程、使用指南与 API 参考">
+      
+      
+      
+        <link rel="canonical" href="https://dmoud.github.io/Easy-statemachine/concepts/">
+      
+      
+        <link rel="prev" href="..">
+      
+      
+        <link rel="next" href="../python_tutorial/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>核心概念 - Easy-statemachine</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../styles.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="teal">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#核心概念与入门导读" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="Easy-statemachine" class="md-header__button md-logo" aria-label="Easy-statemachine" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M6.27 17.05A2.991 2.991 0 0 1 4 22c-1.66 0-3-1.34-3-3s1.34-3 3-3c.18 0 .36 0 .53.05l3.07-5.36-1.74-.99 4.09-1.12 1.12 4.09-1.74-.99zM20 16c-1.3 0-2.4.84-2.82 2H11v-2l-3 3 3 3v-2h6.18c.42 1.16 1.52 2 2.82 2 1.66 0 3-1.34 3-3s-1.34-3-3-3m-8-8c.18 0 .36 0 .53-.05l3.07 5.36-1.74.99 4.09 1.12 1.12-4.09-1.74.99-3.06-5.37A2.991 2.991 0 0 0 12 2c-1.66 0-3 1.34-3 3s1.34 3 3 3"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Easy-statemachine
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              核心概念
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="teal"  aria-label="切换到深色模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换到深色模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="teal"  aria-label="切换到浅色模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换到浅色模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        
+<a class="md-source" href="https://github.com/dmouD/Easy-statemachine" title="在 GitHub 查看源代码">
+  <span class="md-source__icon md-icon" aria-hidden="true">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </span>
+  <span class="md-source__repository">dmouD/Easy-statemachine</span>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Easy-statemachine" class="md-nav__button md-logo" aria-label="Easy-statemachine" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M6.27 17.05A2.991 2.991 0 0 1 4 22c-1.66 0-3-1.34-3-3s1.34-3 3-3c.18 0 .36 0 .53.05l3.07-5.36-1.74-.99 4.09-1.12 1.12 4.09-1.74-.99zM20 16c-1.3 0-2.4.84-2.82 2H11v-2l-3 3 3 3v-2h6.18c.42 1.16 1.52 2 2.82 2 1.66 0 3-1.34 3-3s-1.34-3-3-3m-8-8c.18 0 .36 0 .53-.05l3.07 5.36-1.74.99 4.09 1.12 1.12-4.09-1.74.99-3.06-5.37A2.991 2.991 0 0 0 12 2c-1.66 0-3 1.34-3 3s1.34 3 3 3"/></svg>
+
+    </a>
+    Easy-statemachine
+  </label>
+  
+    <div class="md-nav__source">
+      
+<a class="md-source" href="https://github.com/dmouD/Easy-statemachine" title="在 GitHub 查看源代码">
+  <span class="md-source__icon md-icon" aria-hidden="true">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </span>
+  <span class="md-source__repository">dmouD/Easy-statemachine</span>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    核心概念
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    核心概念
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#为什么要用分层状态机" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        为什么要用分层状态机
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#父状态子状态叶子和路径" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        父状态、子状态、叶子和路径
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="父状态、子状态、叶子和路径">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#四个顺序口诀记住了就不会对日志顺序困惑" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        四个顺序口诀（记住了就不会对日志顺序困惑）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#信箱与调度员入队和驱动的区别" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        信箱与调度员：入队和驱动的区别
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#回调守卫与后台动作的分工" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        回调、守卫与后台动作的分工
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#历史模式断点续传" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        历史模式：断点续传
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#数据存哪里参数黑板与共享字典" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        数据存哪里：参数、黑板与共享字典
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#直接切换抢占与执行世代" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        直接切换、抢占与执行世代
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="直接切换、抢占与执行世代">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#什么时候发事件什么时候直接切任务" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        什么时候发事件，什么时候直接切任务？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#什么是抢占preempt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        什么是“抢占（Preempt）”？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#什么是执行世代epoch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        什么是“执行世代（Epoch）”？
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#三条路线怎么选" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        三条路线怎么选
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    入门教程
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    入门教程
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../python_tutorial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python · 从事件到巡检
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cpp_tutorial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    C++ · 构建与驱动
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ros2_tutorial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ROS 2 · 节点与服务
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how_to/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    使用指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API 参考
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API 参考
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    接口索引
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../python_api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python · easy_sm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../core_api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    C++ · easy_sm_core
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ros2_interface/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ROS 2 · 消息与适配器
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    设计与扩展
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    设计与扩展
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    状态机运行原理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extension_guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    扩展开发指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    构建与测试
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#为什么要用分层状态机" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        为什么要用分层状态机
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#父状态子状态叶子和路径" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        父状态、子状态、叶子和路径
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="父状态、子状态、叶子和路径">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#四个顺序口诀记住了就不会对日志顺序困惑" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        四个顺序口诀（记住了就不会对日志顺序困惑）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#信箱与调度员入队和驱动的区别" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        信箱与调度员：入队和驱动的区别
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#回调守卫与后台动作的分工" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        回调、守卫与后台动作的分工
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#历史模式断点续传" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        历史模式：断点续传
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#数据存哪里参数黑板与共享字典" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        数据存哪里：参数、黑板与共享字典
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#直接切换抢占与执行世代" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        直接切换、抢占与执行世代
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="直接切换、抢占与执行世代">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#什么时候发事件什么时候直接切任务" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        什么时候发事件，什么时候直接切任务？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#什么是抢占preempt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        什么是“抢占（Preempt）”？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#什么是执行世代epoch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        什么是“执行世代（Epoch）”？
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#三条路线怎么选" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        三条路线怎么选
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+    
+      
+    
+    <a href="https://github.com/dmouD/Easy-statemachine/raw/main/docs/concepts.md" title="查看本页的源代码" class="md-content__button md-icon">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 18c.56 0 1 .44 1 1s-.44 1-1 1-1-.44-1-1 .44-1 1-1m0-3c-2.73 0-5.06 1.66-6 4 .94 2.34 3.27 4 6 4s5.06-1.66 6-4c-.94-2.34-3.27-4-6-4m0 6.5a2.5 2.5 0 0 1-2.5-2.5 2.5 2.5 0 0 1 2.5-2.5 2.5 2.5 0 0 1 2.5 2.5 2.5 2.5 0 0 1-2.5 2.5M9.27 20H6V4h7v5h5v4.07c.7.08 1.36.25 2 .49V8l-6-6H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h4.5a8.2 8.2 0 0 1-1.23-2"/></svg>
+    </a>
+  
+
+
+<h1 id="核心概念与入门导读">核心概念与入门导读<a class="headerlink" href="#核心概念与入门导读" title="本节固定链接">&para;</a></h1>
+<p><a href="../">文档首页</a> · <a href="../python_tutorial/">Python 教程</a> · <a href="../cpp_tutorial/">C++ 教程</a> · <a href="../ros2_tutorial/">ROS 2 教程</a> · <a href="../how_to/">常见任务与排错</a> · <a href="../api/">接口索引</a></p>
+<p>第一次接触状态机，或者分不清“入队”“驱动”“叶子”“深历史”“执行世代”这些词是什么意思？先花 5 分钟看懂本页，再去跑教程或查 API 会轻松得多。</p>
+<hr />
+<h2 id="为什么要用分层状态机">为什么要用分层状态机<a class="headerlink" href="#为什么要用分层状态机" title="本节固定链接">&para;</a></h2>
+<p>假设你要写一台巡检机器人。一开始逻辑很简单：<code>if is_moving:</code>、<code>if is_charging:</code>。但很快就会冒出一堆麻烦：</p>
+<ul>
+<li>机器人正准备拍照时突然低电量，你得在“移动”“拍照”“复核”每个分支里都加一遍 <code>if battery &lt; 20:</code>；</li>
+<li>充完电想回到刚才被打断的那一步继续，你得自己维护 <code>last_step</code>、<code>last_substep</code> 一堆变量；</li>
+<li>拍到一半急停切走了，2 秒后相机旧结果突然回来，如果不加防呆，可能把急停状态误切回正常任务。</li>
+</ul>
+<p><strong>状态机</strong>（State Machine）把这些问题拆成两件清楚的事：</p>
+<ul>
+<li><strong>状态（State）</strong>：描述机器“现在正在干什么”，例如待命 <code>idle</code>、移动 <code>moving</code>、充电 <code>charging</code>。同一时刻，机器人只处于一个明确的当前任务中。</li>
+<li><strong>事件（Event）与转移规则（Transition）</strong>：描述“刚刚发生了什么”，以及“在当前状态下收到这件事应该去哪”。例如：<code>idle</code> 收到 <code>start</code> → 去 <code>moving</code>。</li>
+</ul>
+<p><strong>分层状态机</strong>（HSM, Hierarchical State Machine）在此基础上允许“大状态套小状态”：把“移动”“拍照”“复核”都装进父状态 <code>patrol</code>（巡检）里。这样只需要在 <code>patrol</code> 上写<strong>一条</strong>“低电量 → 充电”规则，里面所有子步骤自动共用，还支持“断点续传”。</p>
+<hr />
+<h2 id="父状态子状态叶子和路径">父状态、子状态、叶子和路径<a class="headerlink" href="#父状态子状态叶子和路径" title="本节固定链接">&para;</a></h2>
+<p>把分层状态想象成电脑里的<strong>文件夹</strong>：</p>
+<pre class="mermaid"><code>stateDiagram-v2
+    [*] --&gt; idle
+    idle --&gt; patrol : start
+    state "patrol（复合状态 / 父状态）" as patrol {
+        [*] --&gt; moving
+        moving --&gt; inspecting : arrived
+        state "inspecting（子复合状态）" as inspecting {
+            [*] --&gt; capture
+            capture --&gt; review : captured
+        }
+    }
+    patrol --&gt; charging : low
+    charging --&gt; patrol : full</code></pre>
+<table>
+<thead>
+<tr>
+<th>术语</th>
+<th>大白话意思</th>
+<th>在上面例子里对应什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>复合状态（父状态）</strong></td>
+<td>装着若干子步骤的“大文件夹”，不能单独停在它自己身上，进入它时会自动往下展开到某个子状态</td>
+<td><code>patrol</code>、<code>patrol/inspecting</code></td>
+</tr>
+<tr>
+<td><strong>默认初始子状态</strong></td>
+<td>第一次打开文件夹时默认先进哪个子项（Python 里叫 <code>$initial</code>，C++ 里是 <code>addCompositeState</code> 的第二个参数）</td>
+<td><code>patrol</code> 默认进 <code>moving</code>；<code>inspecting</code> 默认进 <code>capture</code></td>
+</tr>
+<tr>
+<td><strong>叶子状态（Leaf）</strong></td>
+<td>最里层、不再拆分的“具体动作”，也就是机器人此刻真正在做的事</td>
+<td><code>idle</code>、<code>patrol/moving</code>、<code>patrol/inspecting/capture</code>、<code>patrol/inspecting/review</code>、<code>charging</code></td>
+</tr>
+<tr>
+<td><strong>活跃路径（Path）</strong></td>
+<td>从最外层一路打开到当前叶子的整条链路。停在 <code>review</code> 时，它的祖先 <code>patrol</code> 和 <code>inspecting</code> <strong>也同时处于活跃状态</strong></td>
+<td>Python：<code>["patrol", "patrol/inspecting", "patrol/inspecting/review"]</code><br>C++ / ROS 2：最前面多一个隐式根节点 <code>"root"</code></td>
+</tr>
+<tr>
+<td><strong>事件冒泡（Bubbling）</strong></td>
+<td>叶子状态自己没写对应事件的规则时，自动向上找父状态、祖父状态有没有写</td>
+<td><code>review</code> 没写 <code>low</code> 规则 → 往上找 <code>inspecting</code> 也没有 → 找到 <code>patrol</code> 的 <code>low -&gt; charging</code></td>
+</tr>
+<tr>
+<td><strong>全局规则（<code>"*"</code>）</strong></td>
+<td>无论现在在哪个状态都生效的最高优先规则（如急停）</td>
+<td><code>"*"</code> 收到 <code>emergency</code> / <code>ev.estop</code> → 跳去 <code>estop</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="四个顺序口诀记住了就不会对日志顺序困惑">四个顺序口诀（记住了就不会对日志顺序困惑）<a class="headerlink" href="#四个顺序口诀记住了就不会对日志顺序困惑" title="本节固定链接">&para;</a></h3>
+<ol>
+<li><strong>进门从外到内（父 → 子）</strong>：像进家门一样，先开大门 <code>patrol</code>，再进房间 <code>inspecting</code>，最后到工位 <code>review</code>。</li>
+<li><strong>出门从内到外（子 → 父）</strong>：先收拾工位 <code>review</code>，再出房间 <code>inspecting</code>，最后锁大门 <code>patrol</code>。</li>
+<li><strong>周期更新从外到内（父 → 子）</strong>：每次 <code>tick()</code> 先跑父状态的 <code>update</code>（例如统一检查电量），再跑子状态的 <code>update</code>。</li>
+<li><strong>事件匹配先全局再冒泡</strong>：先看全局规则 <code>"*"</code> → 再从当前叶子往父状态逐级查找（C++ 内部自动生成的成功/失败/超时事件则从产生它的那一层开始向上冒泡）。</li>
+</ol>
+<hr />
+<h2 id="信箱与调度员入队和驱动的区别">信箱与调度员：入队和驱动的区别<a class="headerlink" href="#信箱与调度员入队和驱动的区别" title="本节固定链接">&para;</a></h2>
+<p>这是新手最容易卡住的第一个概念：<strong>状态机不会自己偷偷开后台线程去轮询事件</strong>。把它想象成<strong>信箱 + 调度员</strong>：</p>
+<pre class="mermaid"><code>flowchart LR
+    P["外部代码 / 其他线程&lt;br/&gt;post / postEvent / PostEvent"] -- "只负责投信" --&gt; Q["事件队列（信箱）&lt;br/&gt;按优先级排队"]
+    Q -- "拆信并执行转移" --&gt; D["驱动调用（调度员）&lt;br/&gt;process_events / processEvents / tick"]
+    D --&gt; S["状态变化&lt;br/&gt;onExit → onEnter"]</code></pre>
+<table>
+<thead>
+<tr>
+<th>动作</th>
+<th>像生活中的什么</th>
+<th>什么时候状态会真的变</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>只入队</strong>：Python <code>post()</code> / C++ <code>postEvent()</code> / ROS <code>PostEvent</code></td>
+<td><strong>把信投进信箱</strong>，马上拿到回执“信收到了”</td>
+<td><strong>此刻事件还没处理！</strong> 前提是状态机已启动（Python 未启动时首次 <code>post()</code> 会先自动进入初始状态，C++/ROS 未启动会返回 <code>NotStarted</code>）</td>
+</tr>
+<tr>
+<td><strong>只拆信</strong>：Python <code>process_events()</code> / C++ <code>processEvents()</code></td>
+<td><strong>把信箱里的信依次拆开处理</strong></td>
+<td>立即按规则切换状态；但<strong>不会</strong>跑 <code>update</code>、<strong>不会</strong>检查超时或收后台动作结果</td>
+</tr>
+<tr>
+<td><strong>全套巡检</strong>：Python <code>tick()</code> / C++ <code>tick()</code></td>
+<td><strong>调度员巡检一圈</strong>：先拆信 → 检查超时、后台动作并跑 <code>update</code> → 再把刚产生的新信拆完</td>
+<td>适合主循环或定时器（如 20 Hz）持续调用</td>
+</tr>
+<tr>
+<td><strong>一步到位</strong>：Python <code>send()</code></td>
+<td><strong>投信 + 马上拆信</strong>（仅 Python 提供的便捷写法）</td>
+<td>调用返回时这一批事件已经处理完了，直接返回最新叶子状态</td>
+</tr>
+<tr>
+<td><strong>ROS 2 桥接器</strong></td>
+<td><strong>自带自动定时巡检员</strong>（默认 20 Hz 墙钟定时器）</td>
+<td>调用 <code>~/post_event</code> 入队后，最多等约 50 ms 就会被自动消费</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>更多驱动场景对照见 <a href="../how_to/#选择驱动方式">选择驱动方式</a>；发了事件却没跳转时，按 <a href="../how_to/#事件没有改变状态">事件没有改变状态</a> 逐条核对。</p>
+</blockquote>
+<hr />
+<h2 id="回调守卫与后台动作的分工">回调、守卫与后台动作的分工<a class="headerlink" href="#回调守卫与后台动作的分工" title="本节固定链接">&para;</a></h2>
+<p>新手常犯的错误是把 <code>sleep()</code>、网络请求或阻塞等待直接写进 <code>enter</code>、<code>update</code> 或 <code>guard</code> 里——这样会把整台状态机卡住，连急停事件都来不及处理。记住下面这张“岗位分工表”：</p>
+<table>
+<thead>
+<tr>
+<th>岗位</th>
+<th>对应接口</th>
+<th>应该放什么代码</th>
+<th>千万别放什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>守卫（Guard）</strong></td>
+<td>Python <code>on(..., guard=...)</code><br>C++ <code>GuardFn</code></td>
+<td><strong>瞬间、只读</strong>的是非判断，比如“电量 &gt; 20 吗？”、“置信度 &gt;= 0.9 吗？”，返回 <code>bool</code></td>
+<td>别在这里发硬件指令、改关键状态或做耗时操作</td>
+</tr>
+<tr>
+<td><strong>进入 / 退出回调</strong></td>
+<td>Python <code>@sm.enter</code> / <code>@sm.exit</code><br>C++ <code>onEnter</code> / <code>onExit</code></td>
+<td>进门初始化（保存参数、清零计数）与出门收尾（发停车信号、释放句柄）</td>
+<td>别在这里长时间 <code>sleep</code> 或死等结果；也别在这里递归调 <code>send()</code>/<code>tick()</code></td>
+</tr>
+<tr>
+<td><strong>周期更新</strong></td>
+<td>Python <code>@sm.update</code><br>C++ <code>onUpdate</code></td>
+<td>每次 <code>tick()</code> 快速看一眼进度或传感器；条件满足就返回事件名（Python）或 <code>UpdateResult::Succeeded/Failed</code>（C++）</td>
+<td>别写阻塞循环；慢操作请扔给后台</td>
+</tr>
+<tr>
+<td><strong>耗时 / 异步任务</strong></td>
+<td>Python <code>@sm.action</code><br>C++ 工作线程 + <code>postEventIfCurrent</code><br>ROS 2 <code>RosActionState</code> / <code>RosServiceState</code></td>
+<td>导航、拍照识别、机械臂运动、RPC/HTTP 调用等耗时工作；Python <code>@sm.action</code> 内置超时、重试与取消，C++ / ROS 2 通过状态图（如 <code>onFail → recovery</code>）与取消信号配合处理</td>
+<td>别忘了响应取消信号（<code>ctx.cancelled</code> / <code>CancelToken</code>），避免离开状态后硬件还在乱动</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="历史模式断点续传">历史模式：断点续传<a class="headerlink" href="#历史模式断点续传" title="本节固定链接">&para;</a></h2>
+<p>还是刚才的巡检例子：机器人在 <code>patrol/inspecting/review</code>（正在复核照片）时低电量去 <code>charging</code>。充满电后回到 <code>patrol</code>，三种历史模式就像游戏的三种读档方式：</p>
+<table>
+<thead>
+<tr>
+<th>历史模式</th>
+<th>大白话比喻</th>
+<th>回到 <code>patrol</code> 后进入哪里</th>
+<th>适合什么场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>none</code> / <code>HistoryMode::None</code>（默认）</td>
+<td><strong>不存档，重开一局</strong></td>
+<td><code>patrol/moving</code>（从头出发）</td>
+<td>中断后必须全部重做的流程</td>
+</tr>
+<tr>
+<td><code>shallow</code> / <code>HistoryMode::Shallow</code></td>
+<td><strong>只记当前大关卡</strong></td>
+<td><code>patrol/inspecting/capture</code>（回到检查阶段，再按 <code>inspecting</code> 自身入口展开；前提是 <code>inspecting</code> 未开启历史）</td>
+<td>回到大阶段但子流程要重新校验</td>
+</tr>
+<tr>
+<td><code>deep</code> / <code>HistoryMode::Deep</code></td>
+<td><strong>精确存档，原位续传</strong></td>
+<td><code>patrol/inspecting/review</code>（直接接着复核）</td>
+<td>巡检、多步装配等希望中断后原地继续的任务</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>两个新手必知细节</strong>：</p>
+<ol>
+<li><strong>历史只记住“状态路径”，不保存业务数据</strong>。目标点、照片路径、航点序号要自己放在共享数据（Python <code>sm.data</code> / C++ 根黑板 <code>ctx.blackboard()</code>）里。</li>
+<li><strong><code>stop()</code> 会保留历史，<code>reset()</code> 才会清空历史</strong>。想停机后再启动从头来过，先调 <code>reset()</code> 再 <code>start()</code>。</li>
+</ol>
+<p>想亲眼运行对比三种结果，见 <a href="../python_tutorial/#回充后恢复巡检">回充后恢复巡检</a> 或 <a href="../cpp_tutorial/#恢复巡检">C++ 恢复巡检</a>。</p>
+</blockquote>
+<hr />
+<h2 id="数据存哪里参数黑板与共享字典">数据存哪里：参数、黑板与共享字典<a class="headerlink" href="#数据存哪里参数黑板与共享字典" title="本节固定链接">&para;</a></h2>
+<p>状态机里最容易搞混的是<strong>这次事件带来的参数</strong>和<strong>跨状态共享的数据</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>数据角色</th>
+<th>生命周期</th>
+<th>Python 写法</th>
+<th>C++ 写法</th>
+<th>ROS 2 写法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>本次事件参数</strong>（一次性纸条）</td>
+<td>只在触发本次转移的守卫/进入/退出回调里有效；下次别的事件进来就没有了</td>
+<td><code>sm.send("go", target="A点")</code><br>回调里读 <code>ctx.params["target"]</code></td>
+<td><code>Event::make(..., payload)</code><br>回调里读 <code>ctx.triggerEvent()-&gt;payload</code></td>
+<td><code>PostEvent</code> / <code>SwitchTask</code> / <code>ExecuteTask</code> 的 <code>params</code>（<code>KeyValue[]</code>）→ 核心同样从 <code>ctx.triggerEvent()-&gt;payload</code> 读</td>
+</tr>
+<tr>
+<td><strong>状态局部数据</strong>（本房间草稿纸）</td>
+<td>进入状态时新发一份，退出状态自动销毁；查不到会自动往父状态和全局找</td>
+<td>无单独局部黑板（可用普通闭包变量或写入 <code>ctx.data</code>）</td>
+<td><code>ctx.localBlackboard()</code>（默认 <code>isolate_local_blackboard = true</code>）</td>
+<td>同 C++ 核心</td>
+</tr>
+<tr>
+<td><strong>跨状态共享数据</strong>（公共白板）</td>
+<td>整台机器共享，<strong><code>stop()</code> 和 <code>reset()</code> 都不会自动清空它</strong></td>
+<td><code>sm.data</code> 与 <code>ctx.data</code> 是同一个字典</td>
+<td><code>sm-&gt;blackboard()</code> / <code>ctx.blackboard()</code>（根黑板）</td>
+<td>同 C++ 根黑板，可通过 <code>~/get_status</code>（<code>include_blackboard: true</code>）查看摘要</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>详细对比与常见坑（例如 C++ 黑板存字符串字面量要写 <code>set&lt;std::string&gt;</code>），见 <a href="../how_to/#数据放在哪里参数黑板与重置影响">数据放在哪里：参数、黑板与重置影响</a>。</p>
+</blockquote>
+<hr />
+<h2 id="直接切换抢占与执行世代">直接切换、抢占与执行世代<a class="headerlink" href="#直接切换抢占与执行世代" title="本节固定链接">&para;</a></h2>
+<h3 id="什么时候发事件什么时候直接切任务">什么时候发事件，什么时候直接切任务？<a class="headerlink" href="#什么时候发事件什么时候直接切任务" title="本节固定链接">&para;</a></h3>
+<ul>
+<li><strong>按流程走 → 发事件</strong>（Python <code>send</code>/<code>post</code>，C++ <code>postEvent</code>，ROS <code>PostEvent</code>）：由状态图里连好的边决定能不能跳、跳去哪，最安全、最易维护。</li>
+<li><strong>总控点名切换 → 直接切任务</strong>（Python <code>switch</code>/<code>force</code>，C++ <code>switchTask</code>/<code>switchTaskAsync</code>，ROS <code>SwitchTask</code>）：直接指明要跳去哪个已注册的状态，不用在图里把所有状态两两连线。</li>
+<li><strong>点名执行并等它干完 → ROS <code>ExecuteTask</code></strong>：发起切换后持续监控目标状态，汇报进度，直到目标通过 <code>onDone</code> 正常退出（<code>SUCCEEDED</code>）、失败/超时/被抢占退出（<code>ABORTED</code>）或被取消（<code>CANCELED</code>）。</li>
+</ul>
+<h3 id="什么是抢占preempt">什么是“抢占（Preempt）”？<a class="headerlink" href="#什么是抢占preempt" title="本节固定链接">&para;</a></h3>
+<p>机器人正在干活（比如正往前开），上层突然要求“立刻去充电”。怎么打断当前任务，就是<strong>抢占策略</strong>：</p>
+<ul>
+<li><strong>忙就拒绝（C++ / ROS <code>RejectIfBusy</code>）</strong>：如果当前任务正在运行（<code>Running</code>）或正在异步清理，直接礼貌回绝，不打断。</li>
+<li><strong>礼貌打断 / 协作抢占（C++ / ROS <code>Graceful</code>；Python <code>switch</code>）</strong>：以高优先级（<code>High</code>）切换。在 C++ / ROS 中会先检查拦截器与 <code>isPreemptable()</code>，允许后触发取消信号（<code>CancelToken</code>）并等待旧状态完成异步收尾（最多等到 <code>preempt_timeout</code> 兜底）；Python 层未暴露异步清理钩子，因此 <code>switch()</code> 总是立刻切出并向后台 <code>@sm.action</code> 发出取消信号。</li>
+<li><strong>立刻强切（C++ / ROS <code>ForceImmediate</code>；Python <code>force</code>）</strong>：紧急情况专用（如急停/碰撞保护）。以最高优先级（<code>Critical</code>）调度，队列满时可挤掉较低优先级事件；在 C++ / ROS 中会跳过拦截器、<code>isPreemptable()</code>、忙检查和异步收尾等待，立刻退出并切换。</li>
+</ul>
+<h3 id="什么是执行世代epoch">什么是“执行世代（Epoch）”？<a class="headerlink" href="#什么是执行世代epoch" title="本节固定链接">&para;</a></h3>
+<p>每进入一个状态一次，引擎就会发一张递增且永不重复的<strong>号码牌（<code>epoch</code>）</strong>。</p>
+<p>假设机器人第 1 次进入 <code>scan</code> 领到 <strong>5 号牌</strong>，启动了一个 3 秒的识别任务。1 秒后被切走，紧接着又重新进入 <code>scan</code> 领到了 <strong>6 号牌</strong>。又过了 2 秒，5 号牌的旧结果迟到了——如果只看状态名，现在也叫 <code>scan</code>，就会把旧结果错当成新结果！有了世代号后，引擎核对发现“5 号牌早已作废”，直接丢弃旧事件，彻底避免串扰。</p>
+<ul>
+<li>Python 的 <code>@sm.action</code>、<code>@sm.update</code> 返回事件名、<code>sm.timeout</code> <strong>已经自动帮你绑定了世代号</strong>；</li>
+<li>C++ 手写后台线程回调时，用 <code>ctx.postEventIfCurrent(enter_epoch, ...)</code> 就能享受同样的双重核验保护；</li>
+<li>ROS 2 的 <code>RosActionState</code> 和 <code>RosServiceState</code> <strong>已经内置世代号隔离</strong>。</li>
+</ul>
+<hr />
+<h2 id="三条路线怎么选">三条路线怎么选<a class="headerlink" href="#三条路线怎么选" title="本节固定链接">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>你的情况</th>
+<th>推荐入口</th>
+<th>为什么选它</th>
+<th>直达教程</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>纯新手想先体验状态机</strong>，或者项目用 Python 写上层逻辑</td>
+<td><strong>Python · <code>easy_sm</code></strong></td>
+<td><code>pip install easy-statemachine</code> 10 秒装好，不用配 CMake 和 ROS，自带后台动作、重试、超时和离线回放</td>
+<td><a href="../python_tutorial/">Python 实战教程</a></td>
+</tr>
+<tr>
+<td><strong>嵌入式 / 工业控制 / 纯 C++ 项目</strong>，不依赖 ROS</td>
+<td><strong>C++ · <code>easy_sm_core</code></strong></td>
+<td>纯 C++14 零外部依赖，CMake 一行链接，完整掌控黑板、转移语义、拦截器与两阶段抢占</td>
+<td><a href="../cpp_tutorial/">C++ 入门教程</a></td>
+</tr>
+<tr>
+<td><strong>ROS 2 Jazzy 机器人系统</strong>，要对接 Nav2、话题、服务或 Action</td>
+<td><strong>ROS 2 · <code>easy_sm_ros</code></strong></td>
+<td>自带桥接节点与 7 个现成 ROS 端点，开箱支持 <code>use_sim_time</code>、外部 Action 协作取消（示例提供 Nav2 导航）与 <code>LifecycleNode</code></td>
+<td><a href="../ros2_tutorial/">ROS 2 入门教程</a></td>
+</tr>
+</tbody>
+</table>
+<p>准备好动手了吗？点上面对应入口的教程，5 分钟就能跑通第一个会动的状态机。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="页脚" >
+        
+          
+          <a href=".." class="md-footer__link md-footer__link--prev" aria-label="上一页: 首页">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                上一页
+              </span>
+              <div class="md-ellipsis">
+                首页
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../python_tutorial/" class="md-footer__link md-footer__link--next" aria-label="下一页: Python · 从事件到巡检">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                下一页
+              </span>
+              <div class="md-ellipsis">
+                Python · 从事件到巡检
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.expand", "navigation.path", "navigation.top", "navigation.footer", "content.code.copy", "content.action.view", "search.highlight", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

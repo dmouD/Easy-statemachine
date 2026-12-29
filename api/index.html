@@ -278,6 +278,33 @@
   
   
   
+    <li class="md-nav__item">
+      <a href="../concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    核心概念
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
     
     
     
@@ -294,10 +321,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
         
           
-          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
             
   
   
@@ -315,8 +342,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -466,10 +493,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
         
           
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
             
   
   
@@ -487,8 +514,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_4">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -569,6 +596,17 @@
     <span class="md-ellipsis">
       
         按操作对照
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#易混淆接口对照" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        易混淆接口对照
       
     </span>
   </a>
@@ -747,10 +785,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
         
           
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
             
   
   
@@ -768,8 +806,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -907,6 +945,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#易混淆接口对照" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        易混淆接口对照
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#python" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1033,7 +1082,7 @@
 
 
 <h1 id="接口索引">接口索引<a class="headerlink" href="#接口索引" title="本节固定链接">&para;</a></h1>
-<p><a href="../">文档首页</a> · <a href="#python">Python</a> · <a href="#c-核心">C++</a> · <a href="#ros-2">ROS 2</a> · <a href="../how_to/">排查常见问题</a></p>
+<p><a href="../">文档首页</a> · <a href="../concepts/">核心概念</a> · <a href="#易混淆接口对照">易混淆对照</a> · <a href="#python">Python</a> · <a href="#c-核心">C++</a> · <a href="#ros-2">ROS 2</a> · <a href="../how_to/">排查常见问题</a></p>
 <h2 id="按操作对照">按操作对照<a class="headerlink" href="#按操作对照" title="本节固定链接">&para;</a></h2>
 <p>同一行表示相近的使用场景。三个入口的启动方式、返回值和执行时机可能不同。</p>
 <table>
@@ -1097,6 +1146,59 @@
 </tbody>
 </table>
 <p><strong>返回值的区别</strong>　Python <code>send()</code> 返回处理后的叶子名称。C++ <code>postEvent()</code> 的 <code>Ok</code> 和 ROS 2 <code>PostEvent.accepted</code> 表示成功入队。C++ <code>switchTaskAsync()</code> 的回执与 ROS 2 <code>SwitchTask</code> 的响应反映切换结果。等待任务本身结束时，请查看 <a href="../ros2_interface/#executetask">ExecuteTask 的结束条件</a>。</p>
+<h2 id="易混淆接口对照">易混淆接口对照<a class="headerlink" href="#易混淆接口对照" title="本节固定链接">&para;</a></h2>
+<p>很多接口名字相近，但执行时机和语义完全不同。查 API 前先对照下表，能少踩大半的坑：</p>
+<table>
+<thead>
+<tr>
+<th>容易混淆的一对</th>
+<th>区别一句话记住</th>
+<th>深入阅读</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>post</code> / <code>postEvent</code> vs <code>send</code></td>
+<td><code>post</code> / <code>postEvent</code> <strong>只入队</strong>，状态此时还没变；Python <code>send</code> 会入队并<strong>立刻处理一批事件</strong></td>
+<td><a href="../how_to/#选择驱动方式">选择驱动方式</a></td>
+</tr>
+<tr>
+<td><code>process_events</code> / <code>processEvents</code> vs <code>tick</code></td>
+<td><code>process_events</code> 只消费队列；<code>tick</code> 除了消费队列，还会跑 <code>update</code>、检查超时、收后台动作结果和推进异步清理</td>
+<td><a href="../concepts/#信箱与调度员入队和驱动的区别">核心概念 · 信箱与调度员</a></td>
+</tr>
+<tr>
+<td><code>stop()</code> vs <code>reset()</code></td>
+<td>都会退出活跃状态并清空事件队列，也都<strong>保留共享数据/根黑板</strong>；区别在于 <code>stop()</code> <strong>保留复合状态历史</strong>，<code>reset()</code> <strong>清空历史</strong></td>
+<td><a href="../how_to/#数据放在哪里参数黑板与重置影响">数据放在哪里</a></td>
+</tr>
+<tr>
+<td><code>ctx.params</code> / <code>event.payload</code> vs <code>ctx.data</code> / <code>blackboard()</code></td>
+<td>前者是“本次事件带来的一次性参数”，下次事件就没了；后者是“跨状态长期共享的字典/根黑板”</td>
+<td><a href="../concepts/#数据存哪里参数黑板与共享字典">核心概念 · 数据存哪里</a></td>
+</tr>
+<tr>
+<td><code>switch</code> / <code>Graceful</code> vs <code>force</code> / <code>ForceImmediate</code></td>
+<td>两者优先级分别为 <code>High</code> 与 <code>Critical</code>（满队时后者可挤出较低优先级事件）；C++/ROS 中 <code>Graceful</code> 检查拦截器、<code>isPreemptable</code> 并等待异步收尾，<code>ForceImmediate</code> 跳过这些检查直接切换；Python 中两者都立即切换，仅在优先级和满队挤出上有别</td>
+<td><a href="../how_to/#选择按事件流转还是直接切换任务">事件流转 vs 直接切换</a></td>
+</tr>
+<tr>
+<td>Python <code>action(timeout=...)</code> vs <code>sm.timeout(...)</code></td>
+<td>前者限制<strong>单次动作尝试</strong>的耗时（超时可重试）；后者限制<strong>整个状态驻留总时长</strong>（包含等待与重试间隔）</td>
+<td><a href="../how_to/#设置两种超时">设置两种超时</a></td>
+</tr>
+<tr>
+<td>ROS <code>PostEvent.accepted</code> vs <code>TransitionEvent.accepted</code></td>
+<td><code>PostEvent.accepted</code> 只表示<strong>成功进队列</strong>；<code>TransitionEvent.accepted</code> 才表示引擎最终<strong>接受了这次状态转移</strong></td>
+<td><a href="../ros2_interface/#端点速查">ROS 2 端点速查</a></td>
+</tr>
+<tr>
+<td>ROS <code>RosActionState</code> vs <code>ExecuteTask</code></td>
+<td><code>RosActionState</code> 是<strong>客户端</strong>（让状态机去调用 Nav2 等外部 Action）；<code>ExecuteTask</code> 是<strong>服务端</strong>（让外部节点命令本状态机执行某状态）</td>
+<td><a href="../ros2_interface/#rosactionstate">ROS 2 接口参考</a></td>
+</tr>
+</tbody>
+</table>
 <h2 id="python">Python<a class="headerlink" href="#python" title="本节固定链接">&para;</a></h2>
 <p><code>python -m pip install easy-statemachine</code> 安装发行包，<code>from easy_sm import Machine</code> 导入入口类。以下九个名称由 <code>easy_sm</code> 直接导出。</p>
 <table>

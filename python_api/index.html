@@ -278,6 +278,33 @@
   
   
   
+    <li class="md-nav__item">
+      <a href="../concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    核心概念
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
     
     
     
@@ -294,10 +321,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
         
           
-          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
             
   
   
@@ -315,8 +342,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -466,10 +493,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
         
           
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
             
   
   
@@ -487,8 +514,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_4">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1251,10 +1278,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
         
           
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
             
   
   
@@ -1272,8 +1299,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2041,7 +2068,7 @@
 
 
 <h1 id="python-api-参考--easy_sm-020">Python API 参考 · easy_sm 0.2.0<a class="headerlink" href="#python-api-参考--easy_sm-020" title="本节固定链接">&para;</a></h1>
-<p><a href="https://dmoud.github.io/Easy-statemachine/">文档首页</a> · <a href="#安装">安装</a> · <a href="../python_tutorial/#第一台状态机">第一台状态机</a> · <a href="../python_tutorial/">七个实战程序</a> · <a href="../python_tutorial/#按现象排查">按现象排查</a> · <a href="https://pypi.org/project/easy-statemachine/0.2.0/">PyPI</a></p>
+<p><a href="https://dmoud.github.io/Easy-statemachine/">文档首页</a> · <a href="https://dmoud.github.io/Easy-statemachine/concepts/">核心概念</a> · <a href="#安装">安装</a> · <a href="../python_tutorial/#第一台状态机">第一台状态机</a> · <a href="../python_tutorial/">七个实战程序</a> · <a href="../python_tutorial/#按现象排查">按现象排查</a> · <a href="https://pypi.org/project/easy-statemachine/0.2.0/">PyPI</a></p>
 <p>安装名是 <code>easy-statemachine</code>，导入名是 <a href="https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_python/easy_sm/__init__.py"><code>easy_sm</code></a>。Python 负责声明、业务数据和回调，C++14 核心负责分层状态、历史、事件队列和任务切换。无需安装 ROS 或 colcon。每个 Python 示例都能单独运行。</p>
 <table>
 <thead>
@@ -2129,6 +2156,12 @@
 <p>要求 CPython 3.10 或更新版本。发布流程为标准 CPython 3.10 至 3.15 构建 Windows x64、Linux x86-64 和 ARM64、macOS Intel 和 Apple 芯片的 wheel。安装匹配的 wheel 无需编译。如需从源码编译，请准备 C++14 编译器及对应版本的 Python 开发头文件。pip 会在构建环境中安装 pybind11 和 scikit-build-core，并在需要时安装 CMake 和 Ninja。</p>
 <p>Windows 从源码构建可使用带有“使用 C++ 的桌面开发”组件的 Visual Studio 开发者终端。若导入时报缺少 <code>MSVCP140.dll</code> 等运行库，请安装 <a href="https://aka.ms/vs/17/release/vc_redist.x64.exe">Microsoft Visual C++ x64 运行库</a>。源码安装完成后，可以在仓库根目录运行 <code>python easy_sm_python/examples/patrol.py</code>。</p>
 <h2 id="三种写法可以混用">三种写法可以混用<a class="headerlink" href="#三种写法可以混用" title="本节固定链接">&para;</a></h2>
+<p>不知道用字典、三元组还是 <code>on()</code> 声明状态图？按习惯选就行——它们底层写入同一张转移表，字典或三元组均可与 <code>on()</code> 自由混搭（复合状态需用字典声明）：</p>
+<ul>
+<li><strong>嵌套字典</strong>：固定路线和父子嵌套（<code>$states</code> / <code>$initial</code> / <code>$history</code>）最直观，一眼看清结构；</li>
+<li><strong><code>sm.on(源, 事件, 目标, guard=...)</code></strong>：需要给边加条件守卫，或者在代码里按条件动态补充规则时用它；</li>
+<li><strong>三元组列表 <code>[("idle", "go", "moving"), ...]</code></strong>：规则来自配置表、CSV 或自动生成时最顺手。</li>
+</ul>
 <h3 id="machine">Machine<a class="headerlink" href="#machine" title="本节固定链接">&para;</a></h3>
 <p><code>Machine(initial: str, transitions=None, *, max_queue_size: int = 256, trace_capacity: int = 0)</code></p>
 <p>创建一台未启动的状态机。可先用字典列出主要转移，再用 <a href="#machineon"><code>on()</code></a> 增补规则，最后用装饰器添加业务行为。</p>
@@ -2270,6 +2303,7 @@
 <li>含 <code>/</code> 的目标是完整路径。在上例首次 <code>robot.send()</code> 前添加 <code>robot.on("patrol/moving", "skip", "inspecting")</code>，目标会解析为 <code>patrol/inspecting</code>。注册装饰器和直接切换使用完整名称，例如 <code>@robot.enter("patrol/moving")</code>。</li>
 </ul>
 <h2 id="驱动和查询">驱动和查询<a class="headerlink" href="#驱动和查询" title="本节固定链接">&para;</a></h2>
+<p>新手选哪个驱动方法，一句话就能分清：日常单步发事件并立刻看结果用 <strong><code>send()</code></strong>；在其他线程或回调里只入队不立刻切换用 <strong><code>post()</code></strong>（回调里用 <code>ctx.post()</code>）；纯事件循环消费队列用 <strong><code>process_events()</code></strong>；只要用到了 <code>update</code>、<code>action</code> 或 <code>timeout</code>，就在主循环里定期调 <strong><code>tick()</code></strong>；需要跳过转移边直接切到某状态时用 <strong><code>switch()</code></strong> 或 <strong><code>force()</code></strong>。</p>
 <table>
 <thead>
 <tr>
@@ -2413,7 +2447,7 @@
 <h3 id="machineexit">Machine.exit<a class="headerlink" href="#machineexit" title="本节固定链接">&para;</a></h3>
 <p><code>exit(state: str) -&gt; Callable[[Handler], Handler]</code> 返回装饰器。使用 <code>@sm.exit("moving")</code> 在离开指定状态时调用回调，顺序从子到父。普通返回值会被忽略。不要在由 <code>stop()</code> 或 <code>reset()</code> 触发的退出回调中再投递事件。</p>
 <h3 id="context">Context<a class="headerlink" href="#context" title="本节固定链接">&para;</a></h3>
-<p>驱动线程传给生命周期回调和守卫的快照。进入回调中，<code>sm.state</code> 可能仍指向上一个已发布状态，此时用 <code>ctx.state</code> 查看正在执行的状态。</p>
+<p>驱动线程传给生命周期回调和守卫的快照（属性不可重新赋值）。<strong>新手最容易困惑的一点</strong>：在 <code>enter</code> 回调里查 <code>sm.state</code>，看到的可能还是上一步的旧状态——因为引擎要等目标整条路径全部进入完毕才会发布新快照。因此在回调内部，请始终用 <strong><code>ctx.state</code></strong> 确认当前正在执行哪个状态，用 <strong><code>ctx.params</code></strong> 读本次事件附带的参数，用 <strong><code>ctx.data</code></strong> 读写跨状态共享数据。</p>
 <table>
 <thead>
 <tr>
@@ -2478,7 +2512,10 @@
 </ol>
 <p>全局守卫看到当前叶子的 <code>ctx.state</code>，其他守卫看到规则所在的状态。各条守卫有独立的参数字典浅拷贝。建议守卫只读数据，将业务动作放到进入或更新回调。</p>
 <h2 id="后台动作与超时">后台动作与超时<a class="headerlink" href="#后台动作与超时" title="本节固定链接">&para;</a></h2>
-<p>使用 <a href="#machineaction"><code>action</code></a> 让耗时函数在后台执行，用 <a href="#machinetimeout"><code>timeout</code></a> 限制整段状态的驻留时间。<strong>两者都需要周期调用 <code>tick()</code></strong>。单独调用 <code>send()</code> 或 <code>process_events()</code> 不会收取结果、推进重试或检查时限。</p>
+<p>使用 <a href="#machineaction"><code>action</code></a> 让耗时函数在后台执行，用 <a href="#machinetimeout"><code>timeout</code></a> 限制整段状态的驻留时间。<strong>两者都需要主循环周期调用 <code>tick()</code></strong>——单独调用 <code>send()</code> 或 <code>process_events()</code> 不会收取后台结果、推进重试或检查时限。</p>
+<blockquote>
+<p><strong>普通函数 vs <code>async def</code> 怎么写才容易取消？</strong> 同步动作需要等待时，推荐用 <code>ctx.cancel_event.wait(秒数)</code> 代替 <code>time.sleep(秒数)</code>，退出状态或超时能立刻唤醒；<code>async def</code> 协程使用 <code>await asyncio.sleep(...)</code> 等可等待对象，取消时会收到 <code>asyncio.CancelledError</code>。两者都会在后台独立工作线程里运行，不会卡住主循环。</p>
+</blockquote>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">easy_sm</span><span class="w"> </span><span class="kn">import</span> <span class="n">ActionContext</span><span class="p">,</span> <span class="n">Machine</span>
@@ -2611,6 +2648,7 @@
 <p>为整个状态设置驻留时限，返回当前机器。<code>seconds</code> 必须是正有限数，覆盖所有动作尝试、等待和重试间隔。达到阈值后由周期更新产生一次事件，即使守卫拒绝也不会重复触发。重入后重新计时。同一状态可设置不同事件，重复注册同名计时器会抛出 <code>ValueError</code>。</p>
 <p>超时事件和动作结果都绑定本次进入编号，沿用全局、叶子、父级的匹配顺序。计时器只产生事件，要取消仍在运行的动作，需配置对应的离开转移。父子状态同时有动作时建议使用不同的事件名，例如 <code>stage_done</code> 和 <code>step_done</code>，以免子状态先处理父级的结果。</p>
 <h2 id="任务选择">任务选择<a class="headerlink" href="#任务选择" title="本节固定链接">&para;</a></h2>
+<p>当你手头有一组候选任务（各自有耗时、路程和收益），想在“剩余时间扣掉返程预留时间”的预算里挑出下一步最划算的一个事件时，用 <code>Task</code> + <code>choose_task</code>。它像机器人倒计时做题：先淘汰来不及做完的，再默认挑每秒收益 <code>reward / cost</code> 最高的那一道，<strong>只返回选中的事件名（或 <code>None</code>），不会自己修改状态机</strong>。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">easy_sm</span><span class="w"> </span><span class="kn">import</span> <span class="n">Task</span><span class="p">,</span> <span class="n">choose_task</span>
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="n">tasks</span> <span class="o">=</span> <span class="p">[</span>  <span class="c1"># 路程用米，耗时用秒</span>

@@ -278,6 +278,33 @@
   
   
   
+    <li class="md-nav__item">
+      <a href="../concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    核心概念
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
     
     
     
@@ -294,10 +321,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
         
           
-          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
             
   
   
@@ -315,8 +342,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -466,10 +493,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
         
           
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
             
   
   
@@ -487,8 +514,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_4">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1002,10 +1029,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
         
           
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
             
   
   
@@ -1023,8 +1050,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1543,10 +1570,18 @@
 
 
 <h1 id="ros-2-接口参考">ROS 2 接口参考<a class="headerlink" href="#ros-2-接口参考" title="本节固定链接">&para;</a></h1>
-<p><a href="../">文档首页</a> · <a href="../ros2_tutorial/">ROS 2 入门教程</a> · <a href="../core_api/">核心接口</a> · <a href="../architecture/">系统架构</a></p>
+<p><a href="../">文档首页</a> · <a href="../concepts/">核心概念</a> · <a href="../ros2_tutorial/">ROS 2 入门教程</a> · <a href="../core_api/">核心接口</a> · <a href="../architecture/">系统架构</a></p>
 <p><code>easy_sm_msgs</code> 用 <code>rosidl_default_generators</code> 定义 4 个消息、4 个服务和 1 个动作，引用 <code>builtin_interfaces</code> 和 <code>action_msgs</code>。<code>easy_sm_ros</code> 在 ROS 2 Jazzy 中提供 C++17 适配器，命名空间为 <code>easy_sm::ros</code>，导出的 CMake 目标为 <code>easy_sm_ros::easy_sm_ros</code>。纯 C++14 核心可以独立使用。</p>
 <h2 id="端点速查">端点速查<a class="headerlink" href="#端点速查" title="本节固定链接">&para;</a></h2>
 <p>默认前缀 <code>~/</code> 表示节点私有命名空间。运行 <code>ros2 run easy_sm_ros sm_node</code> 时将 <code>~</code> 换成 <code>/easy_sm_node</code>。巡检示例使用 <code>/patrol_demo_node</code>。自定义节点名和命名空间会改变实际路径。</p>
+<blockquote>
+<p><strong>一分钟分清这 7 个端点怎么配合</strong>：</p>
+<ul>
+<li><strong>看状态</strong>：订阅 <code>~/status</code>（锁存最新快照），或调用 <code>~/get_status</code>（还能顺便看根黑板键值）；</li>
+<li><strong>看流水与画图</strong>：订阅 <code>~/transitions</code> 看实时跳变和拒绝原因，调用 <code>~/list_states</code> 导出 Mermaid / DOT 状态图；</li>
+<li><strong>下发控制</strong>：按状态图发事件调 <code>~/post_event</code>（只确认入队）；直接点名切状态调 <code>~/switch_task</code>（等切换结算）；派发任务并一直盯到干完用 <code>~/execute_task</code>（Action）。</li>
+</ul>
+</blockquote>
 <table>
 <thead>
 <tr>
@@ -1606,7 +1641,7 @@
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>string value      # 字符串化后的参数或黑板值
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>string type_hint  # 可选类型提示（如 bool、int、int64、double、string）
 </code></pre></div>
-<p>服务和动作通过 <code>KeyValue[] params</code> 传参。<code>key</code> 必须非空，<code>value</code> 始终是字符串，<code>type_hint</code> 决定写入事件载荷黑板时的 C++ 类型。</p>
+<p>服务和动作通过 <code>KeyValue[] params</code> 传参。新手记住两条规则即可：① <code>key</code> 必须非空，<strong><code>value</code> 哪怕是数字或布尔也始终写成字符串</strong>（如 <code>'3'</code>、<code>'true'</code>），由 <code>type_hint</code> 决定写入事件载荷黑板时的 C++ 类型；② 这些参数随触发事件传递（在 <code>ctx.triggerEvent()-&gt;payload</code> 中读取），<strong>不会自动写进全局根黑板</strong>。</p>
 <table>
 <thead>
 <tr>
@@ -2265,7 +2300,7 @@
 </code></pre></div>
 <p><code>node()</code> 是 <code>nodeInterfaces()</code> 的别名，返回接口集合的只读引用。</p>
 <h3 id="rosactionstate">RosActionState<a class="headerlink" href="#rosactionstate" title="本节固定链接">&para;</a></h3>
-<p>头文件 <a href="https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_ros/include/easy_sm_ros/ros_action_state.hpp">easy_sm_ros/ros_action_state.hpp</a>。<code>RosActionState&lt;ActionT&gt;</code> 让状态作为客户端调用外部动作，例如导航。向本机提交任务使用的是<a href="#executetask">桥接器的 ExecuteTask 服务端</a>。</p>
+<p>头文件 <a href="https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_ros/include/easy_sm_ros/ros_action_state.hpp">easy_sm_ros/ros_action_state.hpp</a>。<code>RosActionState&lt;ActionT&gt;</code> 是<strong>客户端基类</strong>——让状态机里的某个状态去调用外部 ROS 2 Action（例如让机器人去调 Nav2 导航）。注意区别方向：外部节点命令本状态机执行任务用的是 <a href="#executetask">桥接器的 ExecuteTask 服务端</a>，而状态机内部主动调用别的 Action 用 <code>RosActionState</code>。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1">// 状态进入时向指定的动作服务端发送目标</span>
 <a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="n">RosActionState</span><span class="p">(</span><span class="n">easy_sm</span><span class="o">::</span><span class="n">core</span><span class="o">::</span><span class="n">StateId</span><span class="w"> </span><span class="n">id</span><span class="p">,</span>
 <a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="w">               </span><span class="n">RosNodeInterfaces</span><span class="w"> </span><span class="n">node_interfaces</span><span class="p">,</span>
@@ -2307,7 +2342,7 @@
 <p>收到抢占请求后，已结束的目标返回 <code>PreemptAck::Immediate</code>。仍在进行的目标异步发送 <code>async_cancel_goal</code> 并返回 <code>PreemptAck::AsyncCleanup</code>，尚未拿到句柄时在受理后补发取消。退出时使本次世代失效，尝试取消未结束的目标，并对持有的句柄调用 <code>stop_callbacks</code>。</p>
 <p>实际子类可参考 <a href="https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_examples/include/easy_sm_examples/patrol_states.hpp">NavigateToPoseState</a>。</p>
 <h3 id="rosservicestate">RosServiceState<a class="headerlink" href="#rosservicestate" title="本节固定链接">&para;</a></h3>
-<p>头文件 <a href="https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_ros/include/easy_sm_ros/ros_service_state.hpp">easy_sm_ros/ros_service_state.hpp</a>。<code>RosServiceState&lt;SrvT&gt;</code> 在进入时异步调用外部服务，使用共享指针管理状态对象和请求。</p>
+<p>头文件 <a href="https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_ros/include/easy_sm_ros/ros_service_state.hpp">easy_sm_ros/ros_service_state.hpp</a>。<code>RosServiceState&lt;SrvT&gt;</code> 是<strong>客户端基类</strong>——在进入状态时非阻塞调用外部 ROS 2 Service（例如标定或查询服务），自动处理弱引用防悬空、执行世代隔离与超时/退出时的挂起请求清理。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1">// 指定服务名、请求超时和可选回调组</span>
 <a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="n">RosServiceState</span><span class="p">(</span><span class="n">easy_sm</span><span class="o">::</span><span class="n">core</span><span class="o">::</span><span class="n">StateId</span><span class="w"> </span><span class="n">id</span><span class="p">,</span>
 <a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="w">                </span><span class="n">RosNodeInterfaces</span><span class="w"> </span><span class="n">node_interfaces</span><span class="p">,</span>
