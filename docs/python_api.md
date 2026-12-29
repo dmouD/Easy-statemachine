@@ -147,3 +147,5 @@ python -m pytest -q easy_sm_python/tests
 ```
 
 GitHub Actions 的 `Python wheels and PyPI` 工作流默认只构建并验证，生成源码包及各平台 wheel。可在仓库的 Actions 页面手动运行。正式发布时在 `main` 运行并启用 `publish`。发布任务使用独立的 `pypi` 环境和短期身份凭据，工作流文件名为 `python-release.yml`。首次发布由项目所有者在 [PyPI 可信发布设置](https://pypi.org/manage/account/publishing/) 完成授权。后续发布先更新 `pyproject.toml` 的版本号。
+
+Apple 芯片构建默认使用 `macos-26` 原生运行器，也可选择 `macos-15`。两种原生主机都无法分配时，可把 `macos_arm_runner` 设为 `macos-15-intel`，通过 [cibuildwheel 的 macOS 交叉编译](https://cibuildwheel.pypa.io/en/latest/platforms/) 生成 ARM64 版本。该模式会校验二进制架构和 Python 初始化入口，Intel 主机无法执行 ARM64 版本的运行时测试。

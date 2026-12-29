@@ -8,6 +8,15 @@ on:
         type: boolean
         required: true
         default: false
+      macos_arm_runner:
+        description: Apple 芯片构建主机，只有原生运行器不可用时才选 Intel 交叉编译
+        type: choice
+        required: true
+        default: macos-26
+        options:
+          - macos-26
+          - macos-15
+          - macos-15-intel
 
 # 默认任务只能读取仓库，发布任务单独申请短期身份凭据
 permissions:
@@ -41,9 +50,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 每种平台均在原生运行器上安装二进制包并执行全套 Python 测试
-        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2025, macos-15, macos-15-intel]
-    runs-on: ${{ matrix.os }}
+        # 用独立目标名标识 Apple 芯片包，避免借用 Intel 主机时覆盖同名产物
+        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2025, macos-15-intel, macos-arm64]
+    runs-on: ${{ matrix.os == 'macos-arm64' && inputs.macos_arm_runner || matrix.os }}
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # 第八版
         with:
@@ -54,7 +63,23 @@ jobs:
         run: tar -xzf source/*.tar.gz --strip-components=1
       - uses: pypa/cibuildwheel@c00fd09edf27d24e38c7ca523f71e198115bee93 # 第四版
         env:
-          CIBW_ARCHS: native
+          CIBW_ARCHS: ${{ matrix.os == 'macos-arm64' && 'arm64' || 'native' }}
+      - name: 校验 Apple 芯片扩展的架构和 Python 入口
+        if: matrix.os == 'macos-arm64'
+        shell: bash
+        run: |
+          # 在 Intel 主机交叉编译时无法原生运行 arm64 测试，保留显式提示
+          if [[ "$(uname -m)" != arm64 ]]; then
+            echo "::warning::仅执行 arm64 二进制检查，未在 Apple 芯片上运行测试"
+          fi
+          for wheel in wheelhouse/*_arm64.whl
+          do
+            # 每个解释器的扩展独立解压，避免混用不同版本的模块
+            folder="$(mktemp -d)"
+            unzip -q "$wheel" 'easy_sm/_native*.so' -d "$folder"
+            test "$(lipo -archs "$folder"/easy_sm/_native*.so)" = arm64
+            nm -gU "$folder"/easy_sm/_native*.so | grep -E ' _PyInit__native$'
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # 第七版
         with:
           name: dist-${{ matrix.os }}
