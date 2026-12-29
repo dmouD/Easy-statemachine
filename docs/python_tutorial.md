@@ -4,13 +4,13 @@
 
 本教程从两条转移规则开始，最后用同一段巡检流程跑出这三种结果。所有例子只模拟任务状态，在普通电脑上就能运行，无需 ROS 或机器人硬件。
 
-**阅读路线**　[安装](#安装与自检) · [第一台状态机](#第一台状态机) · [混用三种写法](#混用三种写法) · [回调中的后续事件](#回调中的后续事件) · [回充后恢复巡检](#回充后恢复巡检) · [接入自己的程序](#接入自己的程序) · [调试与恢复](#调试与恢复)
+**阅读路线**　[安装](#安装与自检) · [第一台状态机](#第一台状态机) · [混用三种写法](#混用三种写法) · [回调中的后续事件](#回调中的后续事件) · [回充后恢复巡检](#回充后恢复巡检) · [接入自己的程序](#接入自己的程序) · [调试与恢复](#调试与恢复) · [后台动作和回放](#按剩余时间选择巡检任务)
 
 每个 Python 代码块都是独立的小程序，保存为 UTF-8 文件后运行即可。想先看完整案例，可以直接打开 [resume_patrol.py](../easy_sm_python/examples/resume_patrol.py)。查方法签名、参数和限制时请看 [Python 接口参考](python_api.md)。
 
 ## 安装与自检
 
-本教程用 [easy-statemachine 0.1.0](https://pypi.org/project/easy-statemachine/0.1.0/) 验证，建议使用标准 CPython 3.10 至 3.15。安装名是 `easy-statemachine`，代码里的导入名是 `easy_sm`。匹配系统和 Python 版本的 wheel 已经包含 C++ 核心。
+本教程用 [easy-statemachine 0.2.0](https://pypi.org/project/easy-statemachine/0.2.0/) 验证，建议使用标准 CPython 3.10 至 3.15。安装名是 `easy-statemachine`，代码里的导入名是 `easy_sm`。匹配系统和 Python 版本的 wheel 已经包含 C++ 核心。
 
 在一个空目录中打开终端。如果已经在使用虚拟环境，直接跳到安装命令。
 
@@ -31,11 +31,11 @@ python3 -m venv .venv
 **安装并确认版本**
 
 ```sh
-python -m pip install "easy-statemachine==0.1.0"
+python -m pip install "easy-statemachine==0.2.0"
 python -c "from easy_sm import Machine; from importlib.metadata import version; print(version('easy-statemachine'))"
 ```
 
-看到 `0.1.0` 表示当前解释器已经能加载原生扩展。若 PowerShell 限制激活脚本，可以把后续命令开头的 `python` 换成 `.\.venv\Scripts\python.exe`。不要把自己的脚本命名为 `easy_sm.py`，以免遮住安装好的包。
+看到 `0.2.0` 表示当前解释器已经能加载原生扩展。若 PowerShell 限制激活脚本，可以把后续命令开头的 `python` 换成 `.\.venv\Scripts\python.exe`。不要把自己的脚本命名为 `easy_sm.py`，以免遮住安装好的包。
 
 ## 第一台状态机
 
@@ -164,7 +164,7 @@ sm.stop()
 - `ctx.params` 只携带这次事件的参数。`go` 触发进入回调时可以读取目标和速度。周期更新没有触发事件，此时 `ctx.event` 是 `None`，`ctx.params` 是空字典。
 - `ctx.data` 和 `sm.data` 指向同一个字典。进入时把目标保存进去，此后的更新和其他状态都能读取它。每台机器有自己的字典。
 
-如果规则来自表格，也可以写成 `Machine("idle", [("idle", "go", "moving")])`。字典、三元组和 `on()` 最终使用同一张转移表，同一对源状态和事件只需要声明一次。
+如果规则来自表格，也可以写成 `Machine("idle", [("idle", "go", "moving")])`。字典、三元组和 `on()` 最终使用同一张转移表，同一对源状态和事件只能有一条无条件规则。需要根据传入参数选择不同目标时，可以用本教程末尾的 `guard=`。
 
 ## 回调中的后续事件
 
@@ -461,13 +461,112 @@ stateDiagram-v2
 | 现象 | 先检查哪里 | 处理办法 |
 |---|---|---|
 | `ModuleNotFoundError: No module named 'easy_sm'` | 运行脚本的 Python 是否和安装时相同 | 用 `python -m pip show easy-statemachine` 检查安装位置，再用 `python -c "import sys; print(sys.executable)"` 核对解释器 |
-| 注册时报 `Duplicate transition` | 三元组、`on()` 或混用写法中是否重复注册 | 每个源状态和事件组合只保留一条规则 |
+| 注册时报 `Duplicate transition` | 三元组、`on()` 或混用写法中是否重复注册 | 同组条件用 `guard=` 按顺序注册，只保留一条无条件规则并放在最后 |
 | 字典里的规则意外消失 | 同一层是否写了两次同名的键 | Python 会在构造字典时保留最后一个值，状态机看不到被覆盖的部分。把同一状态的事件合到一起 |
 | 注册时报 `before starting` | 是否已经调用了 `post()`、`send()`、`tick()` 或 `start()` | 把声明移到首次驱动之前，或重新构造机器 |
 | `post()` 之后没动 | 事件是否还在排队 | 调用 `process_events()` 或 `tick()` |
 | `send()` 之后没动 | 查看 `sm.path` 和 `sm.graph()`，核对实际事件名 | 检查源状态、目标路径及是否有同名全局规则 |
 | 回调报 `already being driven` | 是否在回调中再次调用驱动方法 | 使用 `ctx.post()` 或从更新回调返回事件名 |
 | 报 `QueueFull` | 事件生产速度是否超过处理速度 | 检查循环投递、缩短回调、增加驱动频率 |
+
+## 按剩余时间选择巡检任务
+
+0.2.0 可以把耗时操作放到后台，让主线程继续检查事件和超时。这个例子把前面几节连在一起，先选任务，再处理丢帧，最后检查结果并回放决策。只要安装了本节使用的版本，就可以在普通电脑上运行。
+
+假设还剩 12 秒，返程必须留 3 秒，速度是每秒 1 米。近处目标需要 3 秒移动和 2 秒识别，远处目标要 12 秒移动和 4 秒识别。即使远处收益更高，这轮也只来得及检查近处。这里的收益是示例参数，业务可以换成自己的评分方式。
+
+把程序保存为 `mission.py` 后执行 `python mission.py`。仓库内的 [完整脚本](../easy_sm_python/examples/mission.py) 与下面的代码一致。
+
+```python
+"""用模拟巡检演示任务选择、后台重试、条件转移和离线回放"""
+
+import asyncio
+import time
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from easy_sm import ActionContext, Machine, Task, Transition, choose_task, replay_trace
+
+
+def main() -> None:
+    """优先检查时间预算内的目标，只有识别结果可信时才确认完成"""
+    # 预留返程时间后，远处目标超出本轮预算
+    tasks = (
+        Task("near", duration=2, distance=3, reward=5),
+        Task("far", duration=4, distance=12, reward=20),
+    )
+    sm = Machine("plan", trace_capacity=32)  # 最多保留最近三十二条转移
+    sm.on("plan", "near", "scan").on("plan", "far", "travel")
+    sm.on("plan", "skip", "return")
+    sm.on("scan", "failed", "return").on("scan", "expired", "return")
+    sm.timeout("scan", 8, "expired")
+
+    @sm.update("plan")
+    def plan() -> str:
+        """选择下一步事件，预算不足时直接返程"""
+        return choose_task(tasks, remaining=12, speed=1, reserve=3) or "skip"
+
+    @sm.action("scan", success="seen", timeout=3, retries=1, retry_delay=0.01)
+    async def scan(ctx: ActionContext) -> float:
+        """第一次模拟丢帧，第二次返回识别置信度"""
+        await asyncio.sleep(0.01)
+        if ctx.attempt == 1:
+            raise TimeoutError("模拟相机丢帧")
+        return 0.96
+
+    def confident() -> bool:
+        """只允许本次已经结算并通过阈值检查的结果进入完成状态"""
+        result = sm.action_result("scan")  # 驱动线程读取工作线程交回的结果
+        return result is not None and result.ok and result.value >= 0.9
+
+    sm.on("scan", "seen", "done", guard=confident)
+    sm.on("scan", "seen", "return")
+
+    @sm.observe
+    def report(record: Transition) -> None:
+        """按实际转移顺序打印每次决策"""
+        print(record.source, record.event, record.state)
+
+    try:
+        while sm.tick() in ("plan", "scan"):
+            time.sleep(0.005)
+        result = sm.action_result("scan")  # 最后一次尝试的结果
+        print("尝试次数", result.attempt if result else 0)
+        print("最终状态", sm.status().state)
+    finally:
+        sm.stop()
+
+    with TemporaryDirectory() as folder:
+        path = Path(folder) / "mission.jsonl"  # 示例结束时自动清理日志
+        sm.save_trace(path)
+        print("回放", [record.state for record in replay_trace(path)])
+
+
+if __name__ == "__main__":
+    main()
+```
+
+**预期输出**
+
+```text
+plan near scan
+scan seen done
+尝试次数 2
+最终状态 done
+回放 ['scan', 'done']
+```
+
+### 为什么有两次尝试，却只有一次进入扫描状态
+
+1. `choose_task()` 返回事件名 `near`。更新回调把它交给状态机，机器进入 `scan`。
+2. 第一次识别抛出异常。配置了 `retries=1`，下一次尝试仍属于同一次进入，`attempt` 变为 2。重试期间主线程继续 `tick()`。
+3. 第二次返回 0.96，驱动线程收到 `seen`。第一条同名规则的守卫返回真，目标是 `done`。把置信度改为 0.5 后，再运行一次就会走最后的无条件规则，进入 `return`。
+4. `sm.timeout("scan", 8, "expired")` 限制整段扫描的驻留时间。动作自己的 `timeout=3` 只限制单次尝试。实际触发点取决于下一次 `tick()`。
+5. 记录只包含转移判定，重试本身没有切换状态。要查看重试次数可用 `action_result()`。回放不会再启动扫描。
+
+**如何接入真实设备**　先为相机或导航 SDK 设置自身的等待上限。普通后台函数可以检查 `ctx.cancelled`，或通过 `ctx.cancel_event.wait(等待秒数)` 在取消时提前醒来。退出状态会请求取消，已经发给硬件的命令仍要通过对应 SDK 清理。不同状态若共用一个执行器，应由控制模块保证命令互斥。
+
+示例用临时目录保存并立即回放。需要赛后分析时，把最后的临时目录代码改为 `sm.save_trace("mission.jsonl")`，在另一进程中导入 `replay_trace` 并遍历 `replay_trace("mission.jsonl", speed=2)` 就可以双倍速度查看。缓冲区满时会覆盖最早的记录。想保留整场转移，可以通过 `@sm.observe` 把每条记录交给独立的写入线程。
 
 ## 继续练习
 

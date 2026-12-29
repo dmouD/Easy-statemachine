@@ -43,7 +43,8 @@ class Definition:
         """收集全部声明后再解析目标，使同级状态可以前向引用"""
         self.initial = _segment(initial)  # 顶层初始状态
         self.nodes: dict[str, tuple[str, str, str]] = {}  # 父节点、初始子节点、历史模式
-        self.edges: dict[tuple[str, str], str] = {}  # 按源状态及事件查找唯一目标
+        self.edges: list[tuple[str, str, str, int]] = []  # 按声明顺序保留规则及守卫索引
+        self._fallbacks: set[tuple[str, str]] = set()  # 无条件规则封闭同源同事件的匹配列表
         if isinstance(transitions, Mapping):
             # 暂存尚未解析相对目标的字典规则
             pending: list[Edge] = []
@@ -127,10 +128,10 @@ class Definition:
         if _name(name, "target") not in self.nodes:
             raise ValueError(f"Unknown target state: {name!r}")
 
-    def on(self, source: str, event: str, target: str) -> None:
-        """注册一条外部转移，同一个源状态和事件只能指定一次"""
-        key = (_name(source, "source"), event_name(event))  # 转移的唯一标识
-        if key in self.edges:
+    def on(self, source: str, event: str, target: str, guard_index: int = -1) -> None:
+        """同组条件按声明顺序匹配，最后可注册一条无条件回退规则"""
+        key = (_name(source, "source"), event_name(event))  # 共享匹配顺序的规则组
+        if key in self._fallbacks:
             raise ValueError(f"Duplicate transition for {source!r}, {event!r}")
         if source != "*":
             self._validate_state(source)
@@ -139,10 +140,12 @@ class Definition:
         self.add_state(target)
         if source != "*":
             self.nodes.setdefault(source, ("root", "", "none"))
-        self.edges[key] = target  # 保存解析完成的目标路径
+        self.edges.append((source, event, target, guard_index))
+        if guard_index == -1:
+            self._fallbacks.add(key)
 
-    def build(self, capacity: int) -> Engine:
+    def build(self, capacity: int, masks: dict[str, int], trace_limit: int) -> Engine:
         """将有序状态和转移规格交给原生构建器校验及实例化"""
-        nodes = [(name, *spec) for name, spec in self.nodes.items()]  # 完整状态规格
-        edges = [(*key, target) for key, target in self.edges.items()]  # 核心转移规则
-        return Engine(self.initial, nodes, edges, capacity)
+        # 每个状态的回调位标记只需在构建时计算一次
+        nodes = [(name, *spec, masks.get(name, 0)) for name, spec in self.nodes.items()]
+        return Engine(self.initial, nodes, self.edges, capacity, trace_limit)

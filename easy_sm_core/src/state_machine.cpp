@@ -1283,7 +1283,7 @@ class StateMachine::Impl {
       if (node_it == nodes_.end()) {
         continue;
       }
-      StateContext ctx = makeContext(frame, nullptr, buildPathWithRoot());
+      StateContext ctx = makeContext(frame, nullptr);
       UpdateResult res = UpdateResult::Idle;
       try {
         res = node_it->second.state->onUpdate(ctx, dt);
@@ -1399,8 +1399,7 @@ class StateMachine::Impl {
       // 检查所有前置拦截器
       if (!active_stack_.empty()) {
         const StateContext leaf_ctx = makeContext(
-            active_stack_.back(),
-            std::make_shared<const Event>(item.event), buildPathWithRoot());
+            active_stack_.back(), std::make_shared<const Event>(item.event));
         // 拦截器返回的具体拒绝原因
         std::string reject_reason;
         // 拦截器放行结果标记
@@ -1458,9 +1457,8 @@ class StateMachine::Impl {
         if (node_it == nodes_.end()) {
           continue;
         }
-        const StateContext ctx = makeContext(
-            frame, std::make_shared<const Event>(item.event),
-            buildPathWithRoot());
+        const StateContext ctx =
+            makeContext(frame, std::make_shared<const Event>(item.event));
         // 当前活跃帧是否允许被抢占
         bool allow_preempt = true;
         try {
@@ -1553,11 +1551,10 @@ class StateMachine::Impl {
     if (isStoppingOrStopped() || active_stack_.empty()) {
       return;
     }
-    // 当前调度的事件及其共享快照
+    // 当前调度的事件
     const Event& event = item.event;
-    const std::shared_ptr<const Event> ev_ptr =
-        std::make_shared<const Event>(event);
-    const std::vector<StateId> path_with_root = buildPathWithRoot();
+    // 仅在首次匹配到同名规则时创建快照，供后续守卫、拦截器与内部动作共用
+    std::shared_ptr<const Event> ev_ptr;
     // 触发事件时的当前叶子状态标识
     const StateId current_leaf = active_stack_.back().state_id;
     // 当前事件调度时间戳
@@ -1578,17 +1575,28 @@ class StateMachine::Impl {
     auto try_rules = [&](const std::vector<TransitionRule>& rules,
                          std::size_t frame_idx,
                          bool is_global) -> bool {
-      const StateContext ctx =
-          makeContext(active_stack_[frame_idx], ev_ptr, path_with_root);
-      for (std::size_t r = 0; r < rules.size(); ++r) {
+      // 跳过无关事件，未命中的层级无需构造上下文或复制活跃路径
+      const auto matches_event = [&](const TransitionRule& rule) {
+        return rule.event == event.id;
+      };
+      // 从当前层第一条同名规则起，按原优先级和注册顺序尝试守卫
+      auto candidate = std::find_if(rules.begin(), rules.end(), matches_event);
+      if (candidate == rules.end()) {
+        return false;
+      }
+      if (!ev_ptr) {
+        ev_ptr = std::make_shared<const Event>(event);
+      }
+      // 当前层的同名规则共享一个完整上下文
+      const StateContext ctx = makeContext(active_stack_[frame_idx], ev_ptr);
+      found_candidate_rule = true;
+      for (; candidate != rules.end();
+           candidate = std::find_if(candidate + 1, rules.end(), matches_event)) {
         if (isStoppingOrStopped()) {
           return false;
         }
-        const TransitionRule& rule = rules[r];
-        if (rule.event != event.id) {
-          continue;
-        }
-        found_candidate_rule = true;
+        // 当前待判定的同名规则
+        const TransitionRule& rule = *candidate;
         // 转移守卫条件检查结果
         bool guard_ok = true;
         if (rule.guard) {
@@ -1699,8 +1707,7 @@ class StateMachine::Impl {
     // 内部转移语义：不退出与重进任何状态，仅执行转移动作
     if (chosen_rule.kind == TransitionKind::Internal) {
       if (chosen_rule.action) {
-        StateContext action_ctx =
-            makeContext(active_stack_[source_idx], ev_ptr, path_with_root);
+        StateContext action_ctx = makeContext(active_stack_[source_idx], ev_ptr);
         invokeTransitionAction(chosen_rule.action, action_ctx, event);
         if (isStoppingOrStopped()) {
           return;
@@ -1764,9 +1771,11 @@ class StateMachine::Impl {
     // 收集需要异步清理的活跃帧索引及最大抢占宽限时长
     std::vector<std::size_t> cleanup_indices;
     Duration max_timeout = Duration::zero();
+    // 强制切换或无需退出状态时不会调用协作抢占回调
     const std::shared_ptr<const Event> ev_ptr =
-        std::make_shared<const Event>(trigger_event);
-    const std::vector<StateId> path_with_root = buildPathWithRoot();
+        force_immediate || active_stack_.size() <= lca_idx
+            ? nullptr
+            : std::make_shared<const Event>(trigger_event);
 
     for (std::size_t i = active_stack_.size(); i > lca_idx; --i) {
       if (isStoppingOrStopped()) {
@@ -1791,7 +1800,7 @@ class StateMachine::Impl {
       if (node_it == nodes_.end()) {
         continue;
       }
-      StateContext ctx = makeContext(frame, ev_ptr, path_with_root);
+      StateContext ctx = makeContext(frame, ev_ptr);
       PreemptAck ack = PreemptAck::Immediate;
       try {
         ack = node_it->second.state->onPreemptRequested(ctx, reason);
@@ -1854,7 +1863,6 @@ class StateMachine::Impl {
 
     const std::shared_ptr<const Event> ev_ptr =
         std::make_shared<const Event>(pending_preempt_.trigger_event);
-    const std::vector<StateId> path_with_root = buildPathWithRoot();
     std::vector<std::size_t> remaining;
 
     for (std::size_t k = 0; k < pending_preempt_.cleanup_indices.size(); ++k) {
@@ -1872,7 +1880,7 @@ class StateMachine::Impl {
       if (node_it == nodes_.end()) {
         continue;
       }
-      StateContext ctx = makeContext(frame, ev_ptr, path_with_root);
+      StateContext ctx = makeContext(frame, ev_ptr);
       PreemptCleanupStatus status = PreemptCleanupStatus::CleanedUp;
       try {
         status = node_it->second.state->onPreemptUpdate(ctx, dt);
@@ -2052,8 +2060,7 @@ class StateMachine::Impl {
       const std::unordered_map<StateId, StateNode>::const_iterator node_it =
           nodes_.find(frame.state_id);
       if (node_it != nodes_.end()) {
-        StateContext ctx =
-            makeContext(frame, trigger_event, buildPathWithRoot());
+        StateContext ctx = makeContext(frame, trigger_event);
         try {
           node_it->second.state->onExit(ctx);
         } catch (const std::exception& ex) {
@@ -2098,8 +2105,7 @@ class StateMachine::Impl {
       active_stack_.emplace_back(state_id, epoch, local_bb, now);
       queue_core_->addActiveEpoch(epoch);
 
-      StateContext ctx = makeContext(active_stack_.back(), trigger_event,
-                                     buildPathWithRoot());
+      StateContext ctx = makeContext(active_stack_.back(), trigger_event);
       try {
         node.state->onEnter(ctx);
       } catch (const std::exception& ex) {
@@ -2331,8 +2337,7 @@ class StateMachine::Impl {
 
   // 为指定活跃帧构造统一执行上下文
   StateContext makeContext(const ActiveFrame& frame,
-                           const std::shared_ptr<const Event>& trigger_event,
-                           const std::vector<StateId>& path_with_root) const {
+                           const std::shared_ptr<const Event>& trigger_event) const {
     StateContextInit init;
     init.sink = queue_core_;
     init.root_blackboard = root_blackboard_;
@@ -2340,7 +2345,8 @@ class StateMachine::Impl {
     init.cancel_token = frame.cancel_source.token();
     init.epoch = frame.epoch;
     init.state_id = frame.state_id;
-    init.active_state_path = path_with_root;
+    // 直接接收临时向量的所有权，避免再复制一遍状态路径
+    init.active_state_path = buildPathWithRoot();
     init.trigger_event = trigger_event;
     init.enter_time = frame.enter_time;
     init.clock = clock_;
@@ -2353,8 +2359,7 @@ class StateMachine::Impl {
       const std::shared_ptr<const Event>& trigger_event,
       TimePoint now) const {
     if (!active_stack_.empty()) {
-      return makeContext(active_stack_.back(), trigger_event,
-                         buildPathWithRoot());
+      return makeContext(active_stack_.back(), trigger_event);
     }
     StateContextInit init;
     init.sink = queue_core_;

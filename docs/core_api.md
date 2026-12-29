@@ -16,9 +16,13 @@
 | `enter`、`update`、`exit` 装饰器 | 转发 `StateBase` 和 `CompositeState` 的生命周期回调，复制上下文供 Python 使用 |
 | `post`、`send`、`tick` | `postEvent`、入队后调用 `processEvents`、`tick`。更新返回的事件通过 `postEventIfCurrent` 校验执行世代 |
 | `switch`、`force` | 调用 `switchTask`，分别使用 `Graceful` 和 `ForceImmediate` 再处理事件 |
+| `on(..., guard=...)` | 将条件索引绑定到 `TransitionRule::guard`，按核心的全局优先、逐级冒泡规则求值 |
+| `action`、`timeout` | 在 Python 侧管理后台动作和状态驻留计时，更新时由 `postEventIfCurrent` 提交带执行世代的结果 |
+| `status()`、`state` | 分别读取最近发布的活跃路径、驻留时间与候选事件，或仅调用 `currentState()` 读取叶子 |
+| `observe`、`trace` | 按需接入 `IStateMachineObserver`，转发核心的接受或拒绝记录，不持有 Python 业务参数 |
 | `graph` | 使用 `MermaidExporter` 或 `DotExporter` 导出原生状态图 |
 
-Python 对象保存在 Python 侧的共享字典和参数表中，事件黑板携带参数索引。Python 回调抛错时绑定层会请求核心安全停止，并在驱动调用返回时重新抛出原始异常。上述行为仅适用于 Python 接口。
+Python 对象保存在 Python 侧的共享字典和参数表中，事件黑板携带参数索引。同步生命周期回调或守卫抛错时，绑定层请求核心停机，并在驱动调用返回时重新抛出原始异常。后台动作与观测器的异常处理见 [Python 接口参考](python_api.md#后台动作与超时)。上述行为仅适用于 Python 接口。
 
 ## 普通 C++ 项目接入
 

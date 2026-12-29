@@ -6,9 +6,9 @@ A production-grade C++ Hierarchical State Machine (HSM) library for robotic mult
 
 ## Python quick start
 
-The [hands-on Python tutorial](docs/python_tutorial.md) (in Chinese) walks through six runnable examples, from sending an event to resuming an interrupted patrol.
+The [hands-on Python tutorial](docs/python_tutorial.md) (in Chinese) walks through seven runnable examples, from sending an event to replaying a mission.
 
-Use CPython 3.10 or later. Run `python -m pip install easy-statemachine` to install from PyPI. A matching wheel includes the native core and requires no ROS installation. To build from source, run `python -m pip install .` from the repository root with a C++14 compiler.
+Use CPython 3.10 or later. Run `python -m pip install --upgrade easy-statemachine` to install from PyPI. A matching wheel includes the native core and requires no ROS installation. To build from source, run `python -m pip install .` from the repository root with a C++14 compiler.
 
 ```python
 from easy_sm import Machine
@@ -25,6 +25,8 @@ assert sm.state == "moving"
 ```
 
 You can mix a transition table, `on()` calls and lifecycle decorators. From a source checkout, run `python easy_sm_python/examples/resume_patrol.py` to compare history modes. See the [Python package guide](easy_sm_python/README.md) for more.
+
+Python 0.2.0 adds guards, background actions, timeouts and retries, live observation, JSON Lines replay and task selection. Run `python easy_sm_python/examples/mission.py` to [choose a target, retry a dropped frame and replay the decisions](easy_sm_python/examples/mission.py).
 
 ---
 
@@ -132,7 +134,7 @@ Easy-statemachine/
 |---|---|
 | [Architecture Design](docs/architecture.md) | 4-package layered boundaries, HSM/LCA transitions & history semantics, RTC locking model, bounded priority queue & two-phase preemption protocol |
 | [Core API Reference](docs/core_api.md) | Complete C++14 types, method signatures & thread-safety contracts across all 15 `<easy_sm/core/*.hpp>` headers |
-| [Python tutorial](docs/python_tutorial.md) | Six runnable examples covering events, patrol recovery, worker threads and troubleshooting |
+| [Python tutorial](docs/python_tutorial.md) | Seven runnable examples covering events, patrol recovery, background actions and replay |
 | [Python API](docs/python_api.md) | pip installation, transition syntax, callback context, nested states and history |
 | [ROS 2 Interfaces & Integration](docs/ros2_interface.md) | All 9 `easy_sm_msgs` `.msg`/`.srv`/`.action` IDLs, `RosNodeInterfaces`, `RosActionState`/`RosServiceState`, `RosStateMachineBridge` & `sm_node` |
 | [Extension & Practical Guide](docs/extension_guide.md) | Task authoring patterns, scoped blackboard usage, async epoch isolation, Nav2 example walkthrough, extension points & `AGENT.md` rules |

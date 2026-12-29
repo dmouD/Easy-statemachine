@@ -5,7 +5,7 @@ C++14 engine. Use CPython 3.10 or later. No ROS installation or background worke
 is required.
 
 ```sh
-python -m pip install easy-statemachine
+python -m pip install --upgrade easy-statemachine
 ```
 
 Mix a transition dictionary, individual rules and lifecycle decorators.
@@ -32,12 +32,28 @@ A function decorated with `@sm.update("moving")` may return an event name.
 The first drive starts the machine. Register all rules and callbacks before
 that point. State names such as `patrol/moving` identify nested states.
 
+## New in 0.2.0
+
+The [mission example](https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_python/examples/mission.py)
+combines time-aware task selection, a background action with one retry and a confidence check.
+
+- Register ordered conditions with `sm.on("scan", "seen", "done", guard=confident)`.
+  Add one unconditional fallback last.
+- Use `@sm.action("scan", timeout=3, retries=1)` for a worker function or coroutine.
+  Call `sm.tick()` periodically to check deadlines and collect results. Use `sm.stop()` in
+  a `finally` block. Blocking SDK calls need their own timeout and cooperative cancellation.
+- Use `sm.status()` for a snapshot or `@sm.observe` for live transitions.
+  Set `trace_capacity` at construction to retain a bounded history. Save it with
+  `sm.save_trace("run.jsonl")` and iterate over `replay_trace("run.jsonl")` offline.
+
+## Examples and sources
+
 For a source checkout, run `python -m pip install .` in the repository root
 with a C++14 compiler and matching CPython development headers. A compatible
 wheel already contains the native engine.
 
 Follow the [hands-on Python tutorial in Chinese](https://github.com/dmouD/Easy-statemachine/blob/main/docs/python_tutorial.md)
-to run six examples using just the installed package. The
+to run seven examples using just the installed package. The
 [patrol recovery script](https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_python/examples/resume_patrol.py)
 compares all three history modes. The shorter
 [patrol example](https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_python/examples/patrol.py)

@@ -18,11 +18,10 @@ def test_tutorial_structure():
     """确保所有 Python 示例都有对应输出，巡检脚本与文中完整源代码一致"""
     kinds = [kind for kind, _ in blocks]  # 输入程序与预期输出的排列顺序
     assert kinds and kinds == ["python", "text"] * (len(blocks) // 2)
-    # 供读者直接下载运行的脚本
-    script = root / "easy_sm_python" / "examples" / "resume_patrol.py"
-    assert script.read_text(encoding="utf-8").strip() in {
-        body.strip() for kind, body in blocks if kind == "python"
-    }
+    programs = {body.strip() for kind, body in blocks if kind == "python"}  # 教程中的独立程序
+    for name in ("resume_patrol.py", "mission.py"):
+        script = root / "easy_sm_python" / "examples" / name  # 供读者直接下载运行的脚本
+        assert script.read_text(encoding="utf-8").strip() in programs
 
 
 @pytest.mark.parametrize("lesson", range(1, len(blocks) // 2 + 1))
@@ -35,6 +34,7 @@ def test_tutorial_output(lesson, tmp_path):
     # 显式指定 UTF-8，保证不同平台的中文输出一致
     result = subprocess.run(
         [sys.executable, "-I", "-X", "utf8", str(script)],
+        check=False,
         cwd=tmp_path,
         capture_output=True,
         encoding="utf-8",

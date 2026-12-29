@@ -6,9 +6,9 @@
 
 ## Python 快速开始
 
-第一次使用可以跟着 [Python 分层状态机实战教程](docs/python_tutorial.md) 运行六个小程序，从发送第一个事件学到巡检中断后的进度恢复。
+第一次使用可以跟着 [Python 分层状态机实战教程](docs/python_tutorial.md) 运行七个小程序，从发送第一个事件学到后台动作重试和离线回放。
 
-使用 CPython 3.10 及以上版本，运行 `python -m pip install easy-statemachine` 从 PyPI 安装。匹配平台的 wheel 已包含核心，无需安装 ROS 或自行链接 C++ 库。也可以在仓库根目录运行 `python -m pip install .` 从源码构建，需要 C++14 编译器。
+使用 CPython 3.10 及以上版本，运行 `python -m pip install --upgrade easy-statemachine` 从 PyPI 安装。匹配平台的 wheel 已包含核心，无需安装 ROS 或自行链接 C++ 库。也可以在仓库根目录运行 `python -m pip install .` 从源码构建，需要 C++14 编译器。
 
 ```python
 from easy_sm import Machine
@@ -25,6 +25,8 @@ assert sm.state == "moving"
 ```
 
 字典、`on()` 和装饰器可以混用。已有仓库源码时，可在根目录运行 `python easy_sm_python/examples/resume_patrol.py` 对比三种历史模式。完整参数见 [Python 接口与打包说明](docs/python_api.md)。
+
+Python 0.2.0 新增条件转移、异步动作、超时重试、实时观测、JSON Lines 回放和任务选择。运行 `python easy_sm_python/examples/mission.py` 可以看到[巡检任务](docs/python_tutorial.md#按剩余时间选择巡检任务)如何在预算内选目标，丢帧后重试并核对结果。
 
 ---
 
@@ -130,7 +132,7 @@ Easy-statemachine/
 |---|---|
 | [系统架构设计](docs/architecture.md) | 4 包分层边界、HSM/LCA 转移与历史语义、RTC 并发锁模型、有界优先级队列与两阶段协作抢占协议 |
 | [Core API 参考](docs/core_api.md) | `easy_sm_core` 全部 15 个 `<easy_sm/core/*.hpp>` 头文件的 C++14 完整类型、方法签名与线程安全契约 |
-| [Python 实战教程](docs/python_tutorial.md) | 用六个独立示例学习事件驱动、回充后恢复进度、多线程投递和故障排查 |
+| [Python 实战教程](docs/python_tutorial.md) | 用七个独立示例学习事件驱动、回充恢复、异步动作与离线回放 |
 | [Python 接口](docs/python_api.md) | 通过 pip 安装、三种写法、分层状态与历史、生命周期及事件参数 |
 | [ROS 2 接口与集成设计](docs/ros2_interface.md) | `easy_sm_msgs` 全部 `.msg`/`.srv`/`.action` IDL 契约、`RosNodeInterfaces`、`RosActionState`/`RosServiceState`、`RosStateMachineBridge` 与 `sm_node` |
 | [扩展开发与实战指南](docs/extension_guide.md) | 任务范式选择、黑板作用域实践、异步回调防串扰、Nav2 示例剖析、扩展点接入与 `AGENT.md` 规范 |

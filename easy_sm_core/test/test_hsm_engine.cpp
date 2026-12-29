@@ -431,6 +431,60 @@ TEST(HsmEngineTest, EventBubblingWildcardAndPriorityTieBreak) {
   EXPECT_EQ(sm2->currentLeafState(), "branch_low");
 }
 
+// 同名规则之间夹有无关事件时，守卫逐级回退且内部动作保留完整快照
+TEST(HsmEngineTest, SparseGuardFallbackRetainsContextSnapshots) {
+  // 按调用顺序保存守卫与内部动作的上下文，待退出整个子树后再检查
+  std::vector<StateContext> snapshots;
+  // 拒绝当前候选，继续匹配同名规则或上层规则
+  const auto reject = [&](const StateContext& ctx, const Event&) {
+    snapshots.push_back(ctx);
+    return false;
+  };
+  // 父状态最终匹配的内部动作
+  const auto record = [&](StateContext& ctx, const Event&) {
+    snapshots.push_back(ctx);
+  };
+
+  // 将无关规则穿插在两条同源同事件规则之间
+  StateMachineBuilder builder;
+  builder.addCompositeState("patrol", "patrol/move")
+      .addLambdaState("patrol/move", nullptr, "patrol")
+      .addLambdaState("idle", nullptr)
+      .setInitialState("patrol")
+      .addGlobalTransition("route", "idle", reject)
+      .addTransition("patrol/move", "route", "idle", reject)
+      .addTransition("patrol", "route", "idle", reject)
+      .addTransition("patrol", "leave", "idle")
+      .addTransition(TransitionRule("patrol", "route", "",
+                                    TransitionKind::Internal, nullptr, record));
+  // 先消费无匹配事件，再命中内部动作，最后退出巡检
+  std::unique_ptr<StateMachine> sm = builder.build();
+  ASSERT_NE(sm, nullptr);
+  ASSERT_EQ(sm->start(), ErrorCode::Ok);
+  ASSERT_EQ(sm->postEvent("unknown"), ErrorCode::Ok);
+  ASSERT_EQ(sm->postEvent("route"), ErrorCode::Ok);
+  ASSERT_EQ(sm->postEvent("leave"), ErrorCode::Ok);
+  EXPECT_EQ(sm->processEvents(), 3u);
+  EXPECT_EQ(sm->currentState(), "idle");
+
+  ASSERT_EQ(snapshots.size(), 4u);
+  EXPECT_EQ(snapshots[0].stateId(), "patrol/move");
+  EXPECT_EQ(snapshots[1].stateId(), "patrol/move");
+  EXPECT_EQ(snapshots[2].stateId(), "patrol");
+  EXPECT_EQ(snapshots[3].stateId(), "patrol");
+  EXPECT_EQ(snapshots[0].epoch(), snapshots[1].epoch());
+  EXPECT_NE(snapshots[1].epoch(), snapshots[2].epoch());
+  EXPECT_EQ(snapshots[2].epoch(), snapshots[3].epoch());
+  // 每个快照应保留匹配时的完整路径和原始事件
+  const std::vector<StateId> expected_path{"root", "patrol", "patrol/move"};
+  for (const auto& snapshot : snapshots) {
+    EXPECT_EQ(snapshot.activeStatePath(), expected_path);
+    ASSERT_NE(snapshot.triggerEvent(), nullptr);
+    EXPECT_EQ(snapshot.triggerEvent()->id, "route");
+    EXPECT_TRUE(snapshot.cancelToken().isCancelled());
+  }
+}
+
 // 验证复合状态的 None、Shallow、Deep 历史恢复模式以及 reset 清空历史
 TEST(HsmEngineTest, HistoryModesNoneShallowDeep) {
   // 记录进入路径验证所需的空轨迹日志

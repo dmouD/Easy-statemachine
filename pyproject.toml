@@ -6,7 +6,7 @@ build-backend = "scikit_build_core.build"
 [project]
 # 发行包使用连字符名称，Python 导入名为 easy_sm
 name = "easy-statemachine"
-version = "0.1.0"
+version = "0.2.0"
 description = "Hierarchical state machines with a Python API and a C++14 engine"
 readme = "easy_sm_python/README.md"
 license = "Apache-2.0"
