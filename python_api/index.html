@@ -1,0 +1,2860 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Python、C++14 与 ROS 2 Jazzy 分层状态机教程、使用指南与 API 参考">
+      
+      
+      
+        <link rel="canonical" href="https://dmoud.github.io/Easy-statemachine/python_api/">
+      
+      
+        <link rel="prev" href="../api/">
+      
+      
+        <link rel="next" href="../core_api/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Python · easy_sm - Easy-statemachine</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../styles.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="teal">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#python-api-参考--easy_sm-020" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="Easy-statemachine" class="md-header__button md-logo" aria-label="Easy-statemachine" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M6.27 17.05A2.991 2.991 0 0 1 4 22c-1.66 0-3-1.34-3-3s1.34-3 3-3c.18 0 .36 0 .53.05l3.07-5.36-1.74-.99 4.09-1.12 1.12 4.09-1.74-.99zM20 16c-1.3 0-2.4.84-2.82 2H11v-2l-3 3 3 3v-2h6.18c.42 1.16 1.52 2 2.82 2 1.66 0 3-1.34 3-3s-1.34-3-3-3m-8-8c.18 0 .36 0 .53-.05l3.07 5.36-1.74.99 4.09 1.12 1.12-4.09-1.74.99-3.06-5.37A2.991 2.991 0 0 0 12 2c-1.66 0-3 1.34-3 3s1.34 3 3 3"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Easy-statemachine
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Python · easy_sm
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="teal"  aria-label="切换到深色模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换到深色模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="teal"  aria-label="切换到浅色模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换到浅色模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/dmouD/Easy-statemachine" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    dmouD/Easy-statemachine
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Easy-statemachine" class="md-nav__button md-logo" aria-label="Easy-statemachine" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M6.27 17.05A2.991 2.991 0 0 1 4 22c-1.66 0-3-1.34-3-3s1.34-3 3-3c.18 0 .36 0 .53.05l3.07-5.36-1.74-.99 4.09-1.12 1.12 4.09-1.74-.99zM20 16c-1.3 0-2.4.84-2.82 2H11v-2l-3 3 3 3v-2h6.18c.42 1.16 1.52 2 2.82 2 1.66 0 3-1.34 3-3s-1.34-3-3-3m-8-8c.18 0 .36 0 .53-.05l3.07 5.36-1.74.99 4.09 1.12 1.12-4.09-1.74.99-3.06-5.37A2.991 2.991 0 0 0 12 2c-1.66 0-3 1.34-3 3s1.34 3 3 3"/></svg>
+
+    </a>
+    Easy-statemachine
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/dmouD/Easy-statemachine" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    dmouD/Easy-statemachine
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    入门教程
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    入门教程
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../python_tutorial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python · 从事件到巡检
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cpp_tutorial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    C++ · 构建与驱动
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ros2_tutorial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ROS 2 · 节点与服务
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how_to/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    使用指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API 参考
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API 参考
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    接口索引
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python · easy_sm
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python · easy_sm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#安装" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        安装
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#三种写法可以混用" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        三种写法可以混用
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="三种写法可以混用">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#machine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#注册与运行" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        注册与运行
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#分层状态和历史" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        分层状态和历史
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="分层状态和历史">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#深历史与浅历史" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        深历史与浅历史
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#名称解析" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        名称解析
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#驱动和查询" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        驱动和查询
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="驱动和查询">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#machinestart" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.start
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#machinesend" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.send
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#machinepost" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.post
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#machineprocess_events" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.process_events
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#machinetick" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.tick
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#machineswitch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.switch
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#machineforce" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.force
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#machinestop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.stop
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#machinereset" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.reset
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#状态与数据" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        状态与数据
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#machinegraph" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.graph
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#回调上下文和并发" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        回调上下文和并发
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="回调上下文和并发">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#machineenter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.enter
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#machineupdate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.update
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#machineexit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.exit
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Context
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#contextpost" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Context.post
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#线程和异常" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        线程和异常
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#条件转移" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        条件转移
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="条件转移">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#machineon" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.on
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#后台动作与超时" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        后台动作与超时
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="后台动作与超时">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#machineaction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.action
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#actioncontext" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ActionContext
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#machineaction_result" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.action_result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#actionresult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ActionResult
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#machinetimeout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.timeout
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#任务选择" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        任务选择
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="任务选择">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#task" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#choose_task" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        choose_task
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#实时观测与离线回放" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        实时观测与离线回放
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="实时观测与离线回放">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#machinestatus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.status
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#status" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Status
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#machineobserve" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.observe
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#transition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Transition
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#machinetrace" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.trace
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#machinesave_trace" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.save_trace
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#replay_trace" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        replay_trace
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#本地性能对比" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        本地性能对比
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#维护和发布" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        维护和发布
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../core_api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    C++ · easy_sm_core
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ros2_interface/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ROS 2 · 消息与适配器
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    设计与扩展
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    设计与扩展
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    状态机运行原理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extension_guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    扩展开发指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    构建与测试
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#安装" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        安装
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#三种写法可以混用" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        三种写法可以混用
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="三种写法可以混用">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#machine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#注册与运行" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        注册与运行
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#分层状态和历史" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        分层状态和历史
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="分层状态和历史">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#深历史与浅历史" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        深历史与浅历史
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#名称解析" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        名称解析
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#驱动和查询" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        驱动和查询
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="驱动和查询">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#machinestart" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.start
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#machinesend" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.send
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#machinepost" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.post
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#machineprocess_events" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.process_events
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#machinetick" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.tick
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#machineswitch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.switch
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#machineforce" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.force
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#machinestop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.stop
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#machinereset" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.reset
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#状态与数据" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        状态与数据
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#machinegraph" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.graph
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#回调上下文和并发" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        回调上下文和并发
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="回调上下文和并发">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#machineenter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.enter
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#machineupdate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.update
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#machineexit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.exit
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Context
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#contextpost" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Context.post
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#线程和异常" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        线程和异常
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#条件转移" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        条件转移
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="条件转移">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#machineon" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.on
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#后台动作与超时" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        后台动作与超时
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="后台动作与超时">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#machineaction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.action
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#actioncontext" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ActionContext
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#machineaction_result" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.action_result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#actionresult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ActionResult
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#machinetimeout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.timeout
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#任务选择" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        任务选择
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="任务选择">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#task" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#choose_task" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        choose_task
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#实时观测与离线回放" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        实时观测与离线回放
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="实时观测与离线回放">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#machinestatus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.status
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#status" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Status
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#machineobserve" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.observe
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#transition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Transition
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#machinetrace" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.trace
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#machinesave_trace" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine.save_trace
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#replay_trace" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        replay_trace
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#本地性能对比" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        本地性能对比
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#维护和发布" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        维护和发布
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="导航栏" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href=".." class="md-path__link">
+        
+  <span class="md-ellipsis">
+    首页
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../api/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    API 参考
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+    
+      
+    
+    <a href="https://github.com/dmouD/Easy-statemachine/raw/main/docs/python_api.md" title="查看本页的源代码" class="md-content__button md-icon">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 18c.56 0 1 .44 1 1s-.44 1-1 1-1-.44-1-1 .44-1 1-1m0-3c-2.73 0-5.06 1.66-6 4 .94 2.34 3.27 4 6 4s5.06-1.66 6-4c-.94-2.34-3.27-4-6-4m0 6.5a2.5 2.5 0 0 1-2.5-2.5 2.5 2.5 0 0 1 2.5-2.5 2.5 2.5 0 0 1 2.5 2.5 2.5 2.5 0 0 1-2.5 2.5M9.27 20H6V4h7v5h5v4.07c.7.08 1.36.25 2 .49V8l-6-6H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h4.5a8.2 8.2 0 0 1-1.23-2"/></svg>
+    </a>
+  
+
+
+<h1 id="python-api-参考--easy_sm-020">Python API 参考 · easy_sm 0.2.0<a class="headerlink" href="#python-api-参考--easy_sm-020" title="本节固定链接">&para;</a></h1>
+<p><a href="https://dmoud.github.io/Easy-statemachine/">文档首页</a> · <a href="#安装">安装</a> · <a href="../python_tutorial/#第一台状态机">第一台状态机</a> · <a href="../python_tutorial/">七个实战程序</a> · <a href="../python_tutorial/#按现象排查">按现象排查</a> · <a href="https://pypi.org/project/easy-statemachine/0.2.0/">PyPI</a></p>
+<p>安装名是 <code>easy-statemachine</code>，导入名是 <a href="https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_python/easy_sm/__init__.py"><code>easy_sm</code></a>。Python 负责声明、业务数据和回调，C++14 核心负责分层状态、历史、事件队列和任务切换。无需安装 ROS 或 colcon。每个 Python 示例都能单独运行。</p>
+<table>
+<thead>
+<tr>
+<th>我想做什么</th>
+<th>公开类型和函数</th>
+<th>常用入口</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>定义状态和规则</td>
+<td><a href="#machine"><code>Machine</code></a></td>
+<td><a href="#machineon"><code>on</code> 与条件转移</a> · <a href="#分层状态和历史">子状态与历史</a></td>
+</tr>
+<tr>
+<td>处理事件或接入主循环</td>
+<td><a href="#驱动和查询">驱动和查询</a></td>
+<td><a href="#machinesend"><code>send</code></a> · <a href="#machinepost"><code>post</code></a> · <a href="#machineprocess_events"><code>process_events</code></a> · <a href="#machinetick"><code>tick</code></a></td>
+</tr>
+<tr>
+<td>在回调里读参数、发事件</td>
+<td><a href="#context"><code>Context</code></a></td>
+<td><a href="#machineenter"><code>enter</code></a> · <a href="#machineupdate"><code>update</code></a> · <a href="#machineexit"><code>exit</code></a> · <a href="#contextpost"><code>ctx.post</code></a></td>
+</tr>
+<tr>
+<td>切换任务或重新开始</td>
+<td><a href="#状态与数据">状态与数据</a></td>
+<td><a href="#machineswitch"><code>switch</code></a> · <a href="#machineforce"><code>force</code></a> · <a href="#machinestop"><code>stop</code></a> · <a href="#machinereset"><code>reset</code></a></td>
+</tr>
+<tr>
+<td>在后台运行耗时动作</td>
+<td><a href="#actioncontext"><code>ActionContext</code></a> · <a href="#actionresult"><code>ActionResult</code></a></td>
+<td><a href="#machineaction"><code>action</code></a> · <a href="#machineaction_result"><code>action_result</code></a> · <a href="#machinetimeout"><code>timeout</code></a></td>
+</tr>
+<tr>
+<td>在时间预算内选择下一步</td>
+<td><a href="#task"><code>Task</code></a> · <a href="#choose_task"><code>choose_task</code></a></td>
+<td><a href="../python_tutorial/#按剩余时间选择巡检任务">巡检实例</a></td>
+</tr>
+<tr>
+<td>查看当前状态、记录转移</td>
+<td><a href="#status"><code>Status</code></a> · <a href="#transition"><code>Transition</code></a></td>
+<td><a href="#machinestatus"><code>status</code></a> · <a href="#machineobserve"><code>observe</code></a> · <a href="#machinegraph"><code>graph</code></a></td>
+</tr>
+<tr>
+<td>导出和回放记录</td>
+<td><a href="#replay_trace"><code>replay_trace</code></a></td>
+<td><a href="#machinetrace"><code>trace</code></a> · <a href="#machinesave_trace"><code>save_trace</code></a></td>
+</tr>
+</tbody>
+</table>
+<p>签名中省略了 <code>self</code>。<code>/</code> 左边的参数只能按位置传入，<code>*</code> 右边的参数只能用关键字传入。<code>Handler</code> 表示传给装饰器的回调函数类型。所有时长均以秒计。</p>
+<h2 id="安装">安装<a class="headerlink" href="#安装" title="本节固定链接">&para;</a></h2>
+<p>建议先<a href="../python_tutorial/#安装与自检">创建虚拟环境</a>，始终用同一个 Python 解释器运行 pip 和应用。下面两条命令可安装本页对应版本，并验证加载原生扩展、发送事件和读取状态。成功时打印 <code>moving</code>。</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"easy-statemachine==0.2.0"</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"from easy_sm import Machine; print(Machine('idle').on('idle', 'go', 'moving').send('go'))"</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>使用场景</th>
+<th>命令</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>从 PyPI 安装或升级到最新版本</td>
+<td><code>python -m pip install --upgrade easy-statemachine</code></td>
+</tr>
+<tr>
+<td>从仓库根目录编译安装</td>
+<td><code>python -m pip install .</code></td>
+</tr>
+<tr>
+<td>从本地二进制包安装，例如 Windows x64 的 CPython 3.12</td>
+<td><code>python -m pip install dist/easy_statemachine-0.2.0-cp312-cp312-win_amd64.whl</code></td>
+</tr>
+<tr>
+<td>离线选择当前解释器兼容的本地 wheel</td>
+<td><code>python -m pip install --no-index --only-binary=:all: --find-links=dist easy-statemachine</code></td>
+</tr>
+</tbody>
+</table>
+<p>要求 CPython 3.10 或更新版本。发布流程为标准 CPython 3.10 至 3.15 构建 Windows x64、Linux x86-64 和 ARM64、macOS Intel 和 Apple 芯片的 wheel。安装匹配的 wheel 无需编译。如需从源码编译，请准备 C++14 编译器及对应版本的 Python 开发头文件。pip 会在构建环境中安装 pybind11 和 scikit-build-core，并在需要时安装 CMake 和 Ninja。</p>
+<p>Windows 从源码构建可使用带有“使用 C++ 的桌面开发”组件的 Visual Studio 开发者终端。若导入时报缺少 <code>MSVCP140.dll</code> 等运行库，请安装 <a href="https://aka.ms/vs/17/release/vc_redist.x64.exe">Microsoft Visual C++ x64 运行库</a>。源码安装完成后，可以在仓库根目录运行 <code>python easy_sm_python/examples/patrol.py</code>。</p>
+<h2 id="三种写法可以混用">三种写法可以混用<a class="headerlink" href="#三种写法可以混用" title="本节固定链接">&para;</a></h2>
+<h3 id="machine">Machine<a class="headerlink" href="#machine" title="本节固定链接">&para;</a></h3>
+<p><code>Machine(initial: str, transitions=None, *, max_queue_size: int = 256, trace_capacity: int = 0)</code></p>
+<p>创建一台未启动的状态机。可先用字典列出主要转移，再用 <a href="#machineon"><code>on()</code></a> 增补规则，最后用装饰器添加业务行为。</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>取值和作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>initial</code></td>
+<td>必填的顶层状态名。需要从子状态开始时，在父状态中配置 <a href="#分层状态和历史"><code>$initial</code></a></td>
+</tr>
+<tr>
+<td><code>transitions</code></td>
+<td>省略或传 <code>None</code> 表示暂不定义规则。也接受嵌套映射或由三项元组、列表组成的可迭代对象，每项依次是源状态、事件、目标状态</td>
+</tr>
+<tr>
+<td><code>max_queue_size</code></td>
+<td>正整数。限制普通事件的排队数量，也是一次同步<a href="#machineprocess_events">事件处理</a>的上限</td>
+</tr>
+<tr>
+<td><code>trace_capacity</code></td>
+<td>非负整数。仅保留最近指定条数的转移判定，默认 <code>0</code> 不保留。<a href="#machineobserve">实时订阅</a>可独立开启</td>
+</tr>
+</tbody>
+</table>
+<p><strong>注册时机</strong>　先声明全部规则和回调，再启动或发事件。第一次 <code>post()</code> 也会启动机器。首次启动后再注册会抛出 <code>RuntimeError</code>，<code>stop()</code> 和 <code>reset()</code> 都不会解锁声明。要改变状态图，请新建一台机器。</p>
+<p><strong>命名限制</strong>　名称须为非空字符串，不能含首尾空白或空字符。状态名片段保留 <code>root</code>、<code>*</code> 和以 <code>$</code> 开头的名称，<code>/</code> 用于分层路径。事件名不能以 <code>$</code> 或 <code>__sm.</code> 开头。名称类型有误会抛出 <code>TypeError</code>，非法名称、无效容量或错误层次配置会抛出 <code>ValueError</code>。</p>
+<h3 id="注册与运行">注册与运行<a class="headerlink" href="#注册与运行" title="本节固定链接">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">easy_sm</span><span class="w"> </span><span class="kn">import</span> <span class="n">Machine</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># 字典外层为源状态，内层为事件和目标状态</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">sm</span> <span class="o">=</span> <span class="n">Machine</span><span class="p">(</span><span class="s2">"idle"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"idle"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"go"</span><span class="p">:</span> <span class="s2">"moving"</span><span class="p">},</span> <span class="s2">"moving"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"stop"</span><span class="p">:</span> <span class="s2">"idle"</span><span class="p">}})</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">sm</span><span class="o">.</span><span class="n">on</span><span class="p">(</span><span class="s2">"moving"</span><span class="p">,</span> <span class="s2">"low"</span><span class="p">,</span> <span class="s2">"charging"</span><span class="p">)</span><span class="o">.</span><span class="n">on</span><span class="p">(</span><span class="s2">"charging"</span><span class="p">,</span> <span class="s2">"full"</span><span class="p">,</span> <span class="s2">"idle"</span><span class="p">)</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">sm</span><span class="o">.</span><span class="n">on</span><span class="p">(</span><span class="s2">"*"</span><span class="p">,</span> <span class="s2">"sos"</span><span class="p">,</span> <span class="s2">"estop"</span><span class="p">)</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">sm</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="s2">"battery"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">85</span>  <span class="c1"># 多个回调共享的当前电量百分比</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="nd">@sm</span><span class="o">.</span><span class="n">enter</span><span class="p">(</span><span class="s2">"moving"</span><span class="p">)</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="k">def</span><span class="w"> </span><span class="nf">start_motor</span><span class="p">(</span><span class="n">ctx</span><span class="p">):</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">    </span><span class="sd">"""获取这次事件携带的参数"""</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s2">"speed"</span><span class="p">],</span> <span class="n">ctx</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s2">"target"</span><span class="p">])</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="nd">@sm</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="s2">"moving"</span><span class="p">)</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="k">def</span><span class="w"> </span><span class="nf">stop_motor</span><span class="p">():</span>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">    </span><span class="sd">"""退出时不需要读取上下文"""</span>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"停车"</span><span class="p">)</span>
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="nd">@sm</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="s2">"moving"</span><span class="p">)</span>
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="k">def</span><span class="w"> </span><span class="nf">check_battery</span><span class="p">(</span><span class="n">ctx</span><span class="p">):</span>
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="w">    </span><span class="sd">"""返回字符串会在本次更新后提交对应事件"""</span>
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>    <span class="k">if</span> <span class="n">ctx</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="s2">"battery"</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mi">20</span><span class="p">:</span>
+<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>        <span class="k">return</span> <span class="s2">"low"</span>
+<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>
+<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>
+<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a><span class="n">sm</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="s2">"go"</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span> <span class="n">target</span><span class="o">=</span><span class="s2">"A点"</span><span class="p">)</span>
+<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a><span class="k">assert</span> <span class="n">sm</span><span class="o">.</span><span class="n">state</span> <span class="o">==</span> <span class="s2">"moving"</span>
+<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a><span class="n">sm</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="s2">"battery"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">12</span>  <span class="c1"># 模拟低电量</span>
+<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a><span class="nb">print</span><span class="p">(</span><span class="n">sm</span><span class="o">.</span><span class="n">tick</span><span class="p">())</span>
+<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a><span class="nb">print</span><span class="p">(</span><span class="n">sm</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="s2">"sos"</span><span class="p">))</span>
+<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a><span class="n">sm</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span>
+</code></pre></div>
+<p>程序依次打印 <code>1.5 A点</code>、<code>停车</code>、<code>charging</code> 和 <code>estop</code>。如果已有规则列表，可以将字典换成三元组序列。以下两种声明与上例的初始两条规则等价。</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">easy_sm</span><span class="w"> </span><span class="kn">import</span> <span class="n">Machine</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">table</span> <span class="o">=</span> <span class="n">Machine</span><span class="p">(</span><span class="s2">"idle"</span><span class="p">,</span> <span class="p">[(</span><span class="s2">"idle"</span><span class="p">,</span> <span class="s2">"go"</span><span class="p">,</span> <span class="s2">"moving"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"moving"</span><span class="p">,</span> <span class="s2">"stop"</span><span class="p">,</span> <span class="s2">"idle"</span><span class="p">)])</span>  <span class="c1"># 批量声明</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">manual</span> <span class="o">=</span> <span class="n">Machine</span><span class="p">(</span><span class="s2">"idle"</span><span class="p">)</span>  <span class="c1"># 逐条注册相同规则</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">manual</span><span class="o">.</span><span class="n">on</span><span class="p">(</span><span class="s2">"idle"</span><span class="p">,</span> <span class="s2">"go"</span><span class="p">,</span> <span class="s2">"moving"</span><span class="p">)</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">manual</span><span class="o">.</span><span class="n">on</span><span class="p">(</span><span class="s2">"moving"</span><span class="p">,</span> <span class="s2">"stop"</span><span class="p">,</span> <span class="s2">"idle"</span><span class="p">)</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">table</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="s2">"go"</span><span class="p">),</span> <span class="n">manual</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="s2">"go"</span><span class="p">))</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">table</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">manual</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span>
+</code></pre></div>
+<p>两台机器都输出 <code>moving</code>。同一源状态和事件有多个去向时，用 <a href="#条件转移"><code>guard=</code></a> 依次注册条件。在 Python 字典中重复同一个键会覆盖前面的值。</p>
+<h2 id="分层状态和历史">分层状态和历史<a class="headerlink" href="#分层状态和历史" title="本节固定链接">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">easy_sm</span><span class="w"> </span><span class="kn">import</span> <span class="n">Machine</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># 在巡检的移动和检查阶段共享一条低电量规则</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">robot</span> <span class="o">=</span> <span class="n">Machine</span><span class="p">(</span><span class="s2">"idle"</span><span class="p">,</span> <span class="p">{</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    <span class="s2">"idle"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"start"</span><span class="p">:</span> <span class="s2">"patrol"</span><span class="p">},</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="s2">"patrol"</span><span class="p">:</span> <span class="p">{</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>        <span class="s2">"$initial"</span><span class="p">:</span> <span class="s2">"moving"</span><span class="p">,</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>        <span class="s2">"$history"</span><span class="p">:</span> <span class="s2">"deep"</span><span class="p">,</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>        <span class="s2">"$states"</span><span class="p">:</span> <span class="p">{</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>            <span class="s2">"moving"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"arrived"</span><span class="p">:</span> <span class="s2">"inspecting"</span><span class="p">},</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>            <span class="s2">"inspecting"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"done"</span><span class="p">:</span> <span class="s2">"moving"</span><span class="p">},</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>        <span class="p">},</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>        <span class="s2">"low"</span><span class="p">:</span> <span class="s2">"charging"</span><span class="p">,</span>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>    <span class="p">},</span>
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>    <span class="s2">"charging"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"full"</span><span class="p">:</span> <span class="s2">"patrol"</span><span class="p">},</span>
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>    <span class="s2">"*"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"emergency"</span><span class="p">:</span> <span class="s2">"estop"</span><span class="p">},</span>
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="p">})</span>
+<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="nb">print</span><span class="p">(</span><span class="n">robot</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="s2">"start"</span><span class="p">))</span>
+<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="nb">print</span><span class="p">(</span><span class="n">robot</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="s2">"arrived"</span><span class="p">))</span>
+<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a><span class="k">assert</span> <span class="n">robot</span><span class="o">.</span><span class="n">path</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"patrol"</span><span class="p">,</span> <span class="s2">"patrol/inspecting"</span><span class="p">]</span>
+<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a><span class="nb">print</span><span class="p">(</span><span class="n">robot</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="s2">"low"</span><span class="p">))</span>
+<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a><span class="nb">print</span><span class="p">(</span><span class="n">robot</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="s2">"full"</span><span class="p">))</span>
+<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a><span class="n">robot</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span>
+</code></pre></div>
+<p>打印顺序为 <code>patrol/moving → patrol/inspecting → charging → patrol/inspecting</code>。<code>$states</code> 中每个子状态都要显式声明，<code>$initial</code> 必须指定其中一个直接子状态。</p>
+<h3 id="深历史与浅历史">深历史与浅历史<a class="headerlink" href="#深历史与浅历史" title="本节固定链接">&para;</a></h3>
+<p><code>$history</code> 决定再次进入复合状态时，从哪个子状态继续。下表假设机器人在 <code>patrol/inspecting/review</code> 时离开。巡检的初始步骤是 <code>moving</code>，检查的初始步骤是 <code>capture</code>，检查子状态本身没有开启历史。</p>
+<table>
+<thead>
+<tr>
+<th><code>patrol</code> 的配置</th>
+<th>恢复范围</th>
+<th>回充后所在位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"none"</code>（默认）</td>
+<td>从初始子状态进入</td>
+<td><code>patrol/moving</code></td>
+</tr>
+<tr>
+<td><code>"shallow"</code>（浅历史）</td>
+<td>恢复直接子状态，下一层按该子状态的入口策略展开</td>
+<td><code>patrol/inspecting/capture</code></td>
+</tr>
+<tr>
+<td><code>"deep"</code>（深历史）</td>
+<td>恢复完整子路径</td>
+<td><code>patrol/inspecting/review</code></td>
+</tr>
+</tbody>
+</table>
+<p>参见<a href="../python_tutorial/#回充后恢复巡检">三种历史模式的对比实验</a>。</p>
+<h3 id="名称解析">名称解析<a class="headerlink" href="#名称解析" title="本节固定链接">&para;</a></h3>
+<ul>
+<li>初始状态、顶层规则两端的顶层状态、装饰器指定的顶层状态会自动登记。<code>"*"</code> 仅可用作全局规则的源。</li>
+<li>从子状态出发时，字典和 <code>on()</code> 中的目标短名先查同级，再逐层向外查找。找不到会抛出 <code>ValueError</code>。例如从 <code>patrol/moving</code> 跳到顶层 <code>charging</code>，需先声明该顶层状态，空规则 <code>"charging": {}</code> 即可。</li>
+<li>含 <code>/</code> 的目标是完整路径。在上例首次 <code>robot.send()</code> 前添加 <code>robot.on("patrol/moving", "skip", "inspecting")</code>，目标会解析为 <code>patrol/inspecting</code>。注册装饰器和直接切换使用完整名称，例如 <code>@robot.enter("patrol/moving")</code>。</li>
+</ul>
+<h2 id="驱动和查询">驱动和查询<a class="headerlink" href="#驱动和查询" title="本节固定链接">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>调用</th>
+<th>未运行时自动启动</th>
+<th>处理队列</th>
+<th>执行周期更新</th>
+<th>返回</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#machinestart"><code>start()</code></a></td>
+<td>是</td>
+<td>否</td>
+<td>否</td>
+<td><code>None</code></td>
+</tr>
+<tr>
+<td><a href="#machinepost"><code>post()</code></a></td>
+<td>是</td>
+<td>只入队</td>
+<td>否</td>
+<td><code>None</code></td>
+</tr>
+<tr>
+<td><a href="#machinesend"><code>send()</code></a></td>
+<td>是</td>
+<td>入队后处理一批</td>
+<td>否</td>
+<td>最终叶子</td>
+</tr>
+<tr>
+<td><a href="#machineprocess_events"><code>process_events()</code></a></td>
+<td>是</td>
+<td>处理一批</td>
+<td>否</td>
+<td>最终叶子</td>
+</tr>
+<tr>
+<td><a href="#machinetick"><code>tick()</code></a></td>
+<td>是</td>
+<td>更新前后各一批</td>
+<td>是</td>
+<td>最终叶子</td>
+</tr>
+<tr>
+<td><a href="#machineswitch"><code>switch()</code></a>、<a href="#machineforce"><code>force()</code></a></td>
+<td>是</td>
+<td>提交切换后处理一批</td>
+<td>否</td>
+<td>最终叶子</td>
+</tr>
+<tr>
+<td><a href="#machinestop"><code>stop()</code></a>、<a href="#machinereset"><code>reset()</code></a></td>
+<td>否</td>
+<td>清空</td>
+<td>否</td>
+<td><code>None</code></td>
+</tr>
+</tbody>
+</table>
+<p>最终叶子指本次调用结束时最内层状态的完整名称。队列中已有的事件以及回调中新投递的事件都可能改变结果。<code>send</code>、<code>process_events</code>、<code>switch</code> 和 <code>force</code> 每批最多处理 <code>max_queue_size</code> 条。<code>tick</code> 使用单独的上限。余下的事件留到后续驱动。</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">easy_sm</span><span class="w"> </span><span class="kn">import</span> <span class="n">Machine</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">sm</span> <span class="o">=</span> <span class="n">Machine</span><span class="p">(</span><span class="s2">"idle"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"idle"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"go"</span><span class="p">:</span> <span class="s2">"moving"</span><span class="p">},</span> <span class="s2">"moving"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"arrived"</span><span class="p">:</span> <span class="s2">"done"</span><span class="p">}})</span>  <span class="c1"># 两步任务</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="nd">@sm</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="s2">"moving"</span><span class="p">)</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="k">def</span><span class="w"> </span><span class="nf">arrive</span><span class="p">():</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">    </span><span class="sd">"""在下一次周期更新中模拟到达"""</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    <span class="k">return</span> <span class="s2">"arrived"</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="n">sm</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"go"</span><span class="p">)</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="nb">print</span><span class="p">(</span><span class="n">sm</span><span class="o">.</span><span class="n">state</span><span class="p">)</span>             <span class="c1"># idle，首次投递已启动机器</span>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="nb">print</span><span class="p">(</span><span class="n">sm</span><span class="o">.</span><span class="n">process_events</span><span class="p">())</span>  <span class="c1"># moving，处理了 go</span>
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="nb">print</span><span class="p">(</span><span class="n">sm</span><span class="o">.</span><span class="n">tick</span><span class="p">())</span>            <span class="c1"># done，处理了更新返回的事件</span>
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="n">sm</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span>
+</code></pre></div>
+<h3 id="machinestart">Machine.start<a class="headerlink" href="#machinestart" title="本节固定链接">&para;</a></h3>
+<p><code>start() -&gt; None</code> 进入初始状态及其子状态，执行进入回调。运行中再次调用保留当前路径。多线程程序应在驱动线程先启动，再让其他线程投递事件。</p>
+<h3 id="machinesend">Machine.send<a class="headerlink" href="#machinesend" title="本节固定链接">&para;</a></h3>
+<p><code>send(event: str, /, **params) -&gt; str | None</code> 投递普通事件，然后同步处理一批事件。未命中规则的事件被消费，不会因此抛错。返回状态相同也可能发生过自转移或往返转移，可用 <a href="#machinetrace"><code>trace</code></a> 确认。</p>
+<p><code>event</code> 按位置传入，后续所有关键字都会放入 <code>ctx.params</code>，例如 <code>sm.send("go", event="导航", target="A点")</code>。普通队列已满时抛出 <code>RuntimeError("QueueFull")</code>，此次调用不会先腾空队列。</p>
+<h3 id="machinepost">Machine.post<a class="headerlink" href="#machinepost" title="本节固定链接">&para;</a></h3>
+<p><code>post(event: str, /, **params) -&gt; None</code> 仅投递普通事件，参数和容量限制与 <code>send</code> 相同。机器运行时可从回调或其他线程调用。停机后再次调用可能重新启动，关闭程序时应先停止外部事件来源。</p>
+<h3 id="machineprocess_events">Machine.process_events<a class="headerlink" href="#machineprocess_events" title="本节固定链接">&para;</a></h3>
+<p><code>process_events() -&gt; str | None</code> 只处理一批已入队的事件。适合纯事件驱动的应用。它不会执行 <code>update</code>、检查状态超时或收取后台动作结果。</p>
+<h3 id="machinetick">Machine.tick<a class="headerlink" href="#machinetick" title="本节固定链接">&para;</a></h3>
+<p><code>tick() -&gt; str | None</code> 先处理至多 64 条事件，再沿活跃路径从父到子更新，最后再处理至多 64 条事件。机器不会自行启动定时器。使用 <code>update</code>、<code>action</code> 或 <code>timeout</code> 时，需由应用在主循环或定时器中周期调用。</p>
+<h3 id="machineswitch">Machine.switch<a class="headerlink" href="#machineswitch" title="本节固定链接">&para;</a></h3>
+<p><code>switch(target: str, /, **params) -&gt; str | None</code> 以高优先级提交协作式切换，无需从当前状态到目标的事件规则。目标必须是已声明的完整状态名，否则抛出 <code>ValueError</code>。目标名称按位置传入，例如 <code>sm.switch("moving", target="A点")</code>。</p>
+<h3 id="machineforce">Machine.force<a class="headerlink" href="#machineforce" title="本节固定链接">&para;</a></h3>
+<p><code>force(target: str, /, **params) -&gt; str | None</code> 以最高优先级提交强制切换。目标和参数同 <code>switch</code>，队列满时可挤出较低优先级事件。两种切换都会继续处理本批其他事件，返回值可能与目标不同。参见<a href="../python_tutorial/#选择继续切换还是重来">直接切换与排队事件</a>。</p>
+<h3 id="machinestop">Machine.stop<a class="headerlink" href="#machinestop" title="本节固定链接">&para;</a></h3>
+<p><code>stop() -&gt; None</code> 退出活跃状态并清空队列，保留配置的历史、共享数据和转移记录。可重复调用。依赖退出回调做清理时，在 <code>finally</code> 中显式调用，机器被回收时不会执行用户退出函数。</p>
+<h3 id="machinereset">Machine.reset<a class="headerlink" href="#machinereset" title="本节固定链接">&para;</a></h3>
+<p><code>reset() -&gt; None</code> 停机并清除分层状态的历史路径。下次启动从初始状态进入。已有声明、共享数据和转移记录保留。如需清空共享数据，另行调用 <code>sm.data.clear()</code>。</p>
+<h3 id="状态与数据">状态与数据<a class="headerlink" href="#状态与数据" title="本节固定链接">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>类型</th>
+<th>语义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sm.state</code></td>
+<td><code>str</code> 或 <code>None</code></td>
+<td>已发布的叶子完整名称，首次启动前和停机后为 <code>None</code></td>
+</tr>
+<tr>
+<td><code>sm.path</code></td>
+<td><code>list[str]</code></td>
+<td>当前已发布路径的副本，省略隐式根节点。无活跃状态时为 <code>[]</code></td>
+</tr>
+<tr>
+<td><code>sm.running</code></td>
+<td><code>bool</code></td>
+<td>机器是否在运行</td>
+</tr>
+<tr>
+<td><code>sm.data</code></td>
+<td><code>dict[str, Any]</code></td>
+<td>每台机器独立的可变字典，与 <code>ctx.data</code> 是同一对象</td>
+</tr>
+</tbody>
+</table>
+<p>要同时取得路径、驻留时间和候选事件，使用 <a href="#machinestatus"><code>sm.status()</code></a>。记录已接受或拒绝的规则可查看 <a href="#machinetrace"><code>sm.trace</code></a>。</p>
+<h3 id="machinegraph">Machine.graph<a class="headerlink" href="#machinegraph" title="本节固定链接">&para;</a></h3>
+<p><code>graph(format: str = "mermaid") -&gt; str</code> 导出状态图文本。<code>"mermaid"</code> 输出 Mermaid，<code>"dot"</code> 输出 Graphviz DOT，其他格式名抛出 <code>ValueError</code>。启动前可预览，不会触发回调或冻结声明。运行中导出会标记活跃状态。参见<a href="../python_tutorial/#调试与恢复">状态图与调试</a>。</p>
+<h2 id="回调上下文和并发">回调上下文和并发<a class="headerlink" href="#回调上下文和并发" title="本节固定链接">&para;</a></h2>
+<p>生命周期装饰器返回原函数，可以叠加。回调须为同步、非生成器函数，可以不接收参数，或接收一个 <a href="#context"><code>Context</code></a> 位置参数。两种签名都适用时优先传入上下文。同一状态同一阶段的多个函数按注册顺序执行。</p>
+<h3 id="machineenter">Machine.enter<a class="headerlink" href="#machineenter" title="本节固定链接">&para;</a></h3>
+<p><code>enter(state: str) -&gt; Callable[[Handler], Handler]</code> 返回装饰器。使用 <code>@sm.enter("moving")</code> 在进入指定状态时调用回调，顺序从父到子。读取 <code>ctx.params</code> 获得触发此次进入的业务参数。普通返回值会被忽略。</p>
+<h3 id="machineupdate">Machine.update<a class="headerlink" href="#machineupdate" title="本节固定链接">&para;</a></h3>
+<p><code>update(state: str) -&gt; Callable[[Handler], Handler]</code> 返回装饰器。使用 <code>@sm.update("moving")</code> 在每次 <code>tick()</code> 的更新阶段调用回调，顺序从父到子。返回 <code>None</code> 表示不发事件，返回合法事件名会将事件绑定到当前状态的本次进入编号。如果父级先离开，旧子状态的更新结果会被丢弃。</p>
+<h3 id="machineexit">Machine.exit<a class="headerlink" href="#machineexit" title="本节固定链接">&para;</a></h3>
+<p><code>exit(state: str) -&gt; Callable[[Handler], Handler]</code> 返回装饰器。使用 <code>@sm.exit("moving")</code> 在离开指定状态时调用回调，顺序从子到父。普通返回值会被忽略。不要在由 <code>stop()</code> 或 <code>reset()</code> 触发的退出回调中再投递事件。</p>
+<h3 id="context">Context<a class="headerlink" href="#context" title="本节固定链接">&para;</a></h3>
+<p>驱动线程传给生命周期回调和守卫的快照。进入回调中，<code>sm.state</code> 可能仍指向上一个已发布状态，此时用 <code>ctx.state</code> 查看正在执行的状态。</p>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>类型</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>state</code>、<code>path</code></td>
+<td><code>str</code>、<code>list[str]</code></td>
+<td>回调所在状态的完整名称和当时的路径</td>
+</tr>
+<tr>
+<td><code>event</code>、<code>params</code></td>
+<td><code>str</code> 或 <code>None</code>、<code>dict[str, Any]</code></td>
+<td>触发事件和参数字典的浅拷贝。启动和更新时分别为 <code>None</code>、<code>{}</code>。同一阶段的多个回调共享这份副本，参数值保持对象身份</td>
+</tr>
+<tr>
+<td><code>data</code></td>
+<td><code>dict[str, Any]</code></td>
+<td>与 <code>sm.data</code> 共享，适合保存电量、目标等跨状态数据</td>
+</tr>
+<tr>
+<td><code>dt</code>、<code>elapsed</code></td>
+<td><code>float</code></td>
+<td>更新间隔与本次状态已驻留的秒数。非更新回调的 <code>dt</code> 为零</td>
+</tr>
+<tr>
+<td><code>epoch</code></td>
+<td><code>int</code></td>
+<td>本次进入的执行编号，重入同名状态会得到新编号</td>
+</tr>
+</tbody>
+</table>
+<h3 id="contextpost">Context.post<a class="headerlink" href="#contextpost" title="本节固定链接">&para;</a></h3>
+<p><code>ctx.post(event: str, /, **params) -&gt; None</code> 在当前回调内投递普通事件，事件不绑定本次进入编号。已离开回调或机器不再运行时，使用旧上下文投递会抛出 <code>RuntimeError</code>。参见<a href="../python_tutorial/#回调中的后续事件">一次发送走过多个状态</a>。</p>
+<h3 id="线程和异常">线程和异常<a class="headerlink" href="#线程和异常" title="本节固定链接">&para;</a></h3>
+<ul>
+<li>进入、退出、周期更新、守卫和观测回调都在驱动线程执行。并发或递归调用 <code>send</code>、<code>tick</code>、<code>stop</code> 等驱动方法会抛出 <code>RuntimeError</code>。在生命周期回调中改用 <code>ctx.post</code>，在其他线程中使用已启动机器的 <code>sm.post</code>。共享数据的跨线程复合读写由应用自行同步。参见<a href="../python_tutorial/#接入自己的程序">多线程示例</a>。</li>
+<li>生命周期回调或守卫抛错时，绑定层请求停机，跳过后续用户生命周期回调，把原始异常交还驱动者。已完成的业务操作不会回滚。关键资源还需在调用方的 <code>finally</code> 中清理。</li>
+<li>后台动作产生的普通异常进入<a href="#machineaction">重试和结算</a>，观测回调的普通异常只会<a href="#machineobserve">记录到日志</a>。</li>
+</ul>
+<h2 id="条件转移">条件转移<a class="headerlink" href="#条件转移" title="本节固定链接">&para;</a></h2>
+<h3 id="machineon">Machine.on<a class="headerlink" href="#machineon" title="本节固定链接">&para;</a></h3>
+<p><code>on(source: str, event: str, target: str, *, guard=None) -&gt; Machine</code></p>
+<p>登记一条规则并返回当前机器，可连续调用。<code>source</code> 可以是状态完整名称或全局通配符 <code>"*"</code>。<code>event</code> 是触发事件，<code>target</code> 按<a href="#分层状态和历史">分层名称规则</a>解析。省略 <code>guard</code> 表示无条件接受。</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">easy_sm</span><span class="w"> </span><span class="kn">import</span> <span class="n">Machine</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">sm</span> <span class="o">=</span> <span class="n">Machine</span><span class="p">(</span><span class="s2">"checking"</span><span class="p">)</span>  <span class="c1"># 根据本次读数决定去向</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">sm</span><span class="o">.</span><span class="n">on</span><span class="p">(</span><span class="s2">"checking"</span><span class="p">,</span> <span class="s2">"sample"</span><span class="p">,</span> <span class="s2">"ready"</span><span class="p">,</span> <span class="n">guard</span><span class="o">=</span><span class="k">lambda</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">ctx</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s2">"feet"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">4</span><span class="p">)</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">sm</span><span class="o">.</span><span class="n">on</span><span class="p">(</span><span class="s2">"checking"</span><span class="p">,</span> <span class="s2">"sample"</span><span class="p">,</span> <span class="s2">"adjust"</span><span class="p">)</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="nb">print</span><span class="p">(</span><span class="n">sm</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="s2">"sample"</span><span class="p">,</span> <span class="n">feet</span><span class="o">=</span><span class="mi">3</span><span class="p">))</span>  <span class="c1"># 输出 adjust</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="n">sm</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span>
+</code></pre></div>
+<p><strong>匹配顺序</strong></p>
+<ol>
+<li>事件出队时先检查全局规则，再从叶子向父级逐层查找。同组按注册顺序判断，首个返回 <code>True</code> 的规则生效。条件全部失败时可以继续向上查找。</li>
+<li>同源同事件最多有一条无条件规则，且必须位于该组最后。字典和三元组中的普通规则也属于无条件规则。在其后追加同组规则会抛出 <code>ValueError</code>。</li>
+<li>守卫是零参数或接收一个 <code>Context</code> 的同步函数，必须返回 <code>bool</code>，其他返回类型会抛出 <code>TypeError</code>。守卫抛错会导致停机并将错误交给驱动者，本次不再执行后续规则。</li>
+</ol>
+<p>全局守卫看到当前叶子的 <code>ctx.state</code>，其他守卫看到规则所在的状态。各条守卫有独立的参数字典浅拷贝。建议守卫只读数据，将业务动作放到进入或更新回调。</p>
+<h2 id="后台动作与超时">后台动作与超时<a class="headerlink" href="#后台动作与超时" title="本节固定链接">&para;</a></h2>
+<p>使用 <a href="#machineaction"><code>action</code></a> 让耗时函数在后台执行，用 <a href="#machinetimeout"><code>timeout</code></a> 限制整段状态的驻留时间。<strong>两者都需要周期调用 <code>tick()</code></strong>。单独调用 <code>send()</code> 或 <code>process_events()</code> 不会收取结果、推进重试或检查时限。</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">easy_sm</span><span class="w"> </span><span class="kn">import</span> <span class="n">ActionContext</span><span class="p">,</span> <span class="n">Machine</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="n">sm</span> <span class="o">=</span> <span class="n">Machine</span><span class="p">(</span><span class="s2">"scan"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"scan"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"done"</span><span class="p">:</span> <span class="s2">"ready"</span><span class="p">,</span> <span class="s2">"failed"</span><span class="p">:</span> <span class="s2">"stop"</span><span class="p">,</span> <span class="s2">"expired"</span><span class="p">:</span> <span class="s2">"stop"</span><span class="p">}})</span>  <span class="c1"># 扫描任务</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="n">sm</span><span class="o">.</span><span class="n">timeout</span><span class="p">(</span><span class="s2">"scan"</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="s2">"expired"</span><span class="p">)</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="nd">@sm</span><span class="o">.</span><span class="n">action</span><span class="p">(</span><span class="s2">"scan"</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">retries</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">retry_delay</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="k">def</span><span class="w"> </span><span class="nf">scan</span><span class="p">(</span><span class="n">ctx</span><span class="p">:</span> <span class="n">ActionContext</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="w">    </span><span class="sd">"""模拟首次丢帧，重试时返回置信度"""</span>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>    <span class="k">if</span> <span class="n">ctx</span><span class="o">.</span><span class="n">attempt</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>        <span class="k">raise</span> <span class="ne">TimeoutError</span><span class="p">(</span><span class="s2">"未收到图像"</span><span class="p">)</span>
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>    <span class="k">return</span> <span class="mf">0.96</span>
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>
+<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>
+<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="k">try</span><span class="p">:</span>
+<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>    <span class="k">while</span> <span class="n">sm</span><span class="o">.</span><span class="n">tick</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"scan"</span><span class="p">:</span>
+<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.005</span><span class="p">)</span>
+<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>    <span class="n">result</span> <span class="o">=</span> <span class="n">sm</span><span class="o">.</span><span class="n">action_result</span><span class="p">(</span><span class="s2">"scan"</span><span class="p">)</span>  <span class="c1"># 已结算的最后一次尝试</span>
+<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a>    <span class="k">if</span> <span class="n">result</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">result</span><span class="o">.</span><span class="n">ok</span><span class="p">:</span>
+<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a>        <span class="nb">print</span><span class="p">(</span><span class="n">sm</span><span class="o">.</span><span class="n">state</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">attempt</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">value</span><span class="p">)</span>  <span class="c1"># 输出 ready 2 0.96</span>
+<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a>    <span class="k">else</span><span class="p">:</span>
+<a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a>        <span class="nb">print</span><span class="p">(</span><span class="n">sm</span><span class="o">.</span><span class="n">state</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">error</span> <span class="k">if</span> <span class="n">result</span> <span class="k">else</span> <span class="s2">"状态超时"</span><span class="p">)</span>
+<a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a><span class="k">finally</span><span class="p">:</span>
+<a id="__codelineno-6-26" name="__codelineno-6-26" href="#__codelineno-6-26"></a>    <span class="n">sm</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span>
+</code></pre></div>
+<p><a href="https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_python/examples/mission.py">完整巡检示例</a> 演示如何把普通函数换成 <code>async def</code>，结合任务选择、条件分支和回放。</p>
+<h3 id="machineaction">Machine.action<a class="headerlink" href="#machineaction" title="本节固定链接">&para;</a></h3>
+<p><code>action(state, *, success="done", failure="failed", timeout=None, retries=0, retry_delay=0.0) -&gt; Callable[[Handler], Handler]</code></p>
+<p>用 <code>@sm.action("scan")</code> 为一个状态登记一个后台动作。装饰器返回原函数。动作可以是普通函数或 <code>async def</code>，接收零个参数或一个 <a href="#actioncontext"><code>ActionContext</code></a>。进入该状态的用户回调全部成功后才提交。后台协程在工作线程自己的事件循环中执行。</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>约束和作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>state</code></td>
+<td>状态完整名称，每个状态最多一个动作。重复注册抛出 <code>ValueError</code></td>
+</tr>
+<tr>
+<td><code>success</code>、<code>failure</code></td>
+<td>正常返回、重试用尽后分别投递的事件名。还需要用转移表或 <code>on</code> 声明对应去向</td>
+</tr>
+<tr>
+<td><code>timeout</code></td>
+<td><code>None</code> 表示单次尝试不限时，否则为正有限秒数，包含等待工作槽的时间。工作线程记录实际完成时刻，按时完成的任务不会因下次驱动较晚而超时</td>
+</tr>
+<tr>
+<td><code>retries</code></td>
+<td>非负整数，表示首次执行以外的额外尝试次数。<code>1</code> 表示最多尝试两次</td>
+</tr>
+<tr>
+<td><code>retry_delay</code></td>
+<td>非负有限秒数，从驱动线程判定本次失败起算。等待间隔不占用下次尝试的执行时限</td>
+</tr>
+</tbody>
+</table>
+<p><strong>成功与失败</strong>　正常返回值包括 <code>None</code> 和 <code>False</code>，都会触发成功事件。需要重试的失败请抛出异常。普通异常或超时会按配置重试，<code>KeyboardInterrupt</code> 等控制流异常会交还驱动线程。请先取到实际结果，避免返回 Future、嵌套协程或生成器。数值参数类型错误抛出 <code>TypeError</code>，超出范围抛出 <code>ValueError</code>。</p>
+<h3 id="actioncontext">ActionContext<a class="headerlink" href="#actioncontext" title="本节固定链接">&para;</a></h3>
+<p>工作线程收到的单次尝试快照。</p>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>类型</th>
+<th>语义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>state</code>、<code>event</code></td>
+<td><code>str</code>、<code>str</code> 或 <code>None</code></td>
+<td>完整状态名、触发本次进入的事件</td>
+</tr>
+<tr>
+<td><code>params</code></td>
+<td><code>Mapping[str, Any]</code></td>
+<td>用户进入回调执行前保存的参数字典只读浅拷贝，值仍和调用方共享</td>
+</tr>
+<tr>
+<td><code>epoch</code>、<code>attempt</code></td>
+<td><code>int</code></td>
+<td>进入编号和从 1 开始的尝试次数。重试时沿用进入编号</td>
+</tr>
+<tr>
+<td><code>cancelled</code>、<code>cancel_event</code></td>
+<td><code>bool</code>、<code>threading.Event</code></td>
+<td>是否收到取消请求，以及支持 <code>wait()</code> 的取消信号</td>
+</tr>
+</tbody>
+</table>
+<p><strong>退出和取消</strong>　退出时先发出取消请求，再执行用户退出回调。同步动作要主动检查 <code>ctx.cancelled</code>，并给阻塞调用设置自身的超时。协程会收到取消请求。停机不会等待阻塞线程，解释器退出时仍可能等待。</p>
+<p>每台机器最多同时占用四个工作槽。同名状态的旧尝试结束前不会再次提交该状态的工作，迟到的旧结果也不会推动新一轮同名状态。不同状态的动作可以并行，独占硬件的互斥由应用负责。</p>
+<h3 id="machineaction_result">Machine.action_result<a class="headerlink" href="#machineaction_result" title="本节固定链接">&para;</a></h3>
+<p><code>action_result(state: str) -&gt; ActionResult | None</code> 返回该状态最近一次已结算的最终结果。没有注册动作、尚未结算或正在重试时返回 <code>None</code>。动作在该状态的用户更新回调之后结算。可在结果事件的守卫或 <code>tick()</code> 返回后检查结果。</p>
+<p>离开该状态后仍能读取已结算的结果。重入时会在用户进入回调之前清除旧结果。</p>
+<h3 id="actionresult">ActionResult<a class="headerlink" href="#actionresult" title="本节固定链接">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>类型</th>
+<th>语义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>state</code>、<code>epoch</code>、<code>attempt</code></td>
+<td><code>str</code>、<code>int</code>、<code>int</code></td>
+<td>完整状态名、进入编号和最终尝试序号</td>
+</tr>
+<tr>
+<td><code>value</code>、<code>error</code></td>
+<td><code>Any</code>、<code>BaseException</code> 或 <code>None</code></td>
+<td>正常返回的业务值或失败时保留的异常</td>
+</tr>
+<tr>
+<td><code>ok</code>、<code>timed_out</code></td>
+<td><code>bool</code></td>
+<td>分别表示无异常、异常属于 <code>TimeoutError</code>。动作主动抛出 <code>TimeoutError</code> 也会标记超时</td>
+</tr>
+</tbody>
+</table>
+<h3 id="machinetimeout">Machine.timeout<a class="headerlink" href="#machinetimeout" title="本节固定链接">&para;</a></h3>
+<p><code>timeout(state: str, seconds: float, event: str = "timeout") -&gt; Machine</code></p>
+<p>为整个状态设置驻留时限，返回当前机器。<code>seconds</code> 必须是正有限数，覆盖所有动作尝试、等待和重试间隔。达到阈值后由周期更新产生一次事件，即使守卫拒绝也不会重复触发。重入后重新计时。同一状态可设置不同事件，重复注册同名计时器会抛出 <code>ValueError</code>。</p>
+<p>超时事件和动作结果都绑定本次进入编号，沿用全局、叶子、父级的匹配顺序。计时器只产生事件，要取消仍在运行的动作，需配置对应的离开转移。父子状态同时有动作时建议使用不同的事件名，例如 <code>stage_done</code> 和 <code>step_done</code>，以免子状态先处理父级的结果。</p>
+<h2 id="任务选择">任务选择<a class="headerlink" href="#任务选择" title="本节固定链接">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">easy_sm</span><span class="w"> </span><span class="kn">import</span> <span class="n">Task</span><span class="p">,</span> <span class="n">choose_task</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="n">tasks</span> <span class="o">=</span> <span class="p">[</span>  <span class="c1"># 路程用米，耗时用秒</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>    <span class="n">Task</span><span class="p">(</span><span class="s2">"near"</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">distance</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">reward</span><span class="o">=</span><span class="mi">5</span><span class="p">),</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>    <span class="n">Task</span><span class="p">(</span><span class="s2">"far"</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">distance</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">reward</span><span class="o">=</span><span class="mi">20</span><span class="p">),</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="p">]</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">choose_task</span><span class="p">(</span><span class="n">tasks</span><span class="p">,</span> <span class="n">remaining</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">reserve</span><span class="o">=</span><span class="mi">3</span><span class="p">))</span>  <span class="c1"># 输出 near</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="nb">print</span><span class="p">(</span><span class="n">choose_task</span><span class="p">(</span><span class="n">tasks</span><span class="p">,</span> <span class="n">remaining</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">reserve</span><span class="o">=</span><span class="mi">3</span><span class="p">))</span>  <span class="c1"># 输出 None</span>
+</code></pre></div>
+<h3 id="task">Task<a class="headerlink" href="#task" title="本节固定链接">&para;</a></h3>
+<p><code>Task(event: str, duration: float, *, distance: float = 0.0, reward: float = 1.0, enabled: bool = True)</code></p>
+<p>不可变候选任务，可通过同名属性读回各参数。<code>event</code> 是选中时要返回的事件名，<code>duration</code> 是任务本身所需秒数，<code>distance</code> 是路程，<code>reward</code> 是预计收益，<code>enabled</code> 控制是否参与本轮选择。用时、距离和收益必须是非负有限数。用时与距离不能同时为零。</p>
+<h3 id="choose_task">choose_task<a class="headerlink" href="#choose_task" title="本节固定链接">&para;</a></h3>
+<p><code>choose_task(tasks, *, remaining, speed=1.0, reserve=0.0, score=None) -&gt; str | None</code></p>
+<p>单次遍历可迭代的 <code>Task</code> 集合，选择下一项任务。返回选中的事件名或 <code>None</code>，不会自行投递事件或规划整条路线。可从 <a href="#machineupdate"><code>update</code></a> 函数中直接返回。</p>
+<ol>
+<li>跳过未启用的任务。预计耗时 <code>cost = duration + distance / speed</code>。<code>speed</code> 必须为正有限数，距离和速度使用相同长度单位。</li>
+<li>只保留 <code>cost &lt;= remaining - reserve</code> 的任务。剩余秒数 <code>remaining</code> 和预留秒数 <code>reserve</code> 都必须为非负有限数。无可用预算时直接返回 <code>None</code>。</li>
+<li>默认选 <code>reward / cost</code> 最高的任务。也可提供同步评分函数 <code>score(task, cost)</code>，对每个可行任务调用一次，须返回有限实数。同分时选耗时短的，仍相同时选最先出现的。</li>
+</ol>
+<p>数值参数不接受布尔值。错误的参数类型会引发 <code>TypeError</code>，数值越界或非有限会引发 <code>ValueError</code>。上例第一轮可用 9 秒，只有耗时 5 秒的近处任务符合要求。第二轮只剩 3 秒可用。参见<a href="../python_tutorial/#按剩余时间选择巡检任务">带返程预留时间的巡检实例</a>。</p>
+<h2 id="实时观测与离线回放">实时观测与离线回放<a class="headerlink" href="#实时观测与离线回放" title="本节固定链接">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">easy_sm</span><span class="w"> </span><span class="kn">import</span> <span class="n">Machine</span><span class="p">,</span> <span class="n">Transition</span><span class="p">,</span> <span class="n">replay_trace</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="n">sm</span> <span class="o">=</span> <span class="n">Machine</span><span class="p">(</span><span class="s2">"idle"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"idle"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"go"</span><span class="p">:</span> <span class="s2">"moving"</span><span class="p">}},</span> <span class="n">trace_capacity</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>  <span class="c1"># 保留最近八条判定</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="nd">@sm</span><span class="o">.</span><span class="n">observe</span>
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="k">def</span><span class="w"> </span><span class="nf">report</span><span class="p">(</span><span class="n">record</span><span class="p">:</span> <span class="n">Transition</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="w">    </span><span class="sd">"""逐条显示转移判定"""</span>
+<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">source</span><span class="p">,</span> <span class="n">record</span><span class="o">.</span><span class="n">event</span><span class="p">,</span> <span class="n">record</span><span class="o">.</span><span class="n">state</span><span class="p">)</span>
+<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>
+<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>
+<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="n">sm</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="s2">"go"</span><span class="p">)</span>  <span class="c1"># 回调打印 idle go moving</span>
+<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a><span class="nb">print</span><span class="p">(</span><span class="n">sm</span><span class="o">.</span><span class="n">status</span><span class="p">()</span><span class="o">.</span><span class="n">path</span><span class="p">)</span>  <span class="c1"># 输出 ('moving',)</span>
+<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="n">sm</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span>
+<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>
+<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a><span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">folder</span><span class="p">:</span>
+<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a>    <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">folder</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"run.jsonl"</span>  <span class="c1"># 用临时目录演示保存和读取</span>
+<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a>    <span class="n">sm</span><span class="o">.</span><span class="n">save_trace</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a>    <span class="nb">print</span><span class="p">([</span><span class="n">record</span><span class="o">.</span><span class="n">state</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">replay_trace</span><span class="p">(</span><span class="n">path</span><span class="p">)])</span>  <span class="c1"># 输出 ['moving']</span>
+</code></pre></div>
+<h3 id="machinestatus">Machine.status<a class="headerlink" href="#machinestatus" title="本节固定链接">&para;</a></h3>
+<p><code>status() -&gt; Status</code> 一次查询返回一份不可变快照。读取不会启动机器、冻结声明或执行守卫。在生命周期回调中，若要判断当前正在执行哪个状态，应查看 <code>ctx.state</code>。</p>
+<h3 id="status">Status<a class="headerlink" href="#status" title="本节固定链接">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>类型</th>
+<th>语义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>running</code>、<code>state</code></td>
+<td><code>bool</code>、<code>str</code> 或 <code>None</code></td>
+<td>最近发布的运行标志和叶子完整名称</td>
+</tr>
+<tr>
+<td><code>path</code></td>
+<td><code>tuple[str, ...]</code></td>
+<td>最近发布的完整状态路径。<code>sm.path</code> 返回的是列表</td>
+</tr>
+<tr>
+<td><code>elapsed</code></td>
+<td><code>float</code></td>
+<td>叶子状态已驻留的秒数</td>
+</tr>
+<tr>
+<td><code>events</code></td>
+<td><code>tuple[str, ...]</code></td>
+<td>当前路径的候选事件名，包括有守卫的规则。实际是否接受需等事件出队时判断</td>
+</tr>
+</tbody>
+</table>
+<h3 id="machineobserve">Machine.observe<a class="headerlink" href="#machineobserve" title="本节固定链接">&para;</a></h3>
+<p><code>observe(handler: Handler) -&gt; Handler</code> 在首次驱动前注册接收一个 <code>Transition</code> 的同步函数，并返回原函数。用作装饰器时写 <code>@sm.observe</code>。函数签名不符会抛出 <code>TypeError</code>。</p>
+<p>每批处理完后，驱动线程按顺序通知每一次判定。即使 <code>trace_capacity=0</code> 也能收到通知。回调抛出的普通异常会写入日志，后续订阅者仍可接收通知。耗时写入建议转给其他线程。</p>
+<h3 id="transition">Transition<a class="headerlink" href="#transition" title="本节固定链接">&para;</a></h3>
+<p>一条不可变的转移判定记录。</p>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>类型</th>
+<th>语义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>timestamp</code>、<code>elapsed</code></td>
+<td><code>float</code></td>
+<td>自本机首次启动以来的秒数，以及判定时在源叶子中已驻留的秒数</td>
+</tr>
+<tr>
+<td><code>source</code>、<code>target</code></td>
+<td><code>str</code></td>
+<td>转移前的叶子、决定进入的叶子。守卫全部拒绝时目标为空字符串</td>
+</tr>
+<tr>
+<td><code>event</code>、<code>accepted</code></td>
+<td><code>str</code>、<code>bool</code></td>
+<td>触发判定的事件和核心是否接受了转移</td>
+</tr>
+<tr>
+<td><code>reason</code></td>
+<td><code>str</code></td>
+<td>补充原因。直接切换为 <code>switch</code> 或 <code>force</code>，守卫拒绝为 <code>Guard rejected</code>，普通转移可为空</td>
+</tr>
+<tr>
+<td><code>state</code></td>
+<td><code>str</code></td>
+<td>接受时返回目标叶子，拒绝时返回源叶子。此属性由其他字段计算，不单独写入日志</td>
+</tr>
+</tbody>
+</table>
+<p>同组守卫全部拒绝且没有其他匹配时记录一次拒绝。没有匹配规则的事件、启动、停止和动作内部重试不会额外产生记录。接受表示核心已经选中规则，如果目标进入回调随后抛错，机器仍会停机。</p>
+<h3 id="machinetrace">Machine.trace<a class="headerlink" href="#machinetrace" title="本节固定链接">&para;</a></h3>
+<p><code>sm.trace</code> 是只读属性，返回 <code>tuple[Transition, ...]</code> 快照。构造机器时设置 <code>trace_capacity</code> 可保留最近若干条判定。默认容量为零，返回 <code>()</code>，无订阅时也不会挂载原生观测器。停机或重置后仍可读取已有记录。</p>
+<h3 id="machinesave_trace">Machine.save_trace<a class="headerlink" href="#machinesave_trace" title="本节固定链接">&para;</a></h3>
+<p><code>save_trace(path: str | Path) -&gt; None</code> 将当前快照覆盖写入 UTF-8 JSON Lines 文件，每行一条判定。只保存缓冲区内的记录，不会序列化用户参数、共享字典和动作结果。若未开启记录，写出的文件为空。请先创建目标目录。</p>
+<h3 id="replay_trace">replay_trace<a class="headerlink" href="#replay_trace" title="本节固定链接">&para;</a></h3>
+<p><code>replay_trace(path: str | Path, *, speed: float | None = None) -&gt; Iterator[Transition]</code></p>
+<p>按文件顺序逐条读取判定，无需创建机器，不会执行原机器的回调。默认立即读取。<code>speed</code> 为正有限数时，以首条记录为起点按相对间隔回放，例如 <code>speed=1</code> 为原速，<code>speed=2</code> 为两倍速。</p>
+<p>迭代时才打开文件并校验内容。倍速无效会抛出 <code>ValueError</code>，记录字段无效或时间戳回退时抛出带行号的 <code>ValueError</code>。读写文件失败时，文件系统异常会交给调用方。</p>
+<h2 id="本地性能对比">本地性能对比<a class="headerlink" href="#本地性能对比" title="本节固定链接">&para;</a></h2>
+<p>安装待测版本后，从源码根目录运行 <code>python easy_sm_python/benchmarks/benchmark.py</code>。在 0.2.0 加上 <code>--features</code> 可以同时测量条件判断和保留最近 128 条记录的自转移。输出为各场景的单次中位耗时，单位是纳秒。<code>post_process_32</code> 表示投递并处理 32 条事件的整批时间。对比版本时请使用相同的解释器、构建配置和机器，并关闭其他高负载任务。</p>
+<h2 id="维护和发布">维护和发布<a class="headerlink" href="#维护和发布" title="本节固定链接">&para;</a></h2>
+<p>在仓库根目录构建并运行测试。默认的 <code>python -m build</code> 先生成源码包，再使用它构建当前解释器的 wheel。</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>build<span class="w"> </span>pytest
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>python<span class="w"> </span>-m<span class="w"> </span>build
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--no-index<span class="w"> </span>--find-links<span class="o">=</span>dist<span class="w"> </span>--only-binary<span class="o">=</span>:all:<span class="w"> </span>easy-statemachine
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>-q<span class="w"> </span>easy_sm_python/tests
+</code></pre></div>
+<p>GitHub Actions 的 <code>Python wheels and PyPI</code> 工作流默认只构建并验证，生成源码包及各平台 wheel。可在仓库的 Actions 页面手动运行。正式发布时在 <code>main</code> 运行并启用 <code>publish</code>。发布任务使用独立的 <code>pypi</code> 环境和短期身份凭据，工作流文件名为 <code>python-release.yml</code>。首次发布由项目所有者在 <a href="https://pypi.org/manage/account/publishing/">PyPI 可信发布设置</a> 完成授权。后续发布先更新 <code>pyproject.toml</code> 的版本号。</p>
+<p>Apple 芯片构建默认使用 <code>macos-26</code> 原生运行器，也可选择 <code>macos-15</code>。两种原生主机都无法分配时，可把 <code>macos_arm_runner</code> 设为 <code>macos-15-intel</code>，通过 <a href="https://cibuildwheel.pypa.io/en/latest/platforms/">cibuildwheel 的 macOS 交叉编译</a> 生成 ARM64 版本。该模式会校验二进制架构和 Python 初始化入口，Intel 主机无法执行 ARM64 版本的运行时测试。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="页脚" >
+        
+          
+          <a href="../api/" class="md-footer__link md-footer__link--prev" aria-label="上一页: 接口索引">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                上一页
+              </span>
+              <div class="md-ellipsis">
+                接口索引
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../core_api/" class="md-footer__link md-footer__link--next" aria-label="下一页: C++ · easy_sm_core">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                下一页
+              </span>
+              <div class="md-ellipsis">
+                C++ · easy_sm_core
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.expand", "navigation.path", "navigation.top", "navigation.footer", "content.code.copy", "content.action.view", "search.highlight", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

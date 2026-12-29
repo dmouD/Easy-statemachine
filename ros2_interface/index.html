@@ -1,0 +1,2454 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Python、C++14 与 ROS 2 Jazzy 分层状态机教程、使用指南与 API 参考">
+      
+      
+      
+        <link rel="canonical" href="https://dmoud.github.io/Easy-statemachine/ros2_interface/">
+      
+      
+        <link rel="prev" href="../core_api/">
+      
+      
+        <link rel="next" href="../architecture/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>ROS 2 · 消息与适配器 - Easy-statemachine</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../styles.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="teal">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#ros-2-接口参考" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="Easy-statemachine" class="md-header__button md-logo" aria-label="Easy-statemachine" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M6.27 17.05A2.991 2.991 0 0 1 4 22c-1.66 0-3-1.34-3-3s1.34-3 3-3c.18 0 .36 0 .53.05l3.07-5.36-1.74-.99 4.09-1.12 1.12 4.09-1.74-.99zM20 16c-1.3 0-2.4.84-2.82 2H11v-2l-3 3 3 3v-2h6.18c.42 1.16 1.52 2 2.82 2 1.66 0 3-1.34 3-3s-1.34-3-3-3m-8-8c.18 0 .36 0 .53-.05l3.07 5.36-1.74.99 4.09 1.12 1.12-4.09-1.74.99-3.06-5.37A2.991 2.991 0 0 0 12 2c-1.66 0-3 1.34-3 3s1.34 3 3 3"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Easy-statemachine
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              ROS 2 · 消息与适配器
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="teal"  aria-label="切换到深色模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换到深色模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="teal"  aria-label="切换到浅色模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换到浅色模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/dmouD/Easy-statemachine" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    dmouD/Easy-statemachine
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Easy-statemachine" class="md-nav__button md-logo" aria-label="Easy-statemachine" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M6.27 17.05A2.991 2.991 0 0 1 4 22c-1.66 0-3-1.34-3-3s1.34-3 3-3c.18 0 .36 0 .53.05l3.07-5.36-1.74-.99 4.09-1.12 1.12 4.09-1.74-.99zM20 16c-1.3 0-2.4.84-2.82 2H11v-2l-3 3 3 3v-2h6.18c.42 1.16 1.52 2 2.82 2 1.66 0 3-1.34 3-3s-1.34-3-3-3m-8-8c.18 0 .36 0 .53-.05l3.07 5.36-1.74.99 4.09 1.12 1.12-4.09-1.74.99-3.06-5.37A2.991 2.991 0 0 0 12 2c-1.66 0-3 1.34-3 3s1.34 3 3 3"/></svg>
+
+    </a>
+    Easy-statemachine
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/dmouD/Easy-statemachine" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    dmouD/Easy-statemachine
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    入门教程
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    入门教程
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../python_tutorial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python · 从事件到巡检
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cpp_tutorial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    C++ · 构建与驱动
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ros2_tutorial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ROS 2 · 节点与服务
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how_to/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    使用指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API 参考
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API 参考
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    接口索引
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../python_api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python · easy_sm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../core_api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    C++ · easy_sm_core
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ROS 2 · 消息与适配器
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ROS 2 · 消息与适配器
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#端点速查" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        端点速查
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#消息" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        消息
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="消息">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#keyvalue" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        KeyValue
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#stateinfo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        StateInfo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#statemachinestatus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        StateMachineStatus
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#transitionevent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TransitionEvent
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#服务" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        服务
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="服务">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#postevent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PostEvent
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#switchtask" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SwitchTask
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#getstatus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GetStatus
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#liststates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ListStates
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#动作" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        动作
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="动作">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#executetask" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ExecuteTask
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#错误码" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        错误码
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#桥接与节点" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        桥接与节点
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="桥接与节点">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rosstatemachinebridge" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RosStateMachineBridge
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bridgeoptions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BridgeOptions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lifecyclenode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LifecycleNode
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#smnode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SmNode
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#节点与状态适配器" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        节点与状态适配器
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="节点与状态适配器">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rosnodeinterfaces" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RosNodeInterfaces
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rosclock" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RosClock
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#roslogger" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RosLogger
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rosstatebase" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RosStateBase
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rosactionstate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RosActionState
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rosservicestate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RosServiceState
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    设计与扩展
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    设计与扩展
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    状态机运行原理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extension_guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    扩展开发指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    构建与测试
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#端点速查" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        端点速查
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#消息" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        消息
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="消息">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#keyvalue" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        KeyValue
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#stateinfo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        StateInfo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#statemachinestatus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        StateMachineStatus
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#transitionevent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TransitionEvent
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#服务" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        服务
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="服务">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#postevent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PostEvent
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#switchtask" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SwitchTask
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#getstatus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GetStatus
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#liststates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ListStates
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#动作" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        动作
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="动作">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#executetask" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ExecuteTask
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#错误码" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        错误码
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#桥接与节点" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        桥接与节点
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="桥接与节点">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rosstatemachinebridge" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RosStateMachineBridge
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bridgeoptions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BridgeOptions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lifecyclenode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LifecycleNode
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#smnode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SmNode
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#节点与状态适配器" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        节点与状态适配器
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="节点与状态适配器">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rosnodeinterfaces" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RosNodeInterfaces
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rosclock" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RosClock
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#roslogger" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RosLogger
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rosstatebase" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RosStateBase
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rosactionstate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RosActionState
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rosservicestate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RosServiceState
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="导航栏" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href=".." class="md-path__link">
+        
+  <span class="md-ellipsis">
+    首页
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../api/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    API 参考
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+    
+      
+    
+    <a href="https://github.com/dmouD/Easy-statemachine/raw/main/docs/ros2_interface.md" title="查看本页的源代码" class="md-content__button md-icon">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 18c.56 0 1 .44 1 1s-.44 1-1 1-1-.44-1-1 .44-1 1-1m0-3c-2.73 0-5.06 1.66-6 4 .94 2.34 3.27 4 6 4s5.06-1.66 6-4c-.94-2.34-3.27-4-6-4m0 6.5a2.5 2.5 0 0 1-2.5-2.5 2.5 2.5 0 0 1 2.5-2.5 2.5 2.5 0 0 1 2.5 2.5 2.5 2.5 0 0 1-2.5 2.5M9.27 20H6V4h7v5h5v4.07c.7.08 1.36.25 2 .49V8l-6-6H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h4.5a8.2 8.2 0 0 1-1.23-2"/></svg>
+    </a>
+  
+
+
+<h1 id="ros-2-接口参考">ROS 2 接口参考<a class="headerlink" href="#ros-2-接口参考" title="本节固定链接">&para;</a></h1>
+<p><a href="../">文档首页</a> · <a href="../ros2_tutorial/">ROS 2 入门教程</a> · <a href="../core_api/">核心接口</a> · <a href="../architecture/">系统架构</a></p>
+<p><code>easy_sm_msgs</code> 用 <code>rosidl_default_generators</code> 定义 4 个消息、4 个服务和 1 个动作，引用 <code>builtin_interfaces</code> 和 <code>action_msgs</code>。<code>easy_sm_ros</code> 在 ROS 2 Jazzy 中提供 C++17 适配器，命名空间为 <code>easy_sm::ros</code>，导出的 CMake 目标为 <code>easy_sm_ros::easy_sm_ros</code>。纯 C++14 核心可以独立使用。</p>
+<h2 id="端点速查">端点速查<a class="headerlink" href="#端点速查" title="本节固定链接">&para;</a></h2>
+<p>默认前缀 <code>~/</code> 表示节点私有命名空间。运行 <code>ros2 run easy_sm_ros sm_node</code> 时将 <code>~</code> 换成 <code>/easy_sm_node</code>。巡检示例使用 <code>/patrol_demo_node</code>。自定义节点名和命名空间会改变实际路径。</p>
+<table>
+<thead>
+<tr>
+<th>端点</th>
+<th>接口类型</th>
+<th>用途与默认配置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>~/status</code></td>
+<td><a href="#statemachinestatus">easy_sm_msgs/msg/StateMachineStatus</a></td>
+<td>最新状态，可靠、<code>transient_local</code>，保留 1 条</td>
+</tr>
+<tr>
+<td><code>~/transitions</code></td>
+<td><a href="#transitionevent">easy_sm_msgs/msg/TransitionEvent</a></td>
+<td>接受及拒绝的转移，可靠、<code>volatile</code>，保留最近 64 条</td>
+</tr>
+<tr>
+<td><code>~/post_event</code></td>
+<td><a href="#postevent">easy_sm_msgs/srv/PostEvent</a></td>
+<td>返回事件入队结果</td>
+</tr>
+<tr>
+<td><code>~/switch_task</code></td>
+<td><a href="#switchtask">easy_sm_msgs/srv/SwitchTask</a></td>
+<td>返回直接切换的结果</td>
+</tr>
+<tr>
+<td><code>~/get_status</code></td>
+<td><a href="#getstatus">easy_sm_msgs/srv/GetStatus</a></td>
+<td>按需查询状态和根黑板摘要</td>
+</tr>
+<tr>
+<td><code>~/list_states</code></td>
+<td><a href="#liststates">easy_sm_msgs/srv/ListStates</a></td>
+<td>返回状态列表和 Mermaid 或 DOT 图</td>
+</tr>
+<tr>
+<td><code>~/execute_task</code></td>
+<td><a href="#executetask">easy_sm_msgs/action/ExecuteTask</a></td>
+<td>切换、跟踪目标、反馈和终结结果</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>字段与返回值见 <a href="#keyvalue">KeyValue</a>、<a href="#stateinfo">StateInfo</a> 和<a href="#错误码">错误码</a>。</li>
+<li>节点与配置见 <a href="#smnode">SmNode</a>、<a href="#rosstatemachinebridge">RosStateMachineBridge</a>、<a href="#bridgeoptions">BridgeOptions</a> 和 <a href="#lifecyclenode">LifecycleNode</a>。</li>
+<li>适配器见 <a href="#rosnodeinterfaces">RosNodeInterfaces</a>、<a href="#rosclock">RosClock</a>、<a href="#roslogger">RosLogger</a>、<a href="#rosstatebase">RosStateBase</a>、<a href="#rosactionstate">RosActionState</a> 和 <a href="#rosservicestate">RosServiceState</a>。</li>
+</ul>
+<p>在加载了工作区的终端中，可以用 <code>ros2 interface show easy_sm_msgs/srv/PostEvent</code> 等命令检查本机安装的接口。以下定义以 <code>---</code> 分隔服务的请求与响应，或动作的目标、结果与反馈。</p>
+<h2 id="消息">消息<a class="headerlink" href="#消息" title="本节固定链接">&para;</a></h2>
+<h3 id="keyvalue">KeyValue<a class="headerlink" href="#keyvalue" title="本节固定链接">&para;</a></h3>
+<p><a href="https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_msgs/msg/KeyValue.msg">easy_sm_msgs/msg/KeyValue.msg</a></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>string key        # 参数或黑板键名
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>string value      # 字符串化后的参数或黑板值
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>string type_hint  # 可选类型提示（如 bool、int、int64、double、string）
+</code></pre></div>
+<p>服务和动作通过 <code>KeyValue[] params</code> 传参。<code>key</code> 必须非空，<code>value</code> 始终是字符串，<code>type_hint</code> 决定写入事件载荷黑板时的 C++ 类型。</p>
+<table>
+<thead>
+<tr>
+<th><code>type_hint</code></th>
+<th>写入类型</th>
+<th>合法输入示例或约束</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>空字符串、<code>string</code></td>
+<td><code>std::string</code></td>
+<td><code>'A点'</code></td>
+</tr>
+<tr>
+<td><code>bool</code></td>
+<td><code>bool</code></td>
+<td><code>'true'</code>、<code>'false'</code>、<code>'1'</code>、<code>'0'</code></td>
+</tr>
+<tr>
+<td><code>int</code></td>
+<td><code>int</code></td>
+<td>十进制，范围为 <code>INT_MIN</code> 至 <code>INT_MAX</code></td>
+</tr>
+<tr>
+<td><code>int64</code></td>
+<td><code>std::int64_t</code></td>
+<td>有符号 64 位十进制整数</td>
+</tr>
+<tr>
+<td><code>double</code></td>
+<td><code>double</code></td>
+<td><code>'0.35'</code> 等有效有限数值，拒绝 <code>NaN</code> 和无穷大</td>
+</tr>
+</tbody>
+</table>
+<p>以下请求使用 <a href="#postevent">PostEvent</a> 传递航点编号。</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nt">event_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ev.start</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nt">priority</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nt">params</span><span class="p">:</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">waypoint</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span><span class="nt">value</span><span class="p">:</span><span class="w"> </span><span class="s">'3'</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="nt">type_hint</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">int</span>
+</code></pre></div>
+<p>核心状态可以经 <code>ctx.triggerEvent()</code> 读取触发事件。访问 <code>payload</code> 前先检查事件和载荷是否为空。参数不会自动并入根黑板，需跨状态保留的值应由业务代码显式写入。</p>
+<p><a href="https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_ros/include/easy_sm_ros/ros_bridge.hpp">ros_bridge.hpp</a> 提供两个转换函数。</p>
+<ul>
+<li><code>bool applyKeyValuesToBlackboard(const std::vector&lt;easy_sm_msgs::msg::KeyValue&gt;&amp; key_values, easy_sm::core::Blackboard&amp; blackboard, std::string* error_message = nullptr)</code> 先解析全部条目。格式校验失败时返回 <code>false</code>，可从 <code>error_message</code> 读取原因。通过后按输入顺序逐项写入，重复键以后次为准。多次写入之间没有事务隔离。</li>
+<li><code>std::vector&lt;easy_sm_msgs::msg::KeyValue&gt; blackboardToKeyValues(const easy_sm::core::Blackboard&amp; blackboard)</code> 调用 <code>dumpSummary(true)</code>，按键名排序并将 <code>type_hint</code> 统一设为 <code>"string"</code>。摘要适合调试，不能据此还原原始类型。</li>
+</ul>
+<h3 id="stateinfo">StateInfo<a class="headerlink" href="#stateinfo" title="本节固定链接">&para;</a></h3>
+<p><a href="https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_msgs/msg/StateInfo.msg">easy_sm_msgs/msg/StateInfo.msg</a></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>string leaf_state          # 当前所处的叶子状态标识
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>string[] active_path       # 从根到当前叶子的活跃状态路径列表
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>float64 time_in_state_sec  # 在当前状态中的累计驻留时间（秒，桥接器钳位 &gt;= 0.0）
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>bool is_preempting         # 是否正处于异步抢占清理阶段
+</code></pre></div>
+<p><code>leaf_state</code> 是最深的活跃状态标识。<code>active_path</code> 从隐式根状态 <code>root</code> 排列到叶子状态，停机后为空。<code>time_in_state_sec</code> 以秒表示叶子状态的驻留时间，下限为零。看到 <code>is_preempting=true</code> 时，旧任务可能正在异步清理。</p>
+<h3 id="statemachinestatus">StateMachineStatus<a class="headerlink" href="#statemachinestatus" title="本节固定链接">&para;</a></h3>
+<p><code>~/status</code> · <a href="https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_msgs/msg/StateMachineStatus.msg">easy_sm_msgs/msg/StateMachineStatus.msg</a></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>string name                 # 状态机实例名称
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>bool running                # 状态机当前是否处于运行状态
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>StateInfo state             # 当前活跃状态详细信息快照
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>string[] available_events   # 当前活跃状态链及全局规则可响应的事件列表
+</code></pre></div>
+<p><code>~/status</code> 发布此消息，<a href="#getstatus">GetStatus</a> 也返回相同结构。<code>name</code> 来自核心实例。<code>available_events</code> 列出活跃路径和全局规则的候选事件，查询时不运行守卫。当前有候选规则的事件仍可能在处理时被拒绝。</p>
+<p>桥接器在初始化、启动、停机、重置、接受转移以及周期定时器触发时发布快照。核心先发转移通知，再进入目标路径并更新快照。自动 <code>tick()</code> 完成时若叶子发生了变化，桥接器会再发布一次。要检查结果，请等待预期的叶子状态或稍后调用 <code>get_status</code>。希望订阅时读取最近一次快照，可使用 <code>ros2 topic echo /easy_sm_node/status --qos-durability transient_local --once</code>。</p>
+<h3 id="transitionevent">TransitionEvent<a class="headerlink" href="#transitionevent" title="本节固定链接">&para;</a></h3>
+<p><code>~/transitions</code> · <a href="https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_msgs/msg/TransitionEvent.msg">easy_sm_msgs/msg/TransitionEvent.msg</a></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>builtin_interfaces/Time stamp  # 转移或拒绝事件发生的时间戳
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>string from_state              # 源叶子状态标识
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>string to_state                # 目标叶子状态标识
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>string event_id                # 触发本次转移的事件标识
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>string reason                  # 状态转移说明或被拒绝原因
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>bool accepted                  # 本次状态转移是否被接受执行
+</code></pre></div>
+<p><code>~/transitions</code> 记录内部转移、跨状态转移以及守卫、拦截器等导致的拒绝。<code>accepted</code> 表示引擎对这次转移的决定，区别于 <a href="#postevent">PostEvent</a> 的入队回执。内部转移的源和目标可能相同，拒绝记录中的 <code>to_state</code> 可能为空。完全没有匹配规则的事件不会生成记录。此话题不会为新订阅者重放此前的转移。</p>
+<h2 id="服务">服务<a class="headerlink" href="#服务" title="本节固定链接">&para;</a></h2>
+<h3 id="postevent">PostEvent<a class="headerlink" href="#postevent" title="本节固定链接">&para;</a></h3>
+<p><code>~/post_event</code> · <a href="https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_msgs/srv/PostEvent.srv">easy_sm_msgs/srv/PostEvent.srv</a></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>uint8 PRIORITY_LOW=0
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>uint8 PRIORITY_NORMAL=1
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>uint8 PRIORITY_HIGH=2
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>uint8 PRIORITY_CRITICAL=3
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>string event_id
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>uint8 priority
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>KeyValue[] params
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>---
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>bool accepted
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>int32 error_code
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>string message
+</code></pre></div>
+<p>将事件交给 <code>StateMachine::postEvent</code>，由后续调度选择匹配的规则。<code>accepted=true</code> 仅表示入队成功。请显式填写优先级，普通事件用 <code>1</code>，未填写时 ROS 请求中 <code>uint8</code> 的初值为 <code>0</code>。</p>
+<ul>
+<li>未启动返回 <code>NotStarted</code>。空 <code>event_id</code>、超出 <code>0</code> 到 <code>3</code> 的优先级、无效参数会得到 <code>InvalidArgument</code>。</li>
+<li>同优先级先进先出。队列达到上限时，低、普通、高优先级的新事件会收到 <code>QueueFull</code>。紧急事件优先挤出最低优先级桶中最早的非紧急事件，若队列里只有紧急事件，仍会入队并可能超过配置容量。</li>
+<li><code>priority</code> 控制队列调度。状态图中规则的匹配优先级由建图代码单独指定。巡检示例的 <code>ev.estop</code> 在 ROS 请求中使用 <code>priority: 3</code>。</li>
+</ul>
+<p>示例见<a href="../ros2_tutorial/#投递事件">投递事件</a>。</p>
+<h3 id="switchtask">SwitchTask<a class="headerlink" href="#switchtask" title="本节固定链接">&para;</a></h3>
+<p><code>~/switch_task</code> · <a href="https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_msgs/srv/SwitchTask.srv">easy_sm_msgs/srv/SwitchTask.srv</a></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>uint8 PREEMPT_REJECT_IF_BUSY=0
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>uint8 PREEMPT_GRACEFUL=1
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>uint8 PREEMPT_FORCE_IMMEDIATE=2
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>string target_state
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>uint8 preempt_policy
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>KeyValue[] params
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>string reason
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>---
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>bool accepted
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>string previous_state
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>int32 error_code
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>string message
+</code></pre></div>
+<p>向注册状态发起直接切换，<code>reason</code> 可用于记录原因，<code>params</code> 使用 <a href="#keyvalue">KeyValue</a>。<code>previous_state</code> 是服务收到请求时读取的叶子标识。<code>accepted=true</code> 表示核心已返回切换成功，不代表目标任务已完成。</p>
+<table>
+<thead>
+<tr>
+<th><code>preempt_policy</code></th>
+<th>核心策略</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0</code></td>
+<td><code>RejectIfBusy</code></td>
+<td>正在抢占或上次更新结果为 <code>Running</code> 时拒绝</td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td><code>Graceful</code></td>
+<td>检查拦截器和待退出状态能否被抢占，允许异步收尾</td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td><code>ForceImmediate</code></td>
+<td>以紧急优先级调度，跳过前置拦截器、可抢占性检查与异步等待</td>
+</tr>
+</tbody>
+</table>
+<p>建议显式填写 <code>preempt_policy</code>。ROS 请求中的默认数值为 <code>0</code>，C++ <code>switchTaskAsync</code> 的默认参数为 <code>Graceful</code>。若核心禁用直接切换（<code>allow_direct_task_switch=false</code>），所有策略都会收到 <code>TransitionRejected</code>。</p>
+<p>未运行时返回 <code>NotStarted</code>。空目标、策略值大于 <code>2</code> 或非法参数会得到 <code>InvalidArgument</code>。允许直接切换时，未注册的目标或隐式根状态 <code>root</code> 会得到 <code>StateNotFound</code>。桥接器调用 <code>switchTaskAsync</code> 后检查返回的 <code>std::future&lt;ErrorCode&gt;</code>。若结果已就绪，立即响应。否则保留请求，由定时器轮询并调用 <code>send_response</code> 返回结果。关闭自动驱动后，应用仍需自己推进核心才能完成切换。</p>
+<p>示例见<a href="../ros2_tutorial/#切换任务">切换任务</a>。</p>
+<h3 id="getstatus">GetStatus<a class="headerlink" href="#getstatus" title="本节固定链接">&para;</a></h3>
+<p><code>~/get_status</code> · <a href="https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_msgs/srv/GetStatus.srv">easy_sm_msgs/srv/GetStatus.srv</a></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>bool include_blackboard
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>---
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>StateMachineStatus status
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>KeyValue[] blackboard_summary
+</code></pre></div>
+<p><code>include_blackboard=false</code> 时 <code>blackboard_summary</code> 为空。设为 <code>true</code> 时，返回根黑板经 <a href="#keyvalue">blackboardToKeyValues</a> 转换的摘要。局部状态数据、事件参数不会自动出现在这里。状态机未启动时仍可查询 <code>status.running</code>。</p>
+<h3 id="liststates">ListStates<a class="headerlink" href="#liststates" title="本节固定链接">&para;</a></h3>
+<p><code>~/list_states</code> · <a href="https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_msgs/srv/ListStates.srv">easy_sm_msgs/srv/ListStates.srv</a></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>string graph_format
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>---
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>string[] states
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>string graph_text
+</code></pre></div>
+<p><code>states</code> 按注册顺序返回状态标识，不含隐式根状态 <code>root</code>。<code>graph_format</code> 为空或为 <code>mermaid</code> 时使用 <code>MermaidExporter</code>，为 <code>dot</code> 时使用 <code>DotExporter</code>。其他值会记录警告并将 <code>graph_text</code> 置空，仍返回状态列表。</p>
+<h2 id="动作">动作<a class="headerlink" href="#动作" title="本节固定链接">&para;</a></h2>
+<h3 id="executetask">ExecuteTask<a class="headerlink" href="#executetask" title="本节固定链接">&para;</a></h3>
+<p><code>~/execute_task</code> · <a href="https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_msgs/action/ExecuteTask.action">easy_sm_msgs/action/ExecuteTask.action</a></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>string target_state
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>KeyValue[] params
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>float32 timeout_sec
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>---
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>bool success
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>string final_state
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>int32 error_code
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>string message
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>---
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>StateInfo current_state
+<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>float32 progress
+</code></pre></div>
+<p><code>~/execute_task</code> 将目标交给 <code>switchTaskAsync</code>，固定使用 <code>Graceful</code>，然后跟踪目标状态从进入到退出。只需要确认状态切换时可以直接调用 <a href="#switchtask">SwitchTask</a>。</p>
+<p><strong>受理条件</strong>　状态机正在运行，<code>target_state</code> 非空且已注册，<code>params</code> 格式合法，<code>timeout_sec</code> 是非负有限数。条件不满足时直接拒绝目标。每个桥接器同时跟踪一个动作目标，新目标受理后会中止旧目标，旧结果为 <code>PreemptRejected</code>。</p>
+<p><strong>超时与反馈</strong>　从受理时起用 <code>std::chrono::steady_clock</code> 计时，等待切换的时间也计入。定时器检查时限并发布 <code>current_state</code>。设定正时限后，<code>progress</code> 取耗时与时限的比值，限制在 <code>0.0</code> 至 <code>0.99</code>。<code>timeout_sec=0</code> 关闭桥接侧超时，执行期间反馈 <code>0.5</code>。成功结束时反馈 <code>1.0</code>。该值不衡量实际导航距离或工作量。</p>
+<p><strong>结束条件</strong>　进入目标后还要观察到目标退出。复合目标内部的子状态切换通常不会结束动作。成功或失败的 <code>final_state</code> 可指向任务退出后的下一个叶子状态。</p>
+<table>
+<thead>
+<tr>
+<th>发生的情况</th>
+<th>动作结果</th>
+<th><code>error_code</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>目标经 <code>__sm.state.succeeded</code> 退出，如 <code>onDone</code></td>
+<td><code>SUCCEEDED</code>，<code>success=true</code></td>
+<td><code>Ok</code></td>
+</tr>
+<tr>
+<td>目标经 <code>__sm.state.failed</code> 退出</td>
+<td><code>ABORTED</code></td>
+<td><code>InternalError</code></td>
+</tr>
+<tr>
+<td>目标经 <code>__sm.state.timeout</code> 退出，或桥接侧时限到达</td>
+<td><code>ABORTED</code></td>
+<td><code>Timeout</code></td>
+</tr>
+<tr>
+<td>其他事件引发目标退出，或被新目标取代</td>
+<td><code>ABORTED</code></td>
+<td><code>PreemptRejected</code></td>
+</tr>
+<tr>
+<td>切换失败</td>
+<td><code>ABORTED</code></td>
+<td>核心返回的具体错误码</td>
+</tr>
+<tr>
+<td>状态机停止或重置</td>
+<td><code>ABORTED</code></td>
+<td><code>NotStarted</code></td>
+</tr>
+<tr>
+<td>客户端取消生效</td>
+<td><code>CANCELED</code></td>
+<td><code>PreemptRejected</code></td>
+</tr>
+</tbody>
+</table>
+<p>桥接侧超时只终止动作跟踪，不会自动切换状态。客户端取消时，只有在 <a href="#bridgeoptions">BridgeOptions</a> 中设置了非空 <code>cancel_fallback_state</code> 且状态机仍在运行，桥接器才另发一次 <code>Graceful</code> 切换请求。取消结果不保证回退请求也已完成。</p>
+<p>示例见<a href="../ros2_tutorial/#跟踪动作">超时反馈</a>和<a href="../ros2_tutorial/#接入自己的节点">成功结束</a>。</p>
+<h2 id="错误码">错误码<a class="headerlink" href="#错误码" title="本节固定链接">&para;</a></h2>
+<p><code>PostEvent</code>、<code>SwitchTask</code> 和 <code>ExecuteTask</code> 的 <code>error_code</code> 对应 <a href="https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_core/include/easy_sm/core/types.hpp">easy_sm::core::ErrorCode</a>。<code>message</code> 提供可读说明，分支判断建议使用数值和相应的结果字段。</p>
+<table>
+<thead>
+<tr>
+<th>数值</th>
+<th>枚举</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>Ok</code></td>
+<td>操作成功</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>NotStarted</code></td>
+<td>尚未运行或运行已停止</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>AlreadyStarted</code></td>
+<td>已启动</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>StateNotFound</code></td>
+<td>目标状态不存在</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>DuplicateState</code></td>
+<td>状态标识重复</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>InvalidHierarchy</code></td>
+<td>层次结构不合法</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>TransitionRejected</code></td>
+<td>转移被拒绝或禁止直接切换</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>PreemptRejected</code></td>
+<td>抢占被拒绝、目标被替换或动作已取消</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>QueueFull</code></td>
+<td>入队失败或排队中的请求被挤出</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>TypeMismatch</code></td>
+<td>黑板值类型不符</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>KeyNotFound</code></td>
+<td>黑板键不存在</td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>InvalidArgument</code></td>
+<td>请求参数不合法</td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>Timeout</code></td>
+<td>操作超时</td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>InternalError</code></td>
+<td>核心内部错误或动作跟踪的任务失败</td>
+</tr>
+</tbody>
+</table>
+<h2 id="桥接与节点">桥接与节点<a class="headerlink" href="#桥接与节点" title="本节固定链接">&para;</a></h2>
+<h3 id="rosstatemachinebridge">RosStateMachineBridge<a class="headerlink" href="#rosstatemachinebridge" title="本节固定链接">&para;</a></h3>
+<p>头文件 <a href="https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_ros/include/easy_sm_ros/ros_bridge.hpp">easy_sm_ros/ros_bridge.hpp</a>。把已构建的状态机挂到一个节点上，向 ROS 发布状态和转移，受理服务与动作请求。普通节点示例见<a href="../ros2_tutorial/#接入自己的节点">接入自己的节点</a>。</p>
+<p>以下签名省略命名空间。<code>Node</code> 为 <code>rclcpp::Node</code>，<code>LifecycleNode</code> 为 <code>rclcpp_lifecycle::LifecycleNode</code>。<code>StateMachine</code>、<code>StateMachineOptions</code>、<code>ErrorCode</code> 等核心类型位于 <code>easy_sm::core</code>。</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1">// 创建使用节点时钟、日志器的核心配置</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="k">static</span><span class="w"> </span><span class="n">StateMachineOptions</span><span class="w"> </span><span class="n">makeStateMachineOptions</span><span class="p">(</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">RosNodeInterfaces</span><span class="o">&amp;</span><span class="w"> </span><span class="n">node_interfaces</span><span class="p">,</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">machine_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"easy_sm"</span><span class="p">,</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">max_event_queue_size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">256</span><span class="p">,</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="w">    </span><span class="kt">bool</span><span class="w"> </span><span class="n">allow_direct_task_switch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">true</span><span class="p">);</span>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="c1">// 三种构造入口分别接收普通节点、生命周期节点或节点接口集合</span>
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="n">RosStateMachineBridge</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Node</span><span class="o">::</span><span class="n">SharedPtr</span><span class="o">&amp;</span><span class="w"> </span><span class="n">node</span><span class="p">,</span>
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="w">                      </span><span class="n">std</span><span class="o">::</span><span class="n">shared_ptr</span><span class="o">&lt;</span><span class="n">StateMachine</span><span class="o">&gt;</span><span class="w"> </span><span class="n">state_machine</span><span class="p">,</span>
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="w">                      </span><span class="n">BridgeOptions</span><span class="w"> </span><span class="n">options</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">BridgeOptions</span><span class="p">());</span>
+<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="n">RosStateMachineBridge</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">LifecycleNode</span><span class="o">::</span><span class="n">SharedPtr</span><span class="o">&amp;</span><span class="w"> </span><span class="n">node</span><span class="p">,</span>
+<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="w">                      </span><span class="n">std</span><span class="o">::</span><span class="n">shared_ptr</span><span class="o">&lt;</span><span class="n">StateMachine</span><span class="o">&gt;</span><span class="w"> </span><span class="n">state_machine</span><span class="p">,</span>
+<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="w">                      </span><span class="n">BridgeOptions</span><span class="w"> </span><span class="n">options</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">BridgeOptions</span><span class="p">());</span>
+<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a><span class="n">RosStateMachineBridge</span><span class="p">(</span><span class="n">RosNodeInterfaces</span><span class="w"> </span><span class="n">node_interfaces</span><span class="p">,</span>
+<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a><span class="w">                      </span><span class="n">std</span><span class="o">::</span><span class="n">shared_ptr</span><span class="o">&lt;</span><span class="n">StateMachine</span><span class="o">&gt;</span><span class="w"> </span><span class="n">state_machine</span><span class="p">,</span>
+<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a><span class="w">                      </span><span class="n">BridgeOptions</span><span class="w"> </span><span class="n">options</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">BridgeOptions</span><span class="p">());</span>
+</code></pre></div>
+<p><code>makeStateMachineOptions</code> 将 <a href="#rosclock">RosClock</a> 和 <a href="#roslogger">RosLogger</a> 注入建图配置。请在 <code>StateMachineBuilder</code> 构造前调用。桥接器不会替换已构建状态机的时钟或日志器。构造时节点接口不完整、状态机为空或频率不合法都会抛出 <code>std::invalid_argument</code>。</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>返回值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>start()</code></td>
+<td><code>ErrorCode</code></td>
+<td>启动核心并发布快照。核心返回 <code>Ok</code> 或 <code>AlreadyStarted</code> 时都会启用定时器</td>
+</tr>
+<tr>
+<td><code>stop()</code></td>
+<td><code>ErrorCode</code></td>
+<td>停止定时器和核心，处理尚未响应的切换与动作，发布停机快照</td>
+</tr>
+<tr>
+<td><code>reset()</code></td>
+<td><code>ErrorCode</code></td>
+<td>停止定时器，重置核心、事件队列和历史，清理未完成请求并发布快照</td>
+</tr>
+<tr>
+<td><code>publishStatus()</code></td>
+<td><code>void</code></td>
+<td>主动向 <code>~/status</code> 发布一次</td>
+</tr>
+<tr>
+<td><code>bindLifecycleNode(const LifecycleNode::SharedPtr&amp; node)</code></td>
+<td><code>void</code></td>
+<td>注册<a href="#lifecyclenode">生命周期回调</a>，空指针抛出 <code>std::invalid_argument</code></td>
+</tr>
+<tr>
+<td><code>stateMachine() const noexcept</code></td>
+<td><code>std::shared_ptr&lt;StateMachine&gt;</code></td>
+<td>访问受控核心</td>
+</tr>
+<tr>
+<td><code>options() const noexcept</code></td>
+<td><code>const BridgeOptions&amp;</code></td>
+<td>读取当前桥接配置</td>
+</tr>
+</tbody>
+</table>
+<p>构造时即创建端点并发布初始快照。普通节点一般在 <code>start()</code> 后运行执行器。桥接器不可复制，析构时注销观测器、停用定时器并停止仍在运行的核心。</p>
+<h3 id="bridgeoptions">BridgeOptions<a class="headerlink" href="#bridgeoptions" title="本节固定链接">&para;</a></h3>
+<p>头文件 <a href="https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_ros/include/easy_sm_ros/ros_bridge.hpp">easy_sm_ros/ros_bridge.hpp</a>。构造桥接器时传入。下表列出 C++ 配置字段，独立节点可通过 ROS 设置的参数另见 <a href="#smnode">SmNode</a>。</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型</th>
+<th>默认值</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tick_rate_hz</code></td>
+<td><code>double</code></td>
+<td><code>20.0</code></td>
+<td>自动调用 <code>tick()</code> 的频率</td>
+</tr>
+<tr>
+<td><code>status_publish_rate_hz</code></td>
+<td><code>double</code></td>
+<td><code>5.0</code></td>
+<td>周期发布状态快照的频率</td>
+</tr>
+<tr>
+<td><code>namespace_prefix</code></td>
+<td><code>std::string</code></td>
+<td><code>"~/"</code></td>
+<td>作用于两个话题、四个服务和一个动作</td>
+</tr>
+<tr>
+<td><code>use_separate_callback_groups</code></td>
+<td><code>bool</code></td>
+<td><code>true</code></td>
+<td>为未指定回调组的定时器、服务、动作分别创建组</td>
+</tr>
+<tr>
+<td><code>tick_callback_group</code></td>
+<td><code>rclcpp::CallbackGroup::SharedPtr</code></td>
+<td>空</td>
+<td>两个定时器共用，自动创建时为 <code>MutuallyExclusive</code></td>
+</tr>
+<tr>
+<td><code>service_callback_group</code></td>
+<td><code>rclcpp::CallbackGroup::SharedPtr</code></td>
+<td>空</td>
+<td>四个服务共用，自动创建时为 <code>Reentrant</code></td>
+</tr>
+<tr>
+<td><code>action_callback_group</code></td>
+<td><code>rclcpp::CallbackGroup::SharedPtr</code></td>
+<td>空</td>
+<td>动作服务端使用，自动创建时为 <code>Reentrant</code></td>
+</tr>
+<tr>
+<td><code>auto_bind_lifecycle</code></td>
+<td><code>bool</code></td>
+<td><code>true</code></td>
+<td>通过生命周期节点指针构造时自动注册回调</td>
+</tr>
+<tr>
+<td><code>cancel_fallback_state</code></td>
+<td><code>std::string</code></td>
+<td><code>""</code></td>
+<td>动作被客户端取消后尝试切换的状态，空字符串禁用回退</td>
+</tr>
+</tbody>
+</table>
+<p><strong>频率</strong>　两个值必须为非负有限数。正频率换算为周期后，最小周期为 1 ms。定时器使用墙钟，即使仿真时钟暂停也能被执行器调度。</p>
+<ul>
+<li><code>tick_rate_hz=0.0</code> 时，桥接器只用 20 ms 定时器检查延迟服务响应和动作进度。它不会消费核心事件队列。应用需自行调用 <code>tick()</code>，或在仅处理事件时调用 <code>processEvents()</code>。后者不会执行状态的周期更新和驻留超时检查。</li>
+<li><code>status_publish_rate_hz=0.0</code> 关闭周期发布。启动、转移等引发的状态发布和 <code>publishStatus()</code> 仍可用。</li>
+</ul>
+<p><strong>名称</strong>　空前缀使用相对名称，例如 <code>status</code>。<code>"~"</code> 归一化为 <code>"~/"</code>，<code>"custom"</code> 变为 <code>"custom/"</code>，<code>"/fleet"</code> 变为 <code>"/fleet/"</code>。节点在 <code>/robot</code> 命名空间且名为 <code>task_host</code> 时，<code>~/status</code> 对应 <code>/robot/task_host/status</code>，<code>custom/status</code> 对应 <code>/robot/custom/status</code>。</p>
+<p><strong>回调组</strong>　显式提供的回调组优先。关闭自动分组后，未指定的回调组使用节点默认设置。<code>MultiThreadedExecutor</code> 可让不同回调组并发运行，状态回调中应避免阻塞等待同一执行器的结果。</p>
+<pre class="mermaid"><code>flowchart LR
+    client["ROS 客户端"]
+    services["服务回调组&lt;br/&gt;Reentrant"]
+    actions["动作回调组&lt;br/&gt;Reentrant"]
+    timers["定时器回调组&lt;br/&gt;MutuallyExclusive"]
+    core["StateMachine"]
+    observer["状态机观测器"]
+    client &lt;--&gt; services
+    client &lt;--&gt; actions
+    services --&gt; core
+    actions --&gt; core
+    timers --&gt; core
+    core --&gt; observer
+    observer --&gt;|"~/status 和 ~/transitions"| client</code></pre>
+<h3 id="lifecyclenode">LifecycleNode<a class="headerlink" href="#lifecyclenode" title="本节固定链接">&para;</a></h3>
+<p>使用 <code>LifecycleNode::SharedPtr</code> 构造桥接器时默认绑定以下回调。传入 <code>RosNodeInterfaces</code> 只会传递接口集合。手动注册时用 <code>bindLifecycleNode(node)</code>，若应用自行管理生命周期，可在构造时设置 <code>auto_bind_lifecycle=false</code>。</p>
+<table>
+<thead>
+<tr>
+<th>节点回调</th>
+<th>桥接器行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>on_configure</code></td>
+<td>调用 <code>publishStatus()</code>，不启动核心</td>
+</tr>
+<tr>
+<td><code>on_activate</code></td>
+<td>调用 <code>start()</code>，接受 <code>Ok</code> 和 <code>AlreadyStarted</code></td>
+</tr>
+<tr>
+<td><code>on_deactivate</code></td>
+<td>调用 <code>stop()</code>，接受 <code>Ok</code> 和 <code>NotStarted</code></td>
+</tr>
+<tr>
+<td><code>on_cleanup</code></td>
+<td>调用 <code>reset()</code>，成功时核心已停机且历史已清空</td>
+</tr>
+<tr>
+<td><code>on_shutdown</code></td>
+<td>调用 <code>stop()</code></td>
+</tr>
+</tbody>
+</table>
+<p>未激活期间可查询快照和状态图。若核心未运行，投递和切换服务返回 <code>NotStarted</code>，动作目标会被拒绝。</p>
+<h3 id="smnode">SmNode<a class="headerlink" href="#smnode" title="本节固定链接">&para;</a></h3>
+<p>头文件 <a href="https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_ros/include/easy_sm_ros/sm_node.hpp">easy_sm_ros/sm_node.hpp</a>。独立程序 <code>ros2 run easy_sm_ros sm_node</code> 使用 <code>MultiThreadedExecutor</code> 运行普通节点 <code>easy_sm_node</code>。</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1">// 可选注入应用事先构建的状态机</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="k">explicit</span><span class="w"> </span><span class="n">SmNode</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">rclcpp</span><span class="o">::</span><span class="n">NodeOptions</span><span class="o">&amp;</span><span class="w"> </span><span class="n">node_options</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rclcpp</span><span class="o">::</span><span class="n">NodeOptions</span><span class="p">(),</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="w">                </span><span class="n">std</span><span class="o">::</span><span class="n">shared_ptr</span><span class="o">&lt;</span><span class="n">easy_sm</span><span class="o">::</span><span class="n">core</span><span class="o">::</span><span class="n">StateMachine</span><span class="o">&gt;</span><span class="w"> </span><span class="n">custom_state_machine</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">);</span>
+</code></pre></div>
+<p><code>bridge() noexcept</code> 返回 <code>RosStateMachineBridge&amp;</code>，<code>stateMachine() const noexcept</code> 返回受控核心的共享指针，<code>shutdown()</code> 停止桥接器和核心。以下 ROS 参数在构造时读取，运行后修改参数不会重建桥接器。</p>
+<table>
+<thead>
+<tr>
+<th>ROS 参数</th>
+<th>类型</th>
+<th>默认值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>machine_name</code></td>
+<td><code>string</code></td>
+<td><code>"easy_sm_node"</code></td>
+<td>默认状态机的实例名，修改它不会重命名 ROS 节点</td>
+</tr>
+<tr>
+<td><code>tick_rate_hz</code></td>
+<td><code>double</code></td>
+<td><code>20.0</code></td>
+<td><a href="#bridgeoptions">自动调度频率</a></td>
+</tr>
+<tr>
+<td><code>status_publish_rate_hz</code></td>
+<td><code>double</code></td>
+<td><code>5.0</code></td>
+<td>状态周期发布频率</td>
+</tr>
+<tr>
+<td><code>namespace_prefix</code></td>
+<td><code>string</code></td>
+<td><code>"~/"</code></td>
+<td>端点名称前缀</td>
+</tr>
+<tr>
+<td><code>max_event_queue_size</code></td>
+<td><code>integer</code></td>
+<td><code>256</code></td>
+<td>默认状态机的队列容量，非正值按 <code>1</code> 处理</td>
+</tr>
+<tr>
+<td><code>autostart</code></td>
+<td><code>bool</code></td>
+<td><code>true</code></td>
+<td>构造时自动启动。设为 <code>false</code> 后可在 C++ 中调用 <code>node-&gt;bridge().start()</code></td>
+</tr>
+</tbody>
+</table>
+<p>传入 <code>custom_state_machine</code> 时，实例名和队列容量沿用自定义状态机的构建配置。没有传入时，使用<a href="https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_ros/src/sm_node.cpp">内置演示状态图</a>，初始状态是 <code>idle</code>。</p>
+<table>
+<thead>
+<tr>
+<th>源状态</th>
+<th>事件</th>
+<th>目标状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>idle</code></td>
+<td><code>ev.start</code></td>
+<td><code>working</code></td>
+</tr>
+<tr>
+<td><code>working</code></td>
+<td><code>ev.charge</code></td>
+<td><code>charging</code></td>
+</tr>
+<tr>
+<td><code>charging</code></td>
+<td><code>ev.done</code></td>
+<td><code>idle</code></td>
+</tr>
+<tr>
+<td><code>working</code></td>
+<td>内置成功事件（<code>onDone</code>）</td>
+<td><code>idle</code></td>
+</tr>
+<tr>
+<td>任意状态</td>
+<td><code>ev.estop</code></td>
+<td><code>estop</code></td>
+</tr>
+<tr>
+<td><code>estop</code></td>
+<td><code>ev.reset</code></td>
+<td><code>idle</code></td>
+</tr>
+</tbody>
+</table>
+<p>内置 <code>working</code> 状态没有自动返回成功的更新逻辑。<code>ev.done</code> 是 <code>charging</code> 的普通事件，与动作的成功终结事件不同。可参考<a href="../ros2_tutorial/#跟踪动作">演示超时</a>。</p>
+<h2 id="节点与状态适配器">节点与状态适配器<a class="headerlink" href="#节点与状态适配器" title="本节固定链接">&para;</a></h2>
+<h3 id="rosnodeinterfaces">RosNodeInterfaces<a class="headerlink" href="#rosnodeinterfaces" title="本节固定链接">&para;</a></h3>
+<p>头文件 <a href="https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_ros/include/easy_sm_ros/ros_node_interfaces.hpp">easy_sm_ros/ros_node_interfaces.hpp</a>。构造函数接收 <code>rclcpp::Node::SharedPtr</code> 或 <code>rclcpp_lifecycle::LifecycleNode::SharedPtr</code>，空节点指针会抛出 <code>std::invalid_argument</code>。默认构造得到空集合，<code>bool isValid() const noexcept</code> 在九个接口都有效时返回 <code>true</code>。</p>
+<table>
+<thead>
+<tr>
+<th>成员</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>node_base</code>、<code>node_graph</code></td>
+<td>节点标识、回调组与图发现</td>
+</tr>
+<tr>
+<td><code>node_clock</code>、<code>node_logging</code></td>
+<td>节点时间与日志输出</td>
+</tr>
+<tr>
+<td><code>node_parameters</code>、<code>node_services</code></td>
+<td>参数与服务</td>
+</tr>
+<tr>
+<td><code>node_timers</code>、<code>node_topics</code>、<code>node_waitables</code></td>
+<td>定时器、话题和动作所需的可等待对象</td>
+</tr>
+</tbody>
+</table>
+<p>每个成员均为对应 <code>rclcpp::node_interfaces</code> 接口的共享指针，可通过 <code>get_node_*_interface() const noexcept</code> 访问，例如 <code>get_node_clock_interface()</code>。</p>
+<h3 id="rosclock">RosClock<a class="headerlink" href="#rosclock" title="本节固定链接">&para;</a></h3>
+<p>头文件 <a href="https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_ros/include/easy_sm_ros/ros_clock.hpp">easy_sm_ros/ros_clock.hpp</a>。实现 <code>easy_sm::core::IClock</code>。构造时可传入 <code>rclcpp::Clock::SharedPtr</code>、<code>NodeClockInterface::SharedPtr</code>、<code>RosNodeInterfaces</code>、普通节点或生命周期节点的共享指针。传入空时钟或空接口抛出 <code>std::invalid_argument</code>。</p>
+<ul>
+<li><code>easy_sm::core::TimePoint now() const</code> 返回已采样到的最大非负时间。互斥锁保护内部记录。开启 <code>use_sim_time</code> 后，若尚未收到有效的 <code>/clock</code> 且没有更早的正值，返回零时刻。时钟回拨时，计时要等到 ROS 时间追上此前的最大值才继续推进。</li>
+<li><code>rclcpp::Clock::SharedPtr rosClock() const noexcept</code> 返回底层时钟。</li>
+</ul>
+<p>使用此时钟时，核心状态驻留和超时跟随 ROS 时间。<a href="#executetask">ExecuteTask</a> 自身的超时使用独立的单调时钟。</p>
+<h3 id="roslogger">RosLogger<a class="headerlink" href="#roslogger" title="本节固定链接">&para;</a></h3>
+<p>头文件 <a href="https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_ros/include/easy_sm_ros/ros_logger.hpp">easy_sm_ros/ros_logger.hpp</a>。实现 <code>easy_sm::core::ILogger</code>。构造时可传入 <code>rclcpp::Logger</code>、<code>NodeLoggingInterface::SharedPtr</code>、<code>RosNodeInterfaces</code>、普通节点或生命周期节点的共享指针。</p>
+<p><code>debug</code>、<code>info</code>、<code>warn</code>、<code>error</code> 均接收 <code>const std::string&amp;</code> 并返回 <code>void</code>。方法使用固定的 <code>"%s"</code> 格式串转发给对应的 <code>RCLCPP_*</code> 宏。<code>rclcpp::Logger rosLogger() const noexcept</code> 返回底层日志器的副本。</p>
+<h3 id="rosstatebase">RosStateBase<a class="headerlink" href="#rosstatebase" title="本节固定链接">&para;</a></h3>
+<p>头文件 <a href="https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_ros/include/easy_sm_ros/ros_state_base.hpp">easy_sm_ros/ros_state_base.hpp</a>。继承 <code>easy_sm::core::StateBase</code>，为业务状态提供节点接口。以下三种构造入口也适用于下方两个模板的第二个参数。传入空节点指针或不完整的接口集合会抛出 <code>std::invalid_argument</code>。</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1">// 创建可访问 ROS 接口的状态</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="n">RosStateBase</span><span class="p">(</span><span class="n">easy_sm</span><span class="o">::</span><span class="n">core</span><span class="o">::</span><span class="n">StateId</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">RosNodeInterfaces</span><span class="w"> </span><span class="n">interfaces</span><span class="p">);</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="n">RosStateBase</span><span class="p">(</span><span class="n">easy_sm</span><span class="o">::</span><span class="n">core</span><span class="o">::</span><span class="n">StateId</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">rclcpp</span><span class="o">::</span><span class="n">Node</span><span class="o">::</span><span class="n">SharedPtr</span><span class="o">&amp;</span><span class="w"> </span><span class="n">node</span><span class="p">);</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="n">RosStateBase</span><span class="p">(</span><span class="n">easy_sm</span><span class="o">::</span><span class="n">core</span><span class="o">::</span><span class="n">StateId</span><span class="w"> </span><span class="n">id</span><span class="p">,</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="w">             </span><span class="k">const</span><span class="w"> </span><span class="n">rclcpp_lifecycle</span><span class="o">::</span><span class="n">LifecycleNode</span><span class="o">::</span><span class="n">SharedPtr</span><span class="o">&amp;</span><span class="w"> </span><span class="n">node</span><span class="p">);</span>
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="c1">// 访问节点接口、日志器和原始 ROS 时钟</span>
+<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="k">const</span><span class="w"> </span><span class="n">RosNodeInterfaces</span><span class="o">&amp;</span><span class="w"> </span><span class="nf">nodeInterfaces</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span>
+<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="k">const</span><span class="w"> </span><span class="n">RosNodeInterfaces</span><span class="o">&amp;</span><span class="w"> </span><span class="nf">node</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span>
+<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="n">rclcpp</span><span class="o">::</span><span class="n">Logger</span><span class="w"> </span><span class="nf">logger</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="p">;</span>
+<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a><span class="n">rclcpp</span><span class="o">::</span><span class="n">Clock</span><span class="o">::</span><span class="n">SharedPtr</span><span class="w"> </span><span class="nf">rosClock</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="p">;</span>
+</code></pre></div>
+<p><code>node()</code> 是 <code>nodeInterfaces()</code> 的别名，返回接口集合的只读引用。</p>
+<h3 id="rosactionstate">RosActionState<a class="headerlink" href="#rosactionstate" title="本节固定链接">&para;</a></h3>
+<p>头文件 <a href="https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_ros/include/easy_sm_ros/ros_action_state.hpp">easy_sm_ros/ros_action_state.hpp</a>。<code>RosActionState&lt;ActionT&gt;</code> 让状态作为客户端调用外部动作，例如导航。向本机提交任务使用的是<a href="#executetask">桥接器的 ExecuteTask 服务端</a>。</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1">// 状态进入时向指定的动作服务端发送目标</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="n">RosActionState</span><span class="p">(</span><span class="n">easy_sm</span><span class="o">::</span><span class="n">core</span><span class="o">::</span><span class="n">StateId</span><span class="w"> </span><span class="n">id</span><span class="p">,</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="w">               </span><span class="n">RosNodeInterfaces</span><span class="w"> </span><span class="n">node_interfaces</span><span class="p">,</span>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="w">               </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">action_name</span><span class="p">,</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="w">               </span><span class="n">rclcpp</span><span class="o">::</span><span class="n">CallbackGroup</span><span class="o">::</span><span class="n">SharedPtr</span><span class="w"> </span><span class="n">callback_group</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">);</span>
+</code></pre></div>
+<p><code>action_name</code> 为空抛出 <code>std::invalid_argument</code>。<code>actionName()</code> 返回动作名的只读引用，<code>actionClient()</code> 返回 <code>rclcpp_action::Client&lt;ActionT&gt;</code> 的共享指针，<code>hasActiveGoal()</code> 表示已有尚未结束的目标句柄。</p>
+<table>
+<thead>
+<tr>
+<th>受保护虚函数</th>
+<th>默认行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Goal buildGoal(StateContext&amp; ctx)</code></td>
+<td>纯虚函数，由子类构造 <code>ActionT::Goal</code></td>
+</tr>
+<tr>
+<td><code>void onServerUnavailable(StateContext&amp; ctx)</code></td>
+<td>进入时服务端尚未就绪，投递失败事件</td>
+</tr>
+<tr>
+<td><code>void onGoalRejected(StateContext&amp; ctx)</code></td>
+<td>目标被拒绝，投递失败事件</td>
+</tr>
+<tr>
+<td><code>void onFeedback(StateContext&amp; ctx, const std::shared_ptr&lt;const Feedback&gt;&amp; feedback)</code></td>
+<td>默认不处理反馈</td>
+</tr>
+<tr>
+<td><code>void onResult(StateContext&amp; ctx, const WrappedResult&amp; result)</code></td>
+<td><code>ResultCode::SUCCEEDED</code> 投递成功事件，其余结果投递失败事件</td>
+</tr>
+</tbody>
+</table>
+<p>用 <code>std::make_shared</code> 创建子类实例并交给 <code>builder.addState</code>。模板借助 <code>std::enable_shared_from_this</code> 在异步回调中持有弱引用。每次进入状态时记录 <code>ctx.epoch()</code>，回调检查对应世代。覆写结果处理时，请按业务含义检查返回值，并用 <code>ctx.postEventIfCurrent(ctx.epoch(), event_id)</code> 投递结果。</p>
+<p>收到抢占请求后，已结束的目标返回 <code>PreemptAck::Immediate</code>。仍在进行的目标异步发送 <code>async_cancel_goal</code> 并返回 <code>PreemptAck::AsyncCleanup</code>，尚未拿到句柄时在受理后补发取消。退出时使本次世代失效，尝试取消未结束的目标，并对持有的句柄调用 <code>stop_callbacks</code>。</p>
+<p>实际子类可参考 <a href="https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_examples/include/easy_sm_examples/patrol_states.hpp">NavigateToPoseState</a>。</p>
+<h3 id="rosservicestate">RosServiceState<a class="headerlink" href="#rosservicestate" title="本节固定链接">&para;</a></h3>
+<p>头文件 <a href="https://github.com/dmouD/Easy-statemachine/blob/main/easy_sm_ros/include/easy_sm_ros/ros_service_state.hpp">easy_sm_ros/ros_service_state.hpp</a>。<code>RosServiceState&lt;SrvT&gt;</code> 在进入时异步调用外部服务，使用共享指针管理状态对象和请求。</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1">// 指定服务名、请求超时和可选回调组</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="n">RosServiceState</span><span class="p">(</span><span class="n">easy_sm</span><span class="o">::</span><span class="n">core</span><span class="o">::</span><span class="n">StateId</span><span class="w"> </span><span class="n">id</span><span class="p">,</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="w">                </span><span class="n">RosNodeInterfaces</span><span class="w"> </span><span class="n">node_interfaces</span><span class="p">,</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="w">                </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">service_name</span><span class="p">,</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="w">                </span><span class="n">easy_sm</span><span class="o">::</span><span class="n">core</span><span class="o">::</span><span class="n">Duration</span><span class="w"> </span><span class="n">request_timeout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">easy_sm</span><span class="o">::</span><span class="n">core</span><span class="o">::</span><span class="n">Duration</span><span class="o">::</span><span class="n">zero</span><span class="p">(),</span>
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="w">                </span><span class="n">rclcpp</span><span class="o">::</span><span class="n">CallbackGroup</span><span class="o">::</span><span class="n">SharedPtr</span><span class="w"> </span><span class="n">callback_group</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">);</span>
+</code></pre></div>
+<p><code>service_name</code> 为空抛出 <code>std::invalid_argument</code>。<code>serviceName()</code> 返回服务名的只读引用，<code>serviceClient()</code> 返回 <code>rclcpp::Client&lt;SrvT&gt;</code> 的共享指针，<code>hasPendingRequest()</code> 表示请求已经发出且尚未结束。</p>
+<table>
+<thead>
+<tr>
+<th>受保护虚函数</th>
+<th>默认行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SharedRequest buildRequest(StateContext&amp; ctx)</code></td>
+<td>纯虚函数，返回请求共享指针。空请求触发失败</td>
+</tr>
+<tr>
+<td><code>void onServiceUnavailable(StateContext&amp; ctx)</code></td>
+<td>进入时服务端未就绪，投递失败事件</td>
+</tr>
+<tr>
+<td><code>void onResponse(StateContext&amp; ctx, const SharedResponse&amp; response)</code></td>
+<td>非空响应投递成功事件，空响应投递失败事件</td>
+</tr>
+<tr>
+<td><code>void onTimeout(StateContext&amp; ctx)</code></td>
+<td>记录请求超时警告</td>
+</tr>
+</tbody>
+</table>
+<p>默认响应处理只判断响应指针是否为空。服务若通过 <code>response-&gt;success</code> 等字段表达业务结果，需要覆写 <code>onResponse</code> 并按当前世代投递相应的事件。</p>
+<p><code>request_timeout</code> 默认为零，设置正值后由 <code>onUpdate</code> 比较状态驻留时间。超时时移除挂起请求、使当前世代失效、调用此类的 <code>onTimeout(ctx)</code> 并返回 <code>UpdateResult::Failed</code>，因此建图时应使用 <strong><code>builder.onFail(...)</code></strong> 处理请求超时。<code>builder.onTimeout(...)</code> 对应核心的状态驻留超时。提前退出时也会清除尚未完成的本地请求，远端服务可能已经开始执行。</p>
+<p><a href="#端点速查">返回端点速查</a> · <a href="../ros2_tutorial/#接入自己的节点">在节点中使用桥接器</a> · <a href="../ros2_tutorial/#模拟巡检">运行巡检示例</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="页脚" >
+        
+          
+          <a href="../core_api/" class="md-footer__link md-footer__link--prev" aria-label="上一页: C++ · easy_sm_core">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                上一页
+              </span>
+              <div class="md-ellipsis">
+                C++ · easy_sm_core
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../architecture/" class="md-footer__link md-footer__link--next" aria-label="下一页: 状态机运行原理">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                下一页
+              </span>
+              <div class="md-ellipsis">
+                状态机运行原理
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.expand", "navigation.path", "navigation.top", "navigation.footer", "content.code.copy", "content.action.view", "search.highlight", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
